@@ -432,10 +432,64 @@ p {
   margin: 18px 0 0;
 }
 
-.sdlc-main-flow {
+.sdlc-animation {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  gap: 8px;
+  margin: 0;
+}
+
+.sdlc-animation-viewport {
+  overflow-x: auto;
+  border-radius: 8px;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sdlc-animation-viewport picture {
+  display: block;
+  width: max(100%, 920px);
+}
+
+.sdlc-animation-viewport img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sdlc-animation-toggle {
+  display: none;
+  justify-self: end;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.82);
+  color: var(--green);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sdlc-animation[data-animation-ready] .sdlc-animation-toggle {
+  display: inline-flex;
+}
+
+.sdlc-animation-toggle:hover,
+.sdlc-animation-toggle:focus-visible {
+  border-color: var(--green);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .sdlc-node {
@@ -445,35 +499,6 @@ p {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: rgba(255, 253, 248, 0.82);
-}
-
-.sdlc-main-flow .sdlc-node:not(:last-child)::after {
-  content: "->";
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  right: -26px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--green);
-  font-size: 12px;
-  font-weight: 900;
-  transform: translateY(-50%);
-}
-
-.sdlc-kicker {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--green);
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1.2;
-  text-transform: uppercase;
 }
 
 .sdlc-node strong {
@@ -651,22 +676,12 @@ p {
     font-size: 36px;
   }
 
-  .sdlc-main-flow,
   .sdlc-branch-grid {
     grid-template-columns: 1fr;
   }
 
   .sdlc-node {
     min-height: 0;
-  }
-
-  .sdlc-main-flow .sdlc-node:not(:last-child)::after {
-    content: "v";
-    top: auto;
-    right: auto;
-    bottom: -26px;
-    left: 50%;
-    transform: translateX(-50%);
   }
 
   .article {

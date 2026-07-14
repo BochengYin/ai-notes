@@ -1,5 +1,8 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import skillCreationLoopGif from "../../../../content/media/skill-creation-loop.gif?url";
+import skillCreationLoopPng from "../../../../content/media/skill-creation-loop.png?url";
+
 const base = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
@@ -154,42 +157,59 @@ const base = import.meta.env.BASE_URL.endsWith("/")
             rewrite. The flow starts when real work exposes a repeated workflow, a repeated agent
             correction, or a reusable review checklist.
           </p>
-          <div class="sdlc-diagram" aria-label="Skill SDLC diagram">
-            <div class="sdlc-main-flow">
-              <article class="sdlc-node">
-                <span class="sdlc-kicker">01 Component</span>
-                <strong>Discover from real work</strong>
-                <p>
-                  Start from an actual task. Capture the steps that worked, corrections I gave the
-                  agent, input/output shape, and repo-specific constraints.
-                </p>
-              </article>
-              <article class="sdlc-node">
-                <span class="sdlc-kicker">02 Component</span>
-                <strong>Draft with a skill creator</strong>
-                <p>
-                  Turn concrete examples into a reusable procedure. Decide where the agent gets
-                  freedom and where exact commands, order, or validation gates are required.
-                </p>
-              </article>
-              <article class="sdlc-node">
-                <span class="sdlc-kicker">03 Component</span>
-                <strong>Package resources</strong>
-                <p>
-                  Keep <code>SKILL.md</code> focused. Add <code>references/</code> for domain
-                  detail, <code>scripts/</code> for deterministic checks, and
-                  <code>assets/</code> for templates or reusable output shapes.
-                </p>
-              </article>
-              <article class="sdlc-node">
-                <span class="sdlc-kicker">04 Gate</span>
-                <strong>Test by running it</strong>
-                <p>
-                  Run the skill a few times on realistic tasks. Read the execution trace, not just
-                  the final answer. Simple skills may stop here and move into regular use.
-                </p>
-              </article>
-            </div>
+          <div class="sdlc-diagram">
+            <figure class="sdlc-animation" data-sdlc-animation>
+              <div class="sdlc-animation-viewport">
+                <picture>
+                  <source
+                    data-sdlc-animation-source
+                    media="(prefers-reduced-motion: reduce)"
+                    srcset={skillCreationLoopPng}
+                  />
+                  <img
+                    data-sdlc-animation-image
+                    data-animated-src={skillCreationLoopGif}
+                    data-static-src={skillCreationLoopPng}
+                    src={skillCreationLoopPng}
+                    alt=""
+                    aria-hidden="true"
+                    width="1157"
+                    height="288"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              </div>
+              <button
+                class="sdlc-animation-toggle"
+                type="button"
+                aria-pressed="false"
+                data-sdlc-animation-toggle
+              >
+                Play animation
+              </button>
+              <figcaption class="visually-hidden">
+                Skill creation lifecycle.
+                <ol>
+                  <li>
+                    Discover from real work: capture the steps that worked, agent corrections,
+                    input and output shape, and repository-specific constraints.
+                  </li>
+                  <li>
+                    Draft with a skill creator: turn concrete examples into a reusable procedure
+                    and decide where exact commands, ordering, or validation gates are required.
+                  </li>
+                  <li>
+                    Package resources: keep <code>SKILL.md</code> focused and add references,
+                    scripts, and assets where they make the skill clearer or more deterministic.
+                  </li>
+                  <li>
+                    Test by running it, then repeat the test, trace, refine, and test-again loop
+                    within this fourth step.
+                  </li>
+                </ol>
+              </figcaption>
+            </figure>
 
             <div class="sdlc-branch">
               <div class="sdlc-branch-label">Complex or failure-prone skill branch</div>
@@ -226,6 +246,35 @@ const base = import.meta.env.BASE_URL.endsWith("/")
               <p>Every failure should come back as a sharper component.</p>
             </div>
           </div>
+          <script>
+            document.querySelectorAll<HTMLElement>("[data-sdlc-animation]").forEach((figure) => {
+              const image = figure.querySelector<HTMLImageElement>("[data-sdlc-animation-image]");
+              const source = figure.querySelector<HTMLSourceElement>("[data-sdlc-animation-source]");
+              const toggle = figure.querySelector<HTMLButtonElement>("[data-sdlc-animation-toggle]");
+              if (!image || !source || !toggle) return;
+
+              const animatedSrc = image.dataset.animatedSrc;
+              const staticSrc = image.dataset.staticSrc;
+              if (!animatedSrc || !staticSrc) return;
+
+              const setPlaying = (playing: boolean) => {
+                const nextSrc = playing ? animatedSrc : staticSrc;
+                source.srcset = nextSrc;
+                image.src = nextSrc;
+                toggle.textContent = playing ? "Pause animation" : "Play animation";
+                toggle.setAttribute("aria-pressed", String(playing));
+              };
+
+              const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+              setPlaying(!reducedMotion.matches);
+              figure.setAttribute("data-animation-ready", "");
+
+              toggle.addEventListener("click", () => {
+                setPlaying(toggle.getAttribute("aria-pressed") !== "true");
+              });
+              reducedMotion.addEventListener("change", (event) => setPlaying(!event.matches));
+            });
+          </script>
           <h4>Good starting points</h4>
           <p>
             Some skills are simple and worth starting on immediately; others are complex enough to
