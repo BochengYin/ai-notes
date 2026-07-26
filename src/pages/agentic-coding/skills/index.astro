@@ -66,6 +66,15 @@ const base = import.meta.env.BASE_URL.endsWith("/")
           <p class="source-note">
             Adapted from the <a href="https://agentskills.io/home#what-are-agent-skills">Agent Skills Overview</a>.
           </p>
+          <h4>Why progressive disclosure matters</h4>
+          <p>
+            Progressive disclosure is also a context management strategy. Compared with
+            always-loaded instructions or heavy tool context, a skill usually starts as just a
+            <code>name</code> and <code>description</code>. The full instructions load only when
+            relevant, which preserves more working memory for the actual task. I cover the broader
+            context-window model in
+            <a href={`${base}agentic-coding/context-management/`}>Context Management</a>.
+          </p>
           <h4>Add what the agent lacks</h4>
           <p>
             A good skill should spend its tokens on the parts the agent would otherwise get wrong.

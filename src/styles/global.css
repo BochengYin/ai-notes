@@ -8,6 +8,7 @@
   --green: #2f6f5e;
   --blue: #2f5f8f;
   --amber: #a7651a;
+  --red: #b3311f;
   --shadow: 0 18px 40px rgba(48, 42, 34, 0.08);
 }
 
@@ -400,6 +401,18 @@ p {
 .source-note {
   color: var(--muted);
   font-size: 13px;
+}
+
+.callout-warn {
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(179, 49, 31, 0.35);
+  border-left: 3px solid var(--red);
+  border-radius: 8px;
+  background: rgba(179, 49, 31, 0.06);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.65;
 }
 
 .takeaway-list {

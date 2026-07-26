@@ -1,0 +1,189 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+const base = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout title="Context Management" description="Why context window management is the foundation of practical agentic coding.">
+  <section class="docs-page">
+    <div class="docs-topline">
+      <p class="eyebrow">Agentic Coding / Context Management</p>
+      <a class="button-link outline" href={`${base}agentic-coding/`}>Agentic Coding</a>
+    </div>
+
+    <div class="docs-layout">
+      <article class="docs-main">
+        <header class="docs-header">
+          <h1>Context Management</h1>
+          <p>
+            Context window management is the foundation of agentic coding. It shapes how well an
+            agent remembers instructions, retrieves relevant facts, uses tools, and avoids drifting
+            into noisy or stale assumptions.
+          </p>
+        </header>
+
+        <section class="docs-section">
+          <h2>The Core Idea</h2>
+          <p>
+            The context window is the agent's working memory. A 200k-token window sounds large, but
+            it is still a limited budget shared by system instructions, conversation history, tool
+            definitions, retrieved files, logs, plans, failed attempts, and the user's actual task.
+            When too much low-value context fills that budget, agent quality drops.
+          </p>
+          <p>
+            Larger context windows help, and 1M-token models make some small-task context failures
+            less painful. They do not remove the underlying problem. On medium-sized tasks, the same
+            failure modes come back if the context is not actively managed. My practical experience
+            is that once the context window gets past roughly <strong>70 percent</strong>, instability
+            starts to show up: the agent hallucinates more, recall gets worse, and earlier instructions
+            are easier to lose.
+          </p>
+          <p>
+            The symptoms are familiar: recall gets worse, recent instructions are forgotten, the
+            agent repeats old mistakes, output gets noisy, and the model starts making strange
+            choices. This is often not a reasoning problem in isolation. It is a context hygiene
+            problem.
+          </p>
+          <p>
+            Compacting helps, but it is not magic. I treat one compact as useful context hygiene.
+            After two compacts, the agent is often working from a summary of a summary, and details
+            that mattered can disappear.
+          </p>
+        </section>
+
+        <section class="docs-section">
+          <h2>MCP Has a Context Cost</h2>
+          <p>
+            MCP is powerful because it connects the agent to external tools, APIs, data sources,
+            and stateful workflows. The tradeoff is that tool discovery and tool definitions can
+            become a standing context cost when too much is loaded up front.
+          </p>
+          <p class="callout-warn">
+            In older or poorly configured setups, MCP context could consume a large fraction of the
+            window before the real task even began. If one third of a 200k-token window is spent on
+            tool context, the agent has less room for code, logs, user corrections, plans, and
+            relevant memory.
+          </p>
+          <p>
+            Both major agent platforms have since shipped a version of skills-style progressive
+            disclosure for MCP tools, not just prose about it:
+          </p>
+          <ul class="takeaway-list">
+            <li>
+              <strong>Anthropic.</strong>
+              The Claude API's Tool Search Tool lets tools be marked <code>defer_loading</code>, so only
+              tool names and a search tool sit in context up front; full definitions expand on demand
+              when Claude searches for them. It explicitly covers MCP connector tools via
+              <code>defer_loading</code> on the <code>mcp_toolset</code> entry, and Anthropic reports this
+              cuts a typical multi-server tool setup by over 85 percent. Claude Code applies the same
+              idea automatically, switching MCP tools to search-based loading once tool descriptions get
+              large. A separate, related pattern, code execution with MCP, treats MCP servers as a
+              filesystem of code APIs the agent reads on demand instead of injecting every definition into
+              the prompt.
+            </li>
+            <li>
+              <strong>OpenAI Codex.</strong>
+              Codex shipped an equivalent <code>search_tool</code> mechanism for MCP tools, originally
+              behind a flag or triggered past a tool-count threshold, now the default when the model and
+              provider support it.
+            </li>
+          </ul>
+          <p>
+            The principle still holds even with these mechanisms available: every tool surface has a
+            context budget impact, and defaults vary by client and configuration, so it is worth
+            checking what a given setup actually preloads rather than assuming it is deferred.
+          </p>
+        </section>
+
+        <section class="docs-section">
+          <h2>Why Skills Help</h2>
+          <p>
+            One reason skills are useful compared with always-loaded instructions or heavy tool
+            surfaces is progressive disclosure. It is a named, three-level architecture: skill
+            metadata (<code>name</code> and <code>description</code>, roughly 100 tokens) is always
+            loaded, the full <code>SKILL.md</code> body loads only when a task matches, and any
+            bundled resources or scripts load only as the skill actually needs them.
+          </p>
+          <p>
+            That matters because the best agent is not the one with every instruction loaded at all
+            times. The best agent sees the right instruction at the right moment, while preserving
+            as much working memory as possible for the current task. Skills are also the right default
+            for repeated workflows specifically. Anywhere a task recurs with the same shape, a skill
+            turns tribal knowledge into something the agent reloads on demand instead of re-deriving
+            or re-explaining every session.
+          </p>
+          <p>
+            Skills and MCP solve different problems, and Anthropic's own framing is direct about it:
+            if you are explaining <em>how</em> to do something, that is a skill; if the agent needs to
+            <em>access</em> something external, that is MCP. In practice that line is a default, not a
+            hard boundary. Claude Code skills can bundle scripts with the same network access as any
+            other program on the machine, so a skill's script can call an external API directly without
+            going through MCP. Anthropic documents this explicitly, as something to audit rather than
+            the recommended path. On the Claude API, by contrast, skills run fully sandboxed with no
+            network access at all, so there MCP or another tool is the only way out. The practical
+            rule for my own work: default to routing external data access through MCP, since that keeps
+            the connection declared, auditable, and reusable across skills, and reserve a skill's direct
+            network access for cases where standing up an MCP server would be overkill for a one-off call.
+          </p>
+        </section>
+
+        <section class="docs-section">
+          <h2>Subagents Are Context Isolation</h2>
+          <p>
+            Subagents solve a related problem. They let the main agent send noisy, exploratory, or
+            high-volume work into a separate context window. Searching a large repo, reading logs,
+            scanning documentation, or doing a first-pass review can happen elsewhere, while the
+            main thread receives only the useful conclusion.
+          </p>
+          <p>
+            This is why subagents are not just parallelism. They are context isolation. The main
+            agent stays focused because it does not need to carry every intermediate file, failed
+            hypothesis, or verbose log line forward.
+          </p>
+        </section>
+
+        <section class="docs-section">
+          <h2>Practical Rules</h2>
+          <ul class="takeaway-list">
+            <li>
+              <strong>Use skills for reusable task-specific knowledge.</strong>
+              Put the trigger in the description, keep <code>SKILL.md</code> focused, and load
+              references, scripts, or assets only when needed.
+            </li>
+            <li>
+              <strong>Use MCP when external state or structured APIs matter.</strong>
+              Do not keep tool servers connected just because they look powerful. Every active
+              tool surface has a cost.
+            </li>
+            <li>
+              <strong>Use subagents for noisy work.</strong>
+              Repo scans, log analysis, broad research, and first-pass reviews often belong outside
+              the main thread.
+            </li>
+            <li>
+              <strong>Use rewind, compact, and clear as hygiene tools.</strong>
+              Rewind removes useless failed paths, compact preserves useful decisions, and clear
+              resets the context when the task changes.
+            </li>
+          </ul>
+        </section>
+
+        <footer class="next-link">
+          <a href={`${base}agentic-coding/memory/`}>
+            <span>Related</span>
+            <strong>Memory</strong>
+            <small>The cross-session counterpart: what survives after the context window is gone.</small>
+          </a>
+        </footer>
+        <footer class="next-link">
+          <a href={`${base}agentic-coding/skills/`}>
+            <span>Related</span>
+            <strong>Skills Learning</strong>
+            <small>How skills use progressive disclosure to preserve context.</small>
+          </a>
+        </footer>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

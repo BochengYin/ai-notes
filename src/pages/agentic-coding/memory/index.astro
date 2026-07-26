@@ -1,0 +1,155 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+const base = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout title="Memory" description="Three patterns for making agents remember across sessions, and how they compose in practice.">
+  <section class="docs-page">
+    <div class="docs-topline">
+      <p class="eyebrow">Agentic Coding / Memory</p>
+      <a class="button-link outline" href={`${base}agentic-coding/`}>Agentic Coding</a>
+    </div>
+
+    <div class="docs-layout">
+      <article class="docs-main">
+        <header class="docs-header">
+          <h1>Memory</h1>
+          <p>
+            Context management (see <a href={`${base}agentic-coding/context-management/`}>Context Management</a>)
+            covers using the working window well during a session. Memory covers what survives after the
+            session ends. Every LLM call is stateless. Persistence is something you build; the model does not
+            give it to you for free.
+          </p>
+        </header>
+
+        <section class="docs-section">
+          <h2>The Core Idea</h2>
+          <p>
+            A model's weights are already a form of memory. Pretraining compresses a huge span of text into
+            parameters, so the model "knows" things without anything being placed in its prompt. Lewis et al.'s
+            2020 RAG paper names this <strong>parametric memory</strong>: knowledge baked into the model itself,
+            fixed at training time, contrasted with what the paper calls <strong>non-parametric memory</strong>,
+            an external, inspectable store the model retrieves from at inference time. Parametric memory cannot
+            be traced back to a source, cannot be updated for one user or one project, and cannot be corrected
+            without retraining.
+          </p>
+          <p>
+            The three patterns below are all instances of that second category. I use <strong>injected
+            memory</strong> as my own umbrella term for them, since the RAG paper's "non-parametric memory" was
+            written for one specific case, a dense vector index of Wikipedia, and does not cover the file and
+            in-context patterns that matter most for coding agents. All three exist to cover what parametric
+            memory cannot do: stay current, stay traceable to a source, and stay specific to a given user or
+            project. They form a progression rather than competing options. Each one fits a different scale of
+            how much the agent needs to remember and how precisely it needs to retrieve it.
+          </p>
+          <ul class="takeaway-list">
+            <li>
+              <strong>In-context memory.</strong>
+              The running message list. Free, automatic, and gone the moment the session ends. This is the
+              baseline every other pattern layers on top of, not a persistence strategy on its own.
+            </li>
+            <li>
+              <strong>External file memory.</strong>
+              A Markdown or JSON file read at session start and written back to when something worth keeping
+              happens. This is the <code>CLAUDE.md</code> pattern, and it is also the pattern behind this site's
+              own <code>MEMORY.md</code> index and per-topic memory files. Human-readable, cheap, and good enough
+              for most single-project, single-user work.
+            </li>
+            <li>
+              <strong>Vector database memory.</strong>
+              Facts stored as embeddings, retrieved by semantic similarity instead of a full read. Worth adding
+              once a flat file would blow the context budget just to inject everything up front.
+            </li>
+          </ul>
+        </section>
+
+        <section class="docs-section">
+          <h2>Why File Memory Is the Default</h2>
+          <p>
+            The tempting move is to reach for a vector database early because it sounds more capable. In practice
+            the file pattern handles the large majority of real agent work. Project context, preferences, and
+            decisions rarely exceed a token budget a plain file can hold, and a human-readable file is debuggable
+            in a way an embedding index is not. You can open it, diff it, and see exactly why the agent believes
+            what it believes.
+          </p>
+          <p>
+            The failure mode worth watching for is the file becoming a junk drawer. Unstructured accumulation
+            defeats the format's main advantage. Two disciplines keep it useful:
+          </p>
+          <ul class="takeaway-list">
+            <li>
+              <strong>Write facts, not transcripts.</strong>
+              Write "user prefers tabs over spaces, corrected 2026-03-01." Skip the full log of the conversation
+              where they said so. The transcript already lives in git history or chat logs, so don't duplicate it.
+            </li>
+            <li>
+              <strong>Index first, content second.</strong>
+              Keep one short file that's always loaded and points elsewhere, like "auth decisions in auth.md."
+              Don't let one file grow until the whole thing gets injected every session. The index stays cheap
+              even as the topic files pile up.
+            </li>
+          </ul>
+        </section>
+
+        <section class="docs-section">
+          <h2>When Semantic Retrieval Actually Earns Its Cost</h2>
+          <p>
+            A vector store answers "what's similar to this query." A plain, curated file already answers "what
+            does this specific project need right now" for free when the memory store is small. The threshold
+            for switching is a judgment call I make on a project-by-project basis, not a number backed by any
+            spec. In practice the upgrade is worth it when:
+          </p>
+          <ul class="takeaway-list">
+            <li>The fact count has grown past what a person could realistically skim in one file.</li>
+            <li>Retrieval needs to work by meaning, like "decisions about auth," rather than by a known file path.</li>
+            <li>Memory is shared across multiple projects or multiple users, where a single flat file stops making sense.</li>
+          </ul>
+          <p>
+            None of that replaces curation. Mem0's own published methodology (arXiv:2504.19413) describes an
+            explicit ADD, UPDATE, DELETE, and NOOP process for keeping a memory store deduplicated and free of
+            contradictions, on top of a vector store's raw similarity search. That is a data-quality layer a
+            well-maintained file mostly avoids needing by staying small and being edited by hand.
+          </p>
+        </section>
+
+        <section class="docs-section">
+          <h2>Practical Rules</h2>
+          <ul class="takeaway-list">
+            <li>
+              <strong>Start with external file memory, always.</strong>
+              Don't reach for a vector database to solve a problem you don't have yet. Add it once the file
+              genuinely stops fitting the context budget.
+            </li>
+            <li>
+              <strong>Timestamp and attribute what you store.</strong>
+              A memory without a "why" or a "when" is a stale fact waiting to mislead a future session. A memory
+              claiming a file or function exists describes the past. Verify against current state before acting
+              on it.
+            </li>
+            <li>
+              <strong>Don't confuse memory with logs.</strong>
+              Git history, commit messages, and code are already authoritative for what changed. Memory holds
+              context that isn't derivable by reading the repo: preferences, decisions and their reasons, and
+              cross-session project state.
+            </li>
+            <li>
+              <strong>Match retrieval precision to store size.</strong>
+              Full-file injection works until it doesn't. The signal that it's time for semantic search is the
+              file itself turning into the context-budget problem it was supposed to solve.
+            </li>
+          </ul>
+        </section>
+
+        <footer class="next-link">
+          <a href={`${base}agentic-coding/context-management/`}>
+            <span>Related</span>
+            <strong>Context Management</strong>
+            <small>The in-session counterpart: managing the working window itself.</small>
+          </a>
+        </footer>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
