@@ -5,3 +5,8 @@ dist/
 .env
 .env.*
 
+.gstack/
+
+# Runtime artifacts written by fixture-app's own tests (persisted store
+# files created by running server.test.js), not source.
+dev-lifecycle/validation/fixture-app/**/.rate-limit-store*.json
