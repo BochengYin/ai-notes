@@ -23,3 +23,15 @@ test('drops a record with an out-of-bounds timestamp', () => {
   const rows = exportNotes([{ ...validRecord, updatedAt: -1 }])
   assert.equal(rows.length, 0)
 })
+
+test('keeps both valid records in order and drops the invalid one from a batch', () => {
+  const rows = exportNotes([
+    validRecord,
+    { ...validRecord, id: 2, tagIds: [42] },
+    { ...validRecord, id: 3 },
+  ])
+  assert.deepEqual(rows, [
+    { id: 1, title: 'Note A', tagIds: ['work'] },
+    { id: 3, title: 'Note A', tagIds: ['work'] },
+  ])
+})
