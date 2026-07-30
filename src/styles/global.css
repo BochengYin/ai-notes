@@ -258,6 +258,33 @@ p {
   color: var(--blue);
 }
 
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.notification-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.notification-item .notification-time {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.notification-item.is-unread {
+  border-color: var(--blue);
+  background: var(--surface-strong);
+}
+
 .article {
   max-width: 840px;
   margin: 28px auto 72px;
@@ -293,6 +320,27 @@ p {
 
 .article code {
   font-size: 0.95em;
+}
+
+.article figure {
+  margin: 24px 0;
+}
+
+.article figure img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  cursor: zoom-in;
+}
+
+.article figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
 }
 
 .article :not(pre) > code {

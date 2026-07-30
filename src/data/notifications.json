@@ -1,0 +1,34 @@
+[
+  {
+    "id": "notif-004",
+    "type": "reminder",
+    "title": "Review the Q3 experiment retro before tomorrow sync",
+    "body": "You set a reminder for the AI Wiki Toolkit retro doc. It is due before the 9am sync.",
+    "href": "/ai-notes/experiments/",
+    "timestamp": "2026-07-30T09:15:00Z"
+  },
+  {
+    "id": "notif-003",
+    "type": "mention",
+    "title": "Priya mentioned you in Agentic Coding: eval harness",
+    "body": "Priya Nair replied: @you can you confirm the scoring rubric matches what we shipped?",
+    "href": "/ai-notes/agentic-coding/",
+    "timestamp": "2026-07-29T16:42:00Z"
+  },
+  {
+    "id": "notif-002",
+    "type": "shared-note",
+    "title": "New activity on AI Engineering: retrieval patterns",
+    "body": "Two edits were made to a shared note while you were away: updated chunking strategy and added a benchmark table.",
+    "href": "/ai-notes/ai-engineering/",
+    "timestamp": "2026-07-29T08:03:00Z"
+  },
+  {
+    "id": "notif-001",
+    "type": "reminder",
+    "title": "Follow up on the SYN-1006 scoping request",
+    "body": "You set a reminder to check whether the open requirement questions have been answered.",
+    "href": "/ai-notes/experiments/",
+    "timestamp": "2026-07-27T11:00:00Z"
+  }
+]

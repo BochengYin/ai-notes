@@ -1,0 +1,200 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import notifications from "../../data/notifications.json";
+
+const typeBadge: Record<string, string> = {
+  "shared-note": "badge green",
+  mention: "badge blue",
+  reminder: "badge",
+};
+
+const typeLabel: Record<string, string> = {
+  "shared-note": "Shared note",
+  mention: "Mention",
+  reminder: "Reminder",
+};
+
+function formatTimestamp(iso: string): string {
+  const date = new Date(iso);
+  return date.toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+    timeZoneName: "short",
+  });
+}
+---
+
+<BaseLayout title="Notifications" description="Activity on shared notes, mentions, and reminders.">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Notifications</p>
+      <h1>Everything you missed, in one list.</h1>
+      <p>
+        Shared-note activity, mentions, and reminders, sorted newest first.
+      </p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="grid" id="notification-list">
+      {
+        notifications.map((item) => (
+          <article class="card notification-item is-unread" data-notification-id={item.id}>
+            <div class="badge-row">
+              <span class={typeBadge[item.type] ?? "badge"}>{typeLabel[item.type] ?? item.type}</span>
+            </div>
+            <h2>{item.title}</h2>
+            <p>{item.body}</p>
+            <div class="meta-box">
+              <time datetime={item.timestamp}>{formatTimestamp(item.timestamp)}</time>
+            </div>
+            <a href={item.href}>View</a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Read/unread state is inlined here (rather than imported from a shared
+  // module) so this page's client bundle has no build-time dependency on
+  // any other src/ file. Keeping this self-contained means the site build
+  // can't break because an unrelated module was added, moved, or reverted.
+  const STORAGE_KEY = "ai-notes:notifications:read";
+
+  type StorageLike = {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+    removeItem(key: string): void;
+  };
+
+  function createMemoryStorage(): StorageLike {
+    const store = new Map<string, string>();
+    return {
+      getItem(key: string) {
+        return store.has(key) ? (store.get(key) as string) : null;
+      },
+      setItem(key: string, value: string) {
+        store.set(key, String(value));
+      },
+      removeItem(key: string) {
+        store.delete(key);
+      },
+    };
+  }
+
+  function resolveStorage(): StorageLike {
+    const candidate = typeof globalThis !== "undefined" ? globalThis.localStorage : undefined;
+
+    if (!candidate) {
+      return createMemoryStorage();
+    }
+
+    // Guard against storage access throwing (e.g. Safari private mode, where
+    // localStorage exists but getItem/setItem throw a QuotaExceededError).
+    try {
+      candidate.getItem(STORAGE_KEY);
+      return candidate;
+    } catch {
+      return createMemoryStorage();
+    }
+  }
+
+  function readIdsFromStorage(storage: StorageLike): Array<string | number> {
+    let raw: string | null;
+    try {
+      raw = storage.getItem(STORAGE_KEY);
+    } catch {
+      return [];
+    }
+
+    if (!raw) {
+      return [];
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((id) => typeof id === "string" || typeof id === "number");
+      }
+      return [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeIdsToStorage(storage: StorageLike, ids: Array<string | number>) {
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    } catch {
+      // Degrade silently: if persistence fails mid-session, the in-memory
+      // set already computed below still reflects the change for the
+      // remainder of the session.
+    }
+  }
+
+  function createReadState() {
+    const backingStorage = resolveStorage();
+    const readSet = new Set<string | number>(readIdsFromStorage(backingStorage));
+
+    function persist() {
+      writeIdsToStorage(backingStorage, Array.from(readSet));
+    }
+
+    return {
+      isRead(id: string | number) {
+        return readSet.has(id);
+      },
+      markRead(id: string | number) {
+        if (readSet.has(id)) {
+          return;
+        }
+        readSet.add(id);
+        persist();
+      },
+    };
+  }
+
+  function init() {
+    const list = document.getElementById("notification-list");
+    if (!list) {
+      return;
+    }
+
+    const readState = createReadState();
+
+    for (const item of list.querySelectorAll(".notification-item")) {
+      const id = item.getAttribute("data-notification-id");
+      if (id !== null && readState.isRead(id)) {
+        item.classList.remove("is-unread");
+      }
+    }
+
+    list.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+      const item = target.closest(".notification-item");
+      if (!item || !list.contains(item)) {
+        return;
+      }
+      const id = item.getAttribute("data-notification-id");
+      if (id === null) {
+        return;
+      }
+      readState.markRead(id);
+      item.classList.remove("is-unread");
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+</script>
