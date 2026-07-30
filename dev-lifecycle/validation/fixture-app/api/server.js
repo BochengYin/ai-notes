@@ -994,9 +994,17 @@ function toSafeErrorSummary(err) {
 // keep "no restart needed" true under that caching — none of that is
 // exercised by this function or by any test in this suite, which only cover
 // the trivial no-cache case pinned here.
+// F-0010 (fractional case): a finite, positive but non-integer configured
+// value like `0.5` used to pass the old `configuredLimit > 0` guard verbatim,
+// so the very first request in a window (requestCount === 1) already
+// satisfied `1 > 0.5` and that key was 429'd on every request for the whole
+// window — the same self-inflicted denial of service the 0/negative guard
+// above exists to prevent, just reached through a fraction instead of a sign.
+// Requiring `Number.isInteger(configuredLimit)` closes that gap: 0.5, 2.5,
+// Infinity, NaN, 0 and negatives all fall back to DEFAULT_RATE_LIMIT_PER_MINUTE.
 export function resolveEffectiveRateLimit(apiKey) {
   const configuredLimit = adminConfig.get(apiKey)?.rateLimitPerMinute
-  return typeof configuredLimit === 'number' && Number.isFinite(configuredLimit) && configuredLimit > 0
+  return Number.isInteger(configuredLimit) && configuredLimit > 0
     ? configuredLimit
     : DEFAULT_RATE_LIMIT_PER_MINUTE
 }

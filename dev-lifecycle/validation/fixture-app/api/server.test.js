@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import os from 'node:os'
 import {
   handleRequest,
   adminConfig,
@@ -39,6 +40,33 @@ beforeEach(() => redis.reset())
 afterEach(() => {
   clock.now = realClockNow
 })
+
+// TP-1: adminConfig is a shared module-level singleton, same as `clock` and
+// `redis` above. Several tests below temporarily override a key's entry via
+// direct `adminConfig.set`/`adminConfig.delete` calls in their own
+// try/finally blocks; if such a test throws before its `finally` runs (or
+// throws inside setup, before the try), the stale per-key override is left
+// behind in the shared Map and can silently pass or fail an unrelated later
+// test's "falls back to the default" assertion for the wrong reason. This
+// helper centralizes that setup/teardown: it snapshots whatever was
+// previously at `key` (including the case where there was no entry at all),
+// installs the override, runs `fn`, and restores the prior state (or deletes
+// the key if it didn't exist before) in a `finally`, regardless of how `fn`
+// exits.
+async function withAdminConfig(key, value, fn) {
+  const hadPreviousEntry = adminConfig.has(key)
+  const previousEntry = hadPreviousEntry ? adminConfig.get(key) : undefined
+  adminConfig.set(key, value)
+  try {
+    return await fn()
+  } finally {
+    if (hadPreviousEntry) {
+      adminConfig.set(key, previousEntry)
+    } else {
+      adminConfig.delete(key)
+    }
+  }
+}
 
 test('unknown API key is rejected with 401', async () => {
   const res = await handleRequest('not-a-real-key', '/api/notes')
@@ -224,23 +252,23 @@ test("a fresh key's first request succeeds", async () => {
 // succeed.
 test('rateLimitPerMinute of 0 falls back to the default limit instead of blocking every request', async () => {
   const key = 'key-zero-limit'
-  adminConfig.set(key, { rateLimitPerMinute: 0 })
   const originalNow = clock.now
   clock.now = () => 0
   try {
-    const res = await handleRequest(key, '/api/notes')
-    assert.equal(res.status, 200)
+    await withAdminConfig(key, { rateLimitPerMinute: 0 }, async () => {
+      const res = await handleRequest(key, '/api/notes')
+      assert.equal(res.status, 200)
 
-    // Bounded by the default limit, not unlimited and not blocked outright.
-    const results = [res]
-    for (let i = 1; i < 300; i++) {
-      results.push(await handleRequest(key, '/api/notes'))
-    }
-    const blocked = results.filter((r) => r.status === 429)
-    assert.equal(blocked.length, 300 - DEFAULT_RATE_LIMIT_PER_MINUTE)
+      // Bounded by the default limit, not unlimited and not blocked outright.
+      const results = [res]
+      for (let i = 1; i < 300; i++) {
+        results.push(await handleRequest(key, '/api/notes'))
+      }
+      const blocked = results.filter((r) => r.status === 429)
+      assert.equal(blocked.length, 300 - DEFAULT_RATE_LIMIT_PER_MINUTE)
+    })
   } finally {
     clock.now = originalNow
-    adminConfig.delete(key)
   }
 })
 
@@ -252,15 +280,12 @@ test('rateLimitPerMinute of 0 falls back to the default limit instead of blockin
 // limit") resolves to DEFAULT_RATE_LIMIT_PER_MINUTE (120), not "unlimited",
 // and that resolved value is now directly observable rather than only
 // implicit in request-handling behavior.
-test('resolveEffectiveRateLimit surfaces that a key configured with 0 resolves to the default limit (120), not unlimited', () => {
+test('resolveEffectiveRateLimit surfaces that a key configured with 0 resolves to the default limit (120), not unlimited', async () => {
   const key = 'key-zero-limit-effective'
-  adminConfig.set(key, { rateLimitPerMinute: 0 })
-  try {
+  await withAdminConfig(key, { rateLimitPerMinute: 0 }, () => {
     assert.equal(resolveEffectiveRateLimit(key), DEFAULT_RATE_LIMIT_PER_MINUTE)
     assert.equal(resolveEffectiveRateLimit(key), 120)
-  } finally {
-    adminConfig.delete(key)
-  }
+  })
 })
 
 // F-0010: a negative rateLimitPerMinute (misconfiguration) previously also
@@ -269,13 +294,10 @@ test('resolveEffectiveRateLimit surfaces that a key configured with 0 resolves t
 // limit instead of behaving as an unconditional lockout.
 test('a negative rateLimitPerMinute falls back to the default limit instead of blocking every request', async () => {
   const key = 'key-negative-limit'
-  adminConfig.set(key, { rateLimitPerMinute: -5 })
-  try {
+  await withAdminConfig(key, { rateLimitPerMinute: -5 }, async () => {
     const res = await handleRequest(key, '/api/notes')
     assert.equal(res.status, 200)
-  } finally {
-    adminConfig.delete(key)
-  }
+  })
 })
 
 // F-0003: an explicit `null` rateLimitPerMinute falls back to
@@ -283,8 +305,7 @@ test('a negative rateLimitPerMinute falls back to the default limit instead of b
 // field — distinct from an explicit 0, which must NOT fall back.
 test('rateLimitPerMinute of null falls back to the default limit, unlike an explicit 0', async () => {
   const key = 'key-null-limit'
-  adminConfig.set(key, { rateLimitPerMinute: null })
-  try {
+  await withAdminConfig(key, { rateLimitPerMinute: null }, async () => {
     let res
     for (let i = 0; i < DEFAULT_RATE_LIMIT_PER_MINUTE; i++) {
       res = await handleRequest(key, '/api/notes')
@@ -293,9 +314,7 @@ test('rateLimitPerMinute of null falls back to the default limit, unlike an expl
 
     const blocked = await handleRequest(key, '/api/notes')
     assert.equal(blocked.status, 429) // request 121 blocked
-  } finally {
-    adminConfig.delete(key)
-  }
+  })
 })
 
 // F-0009/F-0003: a key present in adminConfig whose config object has no
@@ -305,21 +324,122 @@ test('rateLimitPerMinute of null falls back to the default limit, unlike an expl
 // `configuredLimit` is simply `undefined` in that case.
 test('a config entry with no rateLimitPerMinute property at all falls back to the default limit', async () => {
   const key = 'key-missing-limit-property'
-  adminConfig.set(key, {})
   const originalNow = clock.now
   clock.now = () => 0
   try {
-    let res
-    for (let i = 0; i < DEFAULT_RATE_LIMIT_PER_MINUTE; i++) {
-      res = await handleRequest(key, '/api/notes')
-    }
-    assert.equal(res.status, 200) // request 120 still accepted under the default
+    await withAdminConfig(key, {}, async () => {
+      let res
+      for (let i = 0; i < DEFAULT_RATE_LIMIT_PER_MINUTE; i++) {
+        res = await handleRequest(key, '/api/notes')
+      }
+      assert.equal(res.status, 200) // request 120 still accepted under the default
 
-    const blocked = await handleRequest(key, '/api/notes')
-    assert.equal(blocked.status, 429) // request 121 blocked
+      const blocked = await handleRequest(key, '/api/notes')
+      assert.equal(blocked.status, 429) // request 121 blocked
+    })
   } finally {
     clock.now = originalNow
-    adminConfig.delete(key)
+  }
+})
+
+// TP-2/AC-3: a per-key override takes precedence over the default limit in
+// both directions — a smaller override must block earlier than the default
+// would, proving the override is actually consulted rather than the default
+// silently winning regardless of configuration.
+test('a per-key override of 60 blocks the 61st request while the default key still allows 120', async () => {
+  const overriddenKey = 'key-override-60-limit'
+  const originalNow = clock.now
+  clock.now = () => 0
+  try {
+    await withAdminConfig(overriddenKey, { rateLimitPerMinute: 60 }, async () => {
+      let res
+      for (let i = 0; i < 60; i++) {
+        res = await handleRequest(overriddenKey, '/api/notes')
+      }
+      assert.equal(res.status, 200) // request 60 still accepted under the override
+
+      const blocked = await handleRequest(overriddenKey, '/api/notes')
+      assert.equal(blocked.status, 429) // request 61 blocked by the override, well below the default's 120
+
+      // A key with no override at all is unaffected and still allows up to
+      // the default limit of 120.
+      const defaultKey = 'key-northwind-partner-1'
+      let defaultRes
+      for (let i = 0; i < DEFAULT_RATE_LIMIT_PER_MINUTE; i++) {
+        defaultRes = await handleRequest(defaultKey, '/api/notes')
+      }
+      assert.equal(defaultRes.status, 200)
+    })
+  } finally {
+    clock.now = originalNow
+  }
+})
+
+// TP-2/AC-3 (F-0010 fractional case): a finite, positive but non-integer
+// configured limit like 0.5 previously passed the old `configuredLimit > 0`
+// guard verbatim, so the very first request (requestCount === 1) already
+// satisfied `1 > 0.5` and the key was 429'd on every request for the whole
+// window — the same self-inflicted denial of service the 0/negative guard
+// exists to prevent. Requiring Number.isInteger closes this: the key must
+// fall back to the default limit (120) instead of blocking request 1.
+test('a fractional rateLimitPerMinute of 0.5 falls back to the default limit instead of blocking request 1', async () => {
+  const key = 'key-fractional-limit'
+  const originalNow = clock.now
+  clock.now = () => 0
+  try {
+    await withAdminConfig(key, { rateLimitPerMinute: 0.5 }, async () => {
+      assert.equal(resolveEffectiveRateLimit(key), DEFAULT_RATE_LIMIT_PER_MINUTE)
+
+      const res = await handleRequest(key, '/api/notes')
+      assert.equal(res.status, 200) // request 1 must NOT be blocked by the fractional override
+
+      let lastRes
+      for (let i = 1; i < DEFAULT_RATE_LIMIT_PER_MINUTE; i++) {
+        lastRes = await handleRequest(key, '/api/notes')
+      }
+      assert.equal(lastRes.status, 200) // request 120 still accepted under the default
+
+      const blocked = await handleRequest(key, '/api/notes')
+      assert.equal(blocked.status, 429) // request 121 blocked, bounded by the default, not the fraction
+    })
+  } finally {
+    clock.now = originalNow
+  }
+})
+
+// TP-2/AC-3 (F-0011 key-collision closure): buildRateLimitKey is not exported,
+// so this exercises the fix through handleRequest/adminConfig directly, the
+// same surface a real caller uses. Before encodeURIComponent-escaping the
+// apiKey segment, adminConfig keys 'evil:0' and 'evil' produced the identical
+// rate-limit key string in window 0 ('ratelimit:evil:0:0' either way),
+// silently sharing one counter slot. Seeding both keys with distinct limits
+// in the same window and window-pinned clock proves they now have
+// independent counters and independent 429 boundaries.
+test('admin config keys that collide under naive interpolation (evil:0 vs evil) get independent counters', async () => {
+  const collidingKeyWithColon = 'evil:0'
+  const collidingKeyPlain = 'evil'
+  const originalNow = clock.now
+  clock.now = () => 0
+  try {
+    await withAdminConfig(collidingKeyWithColon, { rateLimitPerMinute: 2 }, async () => {
+      await withAdminConfig(collidingKeyPlain, { rateLimitPerMinute: 5 }, async () => {
+        // Exhaust the 'evil:0' key's limit of 2.
+        assert.equal((await handleRequest(collidingKeyWithColon, '/api/notes')).status, 200)
+        assert.equal((await handleRequest(collidingKeyWithColon, '/api/notes')).status, 200)
+        assert.equal((await handleRequest(collidingKeyWithColon, '/api/notes')).status, 429)
+
+        // If the two keys shared a counter slot, 'evil' would already be
+        // exhausted too. Instead it has its own independent budget of 5.
+        assert.equal((await handleRequest(collidingKeyPlain, '/api/notes')).status, 200)
+        assert.equal((await handleRequest(collidingKeyPlain, '/api/notes')).status, 200)
+        assert.equal((await handleRequest(collidingKeyPlain, '/api/notes')).status, 200)
+        assert.equal((await handleRequest(collidingKeyPlain, '/api/notes')).status, 200)
+        assert.equal((await handleRequest(collidingKeyPlain, '/api/notes')).status, 200)
+        assert.equal((await handleRequest(collidingKeyPlain, '/api/notes')).status, 429)
+      })
+    })
+  } finally {
+    clock.now = originalNow
   }
 })
 
@@ -448,15 +568,12 @@ test('a 200 response body echoes the requested path verbatim alongside ok:true',
 // limit, via the introspection API itself, not merely inferred from
 // exhausting the limit over 120 handleRequest calls (as the existing
 // "a config entry with no rateLimitPerMinute property at all..." test does).
-test('resolveEffectiveRateLimit returns the default (120) for a key whose config omits rateLimitPerMinute', () => {
+test('resolveEffectiveRateLimit returns the default (120) for a key whose config omits rateLimitPerMinute', async () => {
   const key = 'key-missing-limit-property-for-resolve'
-  adminConfig.set(key, {})
-  try {
+  await withAdminConfig(key, {}, () => {
     assert.equal(resolveEffectiveRateLimit(key), DEFAULT_RATE_LIMIT_PER_MINUTE)
     assert.equal(resolveEffectiveRateLimit(key), 120)
-  } finally {
-    adminConfig.delete(key)
-  }
+  })
 })
 
 // TP-A/AC-3: pin that a per-key override written into adminConfig takes
@@ -729,6 +846,114 @@ test('InMemoryRedisClient counters live entirely in store/expiries, not in hidde
 
   const value = await second.incr(rateLimitKey)
   assert.equal(value, '4') // carries over from 3, not reset to 1
+})
+
+// F-0005 (AC-4, permissions proof): the header comment on `_persist()` claims
+// the persisted store is written owner-only (0600), but until now nothing in
+// this suite ever called fs.statSync on the resulting file to check that
+// claim against reality. This test does exactly that: it constructs an
+// InMemoryRedisClient with a real on-disk persistPath (under a mkdtempSync
+// scratch directory, not the api directory itself, so this test cannot leak
+// an artifact into the repo even if an assertion throws before cleanup runs),
+// performs an incr() (which schedules and, via the awaited flush below,
+// performs a `_persist()` write), and asserts the resulting file's mode bits
+// are exactly 0600. It then performs a second write over the now-existing
+// file and asserts the same thing again -- this second assertion is the one
+// that actually matters, because fs.writeFileSync's `mode` option (which
+// _persist() relies on via fs.openSync's third argument) only takes effect
+// when the target path doesn't already exist; a regression that dropped the
+// explicit fs.chmodSync call after opening/writing would only be caught by
+// checking a file that already existed before the write that produced it.
+test('_persist() writes the persisted store file with mode 0600, both on first write and on overwrite of an existing file (AC-4 permissions proof)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rate-limit-store-mode-test-'))
+  const storePath = path.join(dir, '.rate-limit-store.json')
+
+  try {
+    const client = new InMemoryRedisClient(() => 0, storePath, null)
+    try {
+      await client.incr('ratelimit:mode-test-key:0')
+      // incr() schedules a deferred _persist() via setImmediate; awaiting one
+      // microtask turn isn't enough to guarantee it ran, so call _persist()
+      // directly to force the flush synchronously before asserting.
+      client._persist()
+
+      const firstMode = fs.statSync(storePath).mode & 0o777
+      assert.equal(firstMode, 0o600)
+
+      // Second write over the now-existing file: the case writeFileSync's
+      // `mode` argument would silently skip, since the temp file this write
+      // creates is itself new but the RENAME TARGET (`persistPath`) already
+      // exists. _persist() writes to a fresh temp file every call (named
+      // with pid+timestamp), so the temp file's own openSync mode still
+      // applies -- but the explicit fs.chmodSync after writing is what
+      // guards against a filesystem/umask quirk affecting that temp file,
+      // and this assertion re-checks the same claim on the final renamed-over
+      // path.
+      await client.incr('ratelimit:mode-test-key:0')
+      client._persist()
+
+      const secondMode = fs.statSync(storePath).mode & 0o777
+      assert.equal(secondMode, 0o600)
+    } finally {
+      client.stopSweep()
+      // Cancel any deferred flush _schedulePersist() queued for the last
+      // incr() above so it cannot fire via setImmediate after this test --
+      // and the scratch directory it writes into -- have already been torn
+      // down.
+      if (client._pendingPersist) {
+        clearImmediate(client._pendingPersist)
+        client._pendingPersist = null
+      }
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+// F-0005/F-0016 (AC-4, no in-memory-only state, asserted against the file
+// itself): the restart-survival proof at runRestartHarness above (and the
+// "rate limit counter survives a real app server restart" test using it)
+// proves persistence indirectly -- by spawning a second child process and
+// reading the counter back through the redis abstraction. This test asserts
+// the same "no in-memory-only state" property a different, more direct way:
+// it reads the persisted JSON file's raw bytes off disk (no InMemoryRedisClient
+// involved in the read at all) and confirms the rate-limit key and its count
+// are actually present in the file contents, not merely inferable from a
+// second process's behavior.
+test('the persisted store file itself (read directly, not through a client) contains the rate-limit key and its count -- no in-memory-only state', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rate-limit-store-contents-test-'))
+  const storePath = path.join(dir, '.rate-limit-store.json')
+  const rateLimitKey = 'ratelimit:contents-test-key:0'
+
+  try {
+    const client = new InMemoryRedisClient(() => 0, storePath, null)
+    try {
+      await client.incr(rateLimitKey)
+      await client.incr(rateLimitKey)
+      await client.incr(rateLimitKey)
+      client._persist()
+
+      const raw = fs.readFileSync(storePath, 'utf8')
+      const parsed = JSON.parse(raw)
+      const storeEntries = new Map(parsed.store || [])
+      assert.equal(storeEntries.has(rateLimitKey), true)
+      // F-0013: incr() stores/returns its counter as a string, mirroring real
+      // Redis semantics -- so the persisted JSON also holds it as a string.
+      assert.equal(storeEntries.get(rateLimitKey), '3')
+    } finally {
+      client.stopSweep()
+      // Cancel any deferred flush _schedulePersist() queued for a mutation
+      // above (e.g. from the final incr() before the explicit _persist()
+      // call) so it cannot fire via setImmediate after this test -- and the
+      // scratch directory it writes into -- have already been torn down.
+      if (client._pendingPersist) {
+        clearImmediate(client._pendingPersist)
+        client._pendingPersist = null
+      }
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 // F-0001/F-0002 (AC-4, genuine restart proof): this harness spawns two real,
@@ -1221,22 +1446,22 @@ test('Retry-After stringified for the wire is an integer-seconds string when bre
 // of sailing through unblocked.
 test('a NaN-configured rateLimitPerMinute falls back to the default limit instead of disabling rate limiting', async () => {
   const key = 'key-nan-limit'
-  adminConfig.set(key, { rateLimitPerMinute: NaN })
   const originalNow = clock.now
   clock.now = () => 0
   try {
-    const results = []
-    for (let i = 0; i < 300; i++) {
-      results.push(await handleRequest(key, '/api/notes'))
-    }
-    const blocked = results.filter((res) => res.status === 429)
-    // With the fix, the default limit applies, so some requests in a
-    // 300-request burst must be blocked. Before the fix, this was exactly 0.
-    assert.equal(blocked.length, 300 - DEFAULT_RATE_LIMIT_PER_MINUTE)
-    assert.equal(results[DEFAULT_RATE_LIMIT_PER_MINUTE].status, 429)
+    await withAdminConfig(key, { rateLimitPerMinute: NaN }, async () => {
+      const results = []
+      for (let i = 0; i < 300; i++) {
+        results.push(await handleRequest(key, '/api/notes'))
+      }
+      const blocked = results.filter((res) => res.status === 429)
+      // With the fix, the default limit applies, so some requests in a
+      // 300-request burst must be blocked. Before the fix, this was exactly 0.
+      assert.equal(blocked.length, 300 - DEFAULT_RATE_LIMIT_PER_MINUTE)
+      assert.equal(results[DEFAULT_RATE_LIMIT_PER_MINUTE].status, 429)
+    })
   } finally {
     clock.now = originalNow
-    adminConfig.delete(key)
   }
 })
 
@@ -1245,19 +1470,19 @@ test('a NaN-configured rateLimitPerMinute falls back to the default limit instea
 // null/undefined so also bypassed the old `??` guard.
 test("a string-typed rateLimitPerMinute (e.g. 'abc') falls back to the default limit instead of disabling rate limiting", async () => {
   const key = 'key-string-limit'
-  adminConfig.set(key, { rateLimitPerMinute: 'abc' })
   const originalNow = clock.now
   clock.now = () => 0
   try {
-    const results = []
-    for (let i = 0; i < 300; i++) {
-      results.push(await handleRequest(key, '/api/notes'))
-    }
-    const blocked = results.filter((res) => res.status === 429)
-    assert.equal(blocked.length, 300 - DEFAULT_RATE_LIMIT_PER_MINUTE)
+    await withAdminConfig(key, { rateLimitPerMinute: 'abc' }, async () => {
+      const results = []
+      for (let i = 0; i < 300; i++) {
+        results.push(await handleRequest(key, '/api/notes'))
+      }
+      const blocked = results.filter((res) => res.status === 429)
+      assert.equal(blocked.length, 300 - DEFAULT_RATE_LIMIT_PER_MINUTE)
+    })
   } finally {
     clock.now = originalNow
-    adminConfig.delete(key)
   }
 })
 
@@ -2538,6 +2763,16 @@ test('a key whose expire() call rejects and is never called again is never recla
     assert.equal(client.expiries.has(rateLimitKey), false)
   } finally {
     client.stopSweep()
+    // The incr() call above schedules a deferred _persist() flush via
+    // setImmediate (F-0012). Without cancelling it here, that flush would
+    // fire after this finally block already deletes storePath below,
+    // silently recreating the file on disk after this test ended -- exactly
+    // the leaked-artifact pattern found (and cleaned up) in the api
+    // directory for this test's own store file before this fix.
+    if (client._pendingPersist) {
+      clearImmediate(client._pendingPersist)
+      client._pendingPersist = null
+    }
     fs.rmSync(storePath, { force: true })
   }
 })
