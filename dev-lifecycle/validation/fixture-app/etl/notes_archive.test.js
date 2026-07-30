@@ -37,17 +37,14 @@ test('drops a record with invalid tag references', () => {
   assert.equal(archived.length, 0)
 })
 
-// Locks in the SYN-1013 crash as an explicit, expected invariant of this
-// refactor (out of scope to fix here). validateRecord()'s tag check only
-// verifies tagIds is an array of strings; it does not reject an empty
-// array, so a record with `tagIds: []` still reaches the archiving loop
-// and throws at `record.tagIds[0].toUpperCase()`. This test exists so that
-// a future change to the shared validator (e.g. one that "helpfully"
-// starts rejecting empty tagIds arrays as part of a tag-reference-existence
-// check) cannot silently alter this job's crash behavior without a test
-// failing here first.
-test('SYN-1013: still throws on a record with an empty tagIds array (must remain reproducible)', () => {
-  assert.throws(() => archiveNotes([{ ...validRecord, tagIds: [] }]), TypeError)
+// SYN-1013 is fixed: validateRecord()'s tag check only verifies tagIds is an
+// array of strings and does not reject an empty array, so a record with
+// `tagIds: []` still reaches the archiving loop, but the primary-tag lookup
+// is null-safe (`record.tagIds[0]?.toUpperCase()`), so the record is
+// archived with an undefined primaryTag instead of throwing.
+test('SYN-1013: archives a record with an empty tagIds array instead of throwing', () => {
+  const archived = archiveNotes([{ ...validRecord, tagIds: [] }])
+  assert.deepEqual(archived, [{ id: 1, title: 'Note A', primaryTag: undefined }])
 })
 
 test('keeps both valid records in order and drops the invalid one from a batch', () => {

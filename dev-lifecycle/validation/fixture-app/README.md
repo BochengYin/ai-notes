@@ -12,8 +12,8 @@ every one of the 16 tickets becomes buildable.
 | --- | --- | --- | --- |
 | SYN-1001 | `scheduler/date-picker.js` | `DatePicker` with a grid cache keyed by month only | Fix the stale-year cache bug without changing the public API |
 | SYN-1002 | `api/server.js` | `adminConfig` table, `InMemoryRedisClient`, `handleRequest` implementing per-key fixed-window rate limiting backed by `redis` and configurable via `adminConfig` (accepted trade-off: up to ~2x burst at window boundaries) | (implemented) |
-| SYN-1003 | `etl/notes_export.js`, `etl/notes_archive.js`, `etl/tags_export.js`, `etl/validation.js` | All three jobs delegate to the shared `validateRecord` in `validation.js`; no duplicate copies remain | (implemented) |
-| SYN-1009 | `etl/notes_export.js` | `exportNotes` with no id-based dedup | Fix the duplicate-row bug without a schema change (this ticket's ACs deliberately conflict — see `../synthetic-data/tickets.json`) |
+| SYN-1003 | `etl/notes_export.js`, `etl/notes_archive.js`, `etl/tags_export.js` | Three independent `validate()` copies, `notes_archive`'s missing the tag-reference check | Extract one shared validation module all three jobs import |
+| SYN-1009 | `etl/notes_export.js` | `exportNotes` dedupes by note id (first-copy-wins) within a single call; default schema stays `{id, title, tagIds}` per AC-2, with `dedup_key` available opt-in via `includeDedupKey` per AC-3 | (implemented — this ticket's ACs deliberately conflict, see `../synthetic-data/tickets.json`; two open questions for Ops remain, documented inline as SYN-1009 in `notes_export.js`: which AC governs the nightly feed's default, and first-wins vs last-wins on duplicate suppression; the per-call dedup is also not idempotent across retries/re-runs) |
 | SYN-1013 | `etl/notes_archive.js` | `archiveNotes` crashes on `tagIds: []` | Skip the bad record instead of halting the whole run |
 | SYN-1014 | `notes/model.js` | `createNote`/`listNotes`, append-only, no insert-at-position | Add a duplicate action that reuses `createNote` and inserts right after the source note |
 
