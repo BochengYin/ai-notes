@@ -1,0 +1,185 @@
+---
+title: Loop Engineering and Graph Engineering
+summary: Agent orchestration topology derived from three structural questions (branching, parallelism, cycles), plus notes on sync semantics, verification, failure isolation, and convergence/cost control, and a naming debate that happened along the way.
+status: active
+tags:
+  - agents
+  - orchestration
+  - claude-code
+  - workflow
+updated: 2026-07-28
+---
+
+# Loop Engineering and Graph Engineering
+
+## Background: six weeks of shifting vocabulary
+
+It started with a clip of Claude Code lead Boris Cherny, from a talk that circulated on X:
+
+<figure>
+  <img src="../../images/ai-engineering/cherny-loops-clip.jpg" alt="Video still of Boris Cherny speaking on stage, mid-gesture, with the on-screen caption reading 'anymore. I have loops' behind him." />
+</figure>
+
+> I don't prompt Claude anymore. I have loops prompting Claude and figuring what to do.
+
+Then on June 8, OpenClaw creator Peter Steinberger posted:
+
+<figure>
+  <img src="../../images/ai-engineering/steinberger-loops-tweet.jpg" alt="Peter Steinberger (@steipete) tweet from June 8: 'Here's your monthly reminder that you shouldn't be prompting coding agents anymore. You should be designing loops that prompt your agents.' 1.8K replies, 2.8K reposts, 19K likes, 8.4M views." />
+</figure>
+
+Cherny's and Steinberger's lines together are the source of the term "Loop Engineering."
+
+A month later, on July 18, Steinberger followed up:
+
+<figure>
+  <img src="../../images/ai-engineering/steinberger-graphs-tweet.jpg" alt="Peter Steinberger (@steipete) tweet from July 18: 'Are we still talking loops or did we shift to graphs yet?' 1.2K replies, 1K reposts, 7.7K likes, 3M views." />
+</figure>
+
+Early the next morning, Santiago (@svpino) quote-replied:
+
+<figure>
+  <img src="../../images/ai-engineering/santiago-graph-engineering-tweet.jpg" alt="Santiago (@svpino) tweet from July 19 quote-replying Peter Steinberger's July 18 tweet: 'Loop Engineering is dead. Long live Graph Engineering!' 56 replies, 20 reposts, 392 likes, 95K views." />
+</figure>
+
+That is where "Graph Engineering" came from.
+
+<figure>
+  <img src="../../images/ai-engineering/agentic-stack-nested-layers.jpg" alt="The agentic stack drawn as nested boxes, each layer building on the one before it. From the inside out: Model (core intelligence), Prompt (the instructions you send), Context (everything the model sees), Agent (tools, memory, state, error handling), Simple Workflow / Loop (one agent repeats until the task is done), Complex Workflow / Graph (branching, parallel paths, coordination across agents)." />
+</figure>
+
+AI terminology keeps turning over because each new term picks up where the last one left off and tackles a slightly harder problem, not because the last one stopped working. Each term nests inside the next one instead of replacing it.
+
+<figure>
+  <img src="../../images/ai-engineering/agentic-stack-what-each-layer-solves.jpg" alt="The same nested agentic stack, annotated with what each layer solves. Model solves task specification. Prompt solves task instructions. Context solves relevant grounding (facts, history, retrieved knowledge). Agent solves action and state (tools, memory, state, recovery). Simple Workflow / Loop solves iteration to completion (reason, act, observe, repeat). Complex Workflow / Graph solves coordination across specialized units (branch, parallelize, verify)." />
+</figure>
+
+### The layers keep evolving. The ask stays the same.
+
+Implement these AI workflows in a more automated, more rigorous way, to free up more productivity.
+
+## 1. A worked example: what graph engineering actually buys you
+
+Enough talking about this in the abstract. Here's a worked example of what graph engineering is and what it makes possible now.
+
+A year ago, most people packaged workflow and orchestration logic as skills: a fixed prompt template, run by a single model at a single effort level, invoked one call at a time. That has a real ceiling:
+
+- **No multi-agent coordination.** A skill can't split a task across specialists or have one agent check another's output, it's one model, one pass.
+- **No model tiering.** One model at one tier means most people default to running everything on the strongest available model, Opus at max effort, whether the step in front of it needs that much or not.
+  > Anyone who's watched a context window creep toward its limit while a plain `git commit` and `git push` sit there waiting has felt this directly: that task needed a smaller, capable model, delegated out, freeing the expensive model to keep working on the part that actually required it.
+- **No guaranteed execution.** A skill is still a model reading instructions and deciding what to do, and that's probabilistic: run it 50 times and it might skip a step once. In plenty of contexts that's fine. In others, an occasional missed step isn't acceptable at all.
+  > This is the problem dynamic workflows are actually a response to, and the insight is a simple one<sup>[2]</sup>: instead of trusting a model to remember every step, **put the steps in a script**. The script controls which agent runs, in what order, with what retries. The model still does the judgment inside each step; **the script guarantees the step itself doesn't get skipped**.
+- **One shared context window.** Everything a skill does, research, drafting, checking, revising, piles into the same context. Bad or irrelevant data accumulated earlier degrades reasoning later, and an agent working in its own isolated context, with only the input and instructions it actually needs, holds up better than one context carrying the residue of every earlier step.
+  > The script can dispatch each step to a subagent within the same session or hand it off to an agent in a separate session entirely; the Engineer Development Lifecycle pipeline below uses the first, a subagent call per stage, so each stage gets a clean context scoped to its own job instead of the accumulated transcript of every stage before it.
+
+That's the concrete thing a graph adds beyond branching and parallelism: the ability to assign a different model, at a different tier, to each piece of work, and run several of them at once instead of serializing everything through one model's context.
+
+To test whether that holds up on real work rather than in the abstract, I built the **Engineer Development Lifecycle**: a ten-agent pipeline that takes a JIRA ticket through five stages, classification, codebase research, planning, implementation, and adversarial review, then opens a pull request. Each stage instantiates one of six workflow patterns Anthropic documents for dynamic workflows in Claude Code<sup>[3]</sup>, and model tier is assigned per agent rather than per run: Haiku for bounded retrieval, Sonnet for work needing real reasoning, Opus for the single highest-stakes decision, choosing which plan gets built.
+
+<figure>
+  <a href="../../images/ai-engineering/edl-six-patterns-static.jpg" target="_blank" rel="noopener">
+    <img src="../../images/ai-engineering/edl-six-patterns-static.jpg" alt="The Engineer Development Lifecycle diagram: six workflow patterns embedded in one end-to-end coding workflow. Stage 1, JIRA Intake (classify-and-act), routes an issue by work type into a bug, feature, refactor, or risk/ops path, producing an engineering work brief. Stage 2, Codebase Discovery (fanout-and-synthesize), fans out to four research angles (architecture, relevant code, tests and fixtures, git history and docs) that merge into a repository context. Stage 3, Planning (generate-and-filter, tournament), generates three candidate plans, filters to two finalists, and runs a pairwise comparison to produce a selected plan and ordered task pieces. Stage 4, Build Each Task Piece (loop-until-done), writes code, runs targeted unit tests, lint and type checks, and regression tests in parallel, loops back to fix on failure, and loops to the next piece on success, until a completed change set exists. Stage 5, Verify and Release (adversarial verification), runs a requirements reviewer, a tests and edge cases reviewer, and a security and performance reviewer in parallel, synthesizes findings, and either adds a fix task looping back to Stage 4 or proceeds through full CI, opens a PR, and merges, deploys, and closes the JIRA ticket." />
+  </a>
+  <figcaption>Click to open the full-size version. The full build, the failures it hit against real code, and the measured results are written up separately: <a href="../../experiments/engineer-development-lifecycle/">Engineer Development Lifecycle</a>.</figcaption>
+</figure>
+
+Two properties of that pipeline matter for the rest of this piece, and both are load-bearing later:
+
+- **No agent decides how much scrutiny its own ticket gets.** A `risk-router` agent reports raw signals, blast radius and hazard tags from a fixed list. Plain functions in the orchestrating script convert those into fan-out widths. A risk-score-0 ticket got two discovery angles and two review lenses; a risk-score-8 ticket got five angles and six lenses. An agent can be wrong about a signal and still cannot widen or narrow its own coverage.
+- **An agent's claim that its checks passed is not evidence.** `code-implementer` self-reports, and that report is informational only. A separate `evidence-runner` agent runs one exact pre-specified command and reports its raw exit code without judging it, and the orchestrating script computes pass or fail from that exit code in its own code. Section 3 comes back to why this distinction is the one that actually matters.
+
+Every stage lands somewhere on the same three questions: does execution split into more than one next step, do the splits run at the same time, does execution ever return to something it already did.
+
+| Stage | Branches? | Parallel? | Cycles? | Shape |
+|---|---|---|---|---|
+| 1. JIRA Intake | Yes | No | No | Routing |
+| 2. Codebase Discovery | Yes | Yes | No | Orchestrator-workers |
+| 3. Planning | Yes | Yes | No | Orchestrator-workers (generate-and-filter) |
+| 4. Build Each Task Piece | Yes | Yes | Yes | State machine with retry |
+| 5. Verify + Release | Yes | Yes | Yes | State machine with retry |
+
+No stage here is the "no branch, no cycle" shape, a fixed sequential chain, or the "no branch, but cycles" shape, a single agent looping alone. Both are real and common elsewhere: a fixed extract-transform-validate-format pipeline is the first, a single Claude Code session working a task turn by turn is the second. They just don't appear in this particular pipeline, which is the point. The three questions, not a name, tell you which shape you're looking at.
+
+Running it against real code is where the interesting part happened, and it is a longer story than this section should carry. The short version: it crashed eight times on the same ticket for four different reasons, and once it stopped crashing, the release gate turned out to be measuring the wrong thing entirely. Four of five tickets satisfied every acceptance criterion in round one, then spent three more rounds fixing code the fix loop had itself introduced. Correcting that cut token spend on one ticket by 80 percent and took it from blocked to passing. The full account is in [Engineer Development Lifecycle](../../experiments/engineer-development-lifecycle/).
+
+## 2. Sync semantics: barrier or pipeline
+
+Once you've decided to fan out, the next question is whether the next stage needs to wait for every branch to finish.
+
+Claude Code's Workflow tool turns these two sync modes into two distinct primitives. `parallel()` is a barrier: it waits for every thunk to complete before returning, so the next stage sees the complete result set. `pipeline()` is the opposite: each item flows through every stage independently, with no barrier between stages<sup>[2]</sup>.
+
+The difference shows up directly in wall-clock time, not just style. With a barrier, total time is bounded by the slowest branch. With a pipeline, item A might already be in stage three while item B is still stuck in stage one, so total time depends on the slowest single chain rather than the sum of each stage's slowest item.
+
+The rule of thumb is direct: only reach for a barrier when a stage genuinely needs every prior result together, deduping across sources, or deciding to exit early because the total set turned out to be empty. If all you're doing is flattening results into a list, that's a pipeline's job, and there's no reason to wait.
+
+## 3. Verification: who decides a result is actually correct
+
+The one part of the graph engineering discourse I think has real technical substance, rather than a repackaging of an old idea, is its emphasis on independent verification. The core distinction is whether the agent reviewing a piece of work is the same agent that produced it. Self-review is inherently weaker evidence; a separate, read-only verifier agent is what actually counts as external verification.
+
+This is worth stating plainly: verification is evaluation, and evaluation is the actual mechanism for keeping a model's output aligned with what you asked for. A model running with no independent check on its work is unsupervised, whatever else the pipeline around it does. Adversarial review, the last stage of the Engineer Development Lifecycle pipeline in Section 1, is that check given a name and a fixed place in the pipeline.
+
+Claude Code's built-in `/deep-research` workflow is a concrete implementation of this: several independent agents cross-check each other's findings, verifier agents vote on each claim, and any claim that doesn't survive cross-checking gets filtered out of the final report<sup>[2]</sup>.
+
+Common practice tends to fall into three patterns:
+
+- **Adversarial verification.** Spawn several independent skeptic agents per finding, each trying to refute it, and keep the finding only if it survives most of them.
+- **Multi-lens verification.** Give each verifier a different angle to check, correctness, security, reproducibility, since different lenses catch failure modes the same check would otherwise miss.
+- **Tournament-style judging.** Generate several independent attempts from different angles, then have a judge compare them pairwise rather than score each one in isolation, since asking "is A better than B" holds up better than asking an agent to rate its own output on a scale. Synthesize the final result from the winner while grafting in the best parts of the runners-up.
+
+The Engineer Development Lifecycle pipeline hit a version of this that's worth being specific about, because it's a distinction that's easy to state and easy to get wrong in practice: a read-only reviewer agent is independent verification of the *design* it produced or the *finding* it wrote up, but an agent's own claim that its checks passed is still self-report, even when the agent making the claim isn't the same one that wrote the code. The original version of this pipeline trusted `code-implementer`'s own `checksPassed` boolean as the signal that a task piece was actually done. Nothing forced that claim to be checked against anything real.
+
+The fix draws the trust boundary somewhere more defensible: `code-implementer`'s self-report is now informational only, and a separate `evidence-runner` agent, whose only job is running one exact, pre-specified command and reporting its raw exit code, is what the pipeline's own code checks before marking a piece complete. `evidence-runner` never asserts pass or fail; it reports an exit code, and the orchestrating script, not any agent, decides what that exit code means. The same pattern extends to release: `release-manager` claiming a PR was opened isn't taken at face value either, `evidence-runner` independently re-checks the PR's actual state and confirms it references the right ticket before the pipeline treats the claim as true. An agent that can run a shell command isn't automatically a trustworthy verifier just because it can't edit files; the boundary that actually matters is whether a verdict comes from an agent's own words or from something the orchestrating code computed itself off a real exit code.
+
+## 4. Failure isolation: one node going down shouldn't take down the whole graph
+
+In a chain, failure cascades: C fails, D never runs, the whole chain stalls. A graph should keep failure contained to the node it happened in, not let it spread.
+
+This is how `parallel()` actually handles it: a thunk that throws resolves to `null` instead of failing the whole call<sup>[2]</sup>. So eight healthy agents return their results normally, one broken agent drops out, and the batch as a whole doesn't fail; the caller filters out the `null`s with `.filter(Boolean)`. Every fan-in join point should be designed to tolerate incomplete input rather than assume it will always get the full set.
+
+## 5. Convergence and cost control
+
+A cycle is a useful tool, but a cycle without a convergence condition is an infinite loop: it keeps spawning agents until it runs out of budget.
+
+For open-ended exploration, "keep searching until nothing new turns up," the common pattern is loop-until-dry: keep spawning new rounds of search until K consecutive rounds find nothing new. There's an easy mistake here: dedupe against everything you've ever seen, not just what's already been confirmed, or a rejected finding reappears every round and the loop never actually dries up.
+
+Claude Code's Workflow tool puts hard guardrails on this kind of risk: a single run caps concurrency at 16 agents and total agent count at 1,000, specifically to prevent runaway loops<sup>[2]</sup>. Past 25 agents, or a projected token total over 1.5 million, the `/workflows` view shows a "large workflow" warning. You can also set a size guideline through `/config` (small aims for under 5 agents, medium under 15, large under 50).
+
+Model tiering across nodes follows the same logic, and it's the Engineer Development Lifecycle pipeline from Section 1 in miniature: not every node needs the strongest model. A bounded, repetitive node, extracting a field, classifying a ticket, can run on a cheap model, which is why `code-investigator` and `release-manager` sit on Haiku there. A node that carries real judgment, weighing tradeoffs across competing plans, is where the expensive model earns its cost, which is why `plan-judge` alone runs on Opus. A Workflow script can route a given stage to a specific model<sup>[2]</sup>, lining up cost with where judgment actually happens instead of running every node at the same tier.
+
+## 6. A decision path
+
+Pulling the sections above together, here's a sequence of questions worth asking when designing a new agent system.
+
+**Is the task decomposition known and fixed up front, with no branching?** If so, a straight sequence is enough.
+
+**Does it not need to branch into parallel work, but the shape can't be known in advance?** Run it inside a single agent's context with an outer loop, but set a hard turn/token cap and an explicit stop condition. A loop with no stop condition is the most common way this pattern fails.
+
+**Are the steps independent of each other, order doesn't matter, no shared dependencies?** If so, branch and run them in parallel. Then ask: does the next step need every branch's result before it can proceed? If so, that's a barrier. If each item can flow through independently with no such gate, that's a streaming pipeline; don't force a barrier onto a case that doesn't need one, since that's pure wasted latency.
+
+**Does the workflow ever need to go backward, a check fails and work has to return to an earlier stage?** That's a cycle, and it pushes the design from branches-with-no-cycle toward branches-with-cycles. Never add a cycle without an explicit, bounded convergence condition: a max iteration count, a token budget, a termination check.
+
+**Does every possible execution path need to be enumerable and auditable?** Compliance or regulated contexts usually require this. If so, favor explicit, declared transitions over letting the model decide the loop implicitly, even if that means more upfront design work.
+
+**Is the "verifier" the same agent reviewing its own work?** If so, that's self-review, and it's weaker evidence. A separate, independent verifier node is the one piece of the graph engineering discourse that holds up as genuinely valuable, not just a repackaging.
+
+**On the loop-versus-graph framing itself**: mathematically, a loop is just a graph with a self-loop edge, so this is a nested choice, not a simple either-or. Start by asking whether the task needs parallelism or multiple roles. If not, a well-designed loop is enough, and simpler. If so, whatever you call it, you're already doing some form of graph orchestration. "Dynamic workflow," the term Claude Code's own docs use for scripts built on `agent()`/`pipeline()`/`parallel()`<sup>[2]</sup>, is what graph engineering looks like once the topology is expressed as code that branches, forks, and joins at runtime instead of as a diagram.
+
+## 7. What this means for the job, not just the system
+
+[placeholder, position TBD] In the future, software itself becomes a commodity. The workflow around it, who calls which agent, in what order, with what checks, is the real product. Two teams with access to the same models and the same coding agents end up with very different outcomes depending on how well the workflow around those agents is designed.
+
+[placeholder, position TBD] That shifts what a software engineer's value actually is. Coding execution itself is increasingly something you delegate to agents. What doesn't delegate is knowing when and how to evaluate whether a given workflow is actually performing, whether the pattern it's built from fits the problem, whether the fan-out is too wide or the verification too thin. That judgment call requires two things at once: understanding what the agents are actually good and bad at, and understanding the business well enough to know what "good performance" even means for this specific workflow. Taste, in that sense, matters more as execution gets cheaper, not less.
+
+## Summary
+
+Loop and graph aren't competing choices. A graph contains a loop; a graph with a self-loop edge is a loop. The mechanics underneath the term, branching, parallel fan-out, cycles, independent verification, are what Claude Code's own dynamic workflows already run; graph engineering reads more like a more systematic description of those mechanics than a new technology.
+
+From Cherny's and Steinberger's original posts in early June to the "is dead" framing on July 18 to 19, the whole arc spans about six weeks. It's a live, unsettled discussion. As of writing, July 2026, the argument is still going.
+
+---
+
+### References
+
+1. Anthropic, [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents)
+2. Claude Code Docs, [Orchestrate subagents at scale with dynamic workflows](https://code.claude.com/docs/en/workflows)
+3. Anthropic, [A Harness for Every Task: Dynamic Workflows in Claude Code](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code)

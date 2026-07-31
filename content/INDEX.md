@@ -7,8 +7,9 @@
 ## AI Engineering
 
 - RAG notes: planned.
-- Loop engineering notes: planned.
+- [Loop Engineering vs. Graph Engineering](ai-engineering/loop-vs-graph-engineering.md): four agent orchestration topologies, sync semantics, verification, failure isolation, and the naming debate behind the terms.
 
 ## Experiments
 
+- [Engineer Development Lifecycle](experiments/engineer-development-lifecycle.md): a ten-agent workflow taking a JIRA ticket from classification to an open PR, run against real code until it broke. Every crash had a different cause, the release gate turned out to be measuring the wrong thing, and fixing that cut token spend on one ticket by 80 percent.
 - AI Wiki Toolkit: planned experiment notes on agent memory and knowledge workflows.

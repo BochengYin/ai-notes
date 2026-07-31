@@ -8,13 +8,13 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       <p class="eyebrow">Experiments</p>
       <h1>Experiments from my own AI projects.</h1>
       <p>
-        This section tracks experiments I run in public projects. The first focus is AI Wiki Toolkit,
-        which is my memory and knowledge-system research project.
+        This section tracks experiments I run in public projects: what I was trying to find out,
+        how the thing was built to test it, and what actually happened when it met real code.
       </p>
     </div>
     <div class="meta-box">
       <strong>Current experiment thread</strong>
-      <span>AI Wiki Toolkit: building and evaluating memory-oriented workflows for coding agents.</span>
+      <span>Engineer Development Lifecycle: a ten-agent workflow taking a JIRA ticket from classification to an open PR.</span>
     </div>
   </section>
   <section class="section">
@@ -22,6 +22,21 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       <article class="card">
         <div class="badge-row">
           <span class="badge green">Active</span>
+          <span class="badge">Multi-agent</span>
+        </div>
+        <h2>Engineer Development Lifecycle</h2>
+        <p>
+          Ten agents, five stages, six workflow patterns. Run against a real codebase until it broke:
+          eight crashes on one ticket for four different reasons, then the discovery that the release
+          gate was measuring the wrong thing. Four of five tickets met every acceptance criterion in
+          round one, then spent three more rounds fixing code the fix loop had itself introduced.
+          Correcting that cut token spend on one ticket by 80 percent.
+        </p>
+        <a href="/ai-notes/experiments/engineer-development-lifecycle/">Read the experiment</a>
+      </article>
+      <article class="card">
+        <div class="badge-row">
+          <span class="badge">Planned</span>
           <span class="badge">Memory</span>
         </div>
         <h2>AI Wiki Toolkit</h2>

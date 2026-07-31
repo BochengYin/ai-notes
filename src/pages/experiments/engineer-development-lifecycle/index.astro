@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Edl, { frontmatter } from "../../../../content/experiments/engineer-development-lifecycle.md";
+const updated = String(frontmatter.updated).slice(0, 10);
+---
+
+<BaseLayout title={frontmatter.title} description={frontmatter.summary}>
+  <article class="article">
+    <header class="article-header">
+      <div class="badge-row">
+        <span class="badge green">Experiment</span>
+        <span class="badge">{frontmatter.status}</span>
+        <span class="badge">{updated}</span>
+      </div>
+    </header>
+    <Edl />
+  </article>
+</BaseLayout>
