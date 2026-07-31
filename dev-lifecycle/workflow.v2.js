@@ -112,10 +112,10 @@ function record(identity) {
 //      validation error stays in context, so attempt N sees N-1 examples of
 //      its own malformed output and tends to imitate them.
 //   2. Retries are not free tries at the same target. A model steadily
-//      converging toward a length cap (one run went 1572 -> 900 -> 600 ->
-//      480 -> 425 chars against a 400 cap) can exhaust the budget while
-//      still moving in the right direction, and lose the whole run 25
-//      characters short.
+//      converging toward a length cap (one run's first attempt measured 1572
+//      chars and its fifth 425, against a 400 cap, each attempt shorter than
+//      the last) can exhaust the budget while still moving in the right
+//      direction, and lose the whole run 25 characters short.
 //
 // safeAgent converts that throw into the null path the call sites already
 // handle, so a single subagent giving up degrades one step instead of
@@ -142,9 +142,10 @@ async function safeAgent(prompt, opts) {
 // 5 StructuredOutput attempts, and leaving the rejected text plus the
 // validation error in its context for the next attempt (see safeAgent's note).
 // Three consecutive runs in one session died exactly this way, all on one
-// field, one of them while the model was steadily converging (1572 -> 900 ->
-// 600 -> 480 -> 425 chars against a 400 cap) and ran out of budget 25
-// characters short of passing.
+// field, one of them while the model was steadily converging: its first
+// attempt measured 1572 chars and its fifth 425, against a 400 cap, each
+// attempt shorter than the last. It ran out of budget 25 characters short of
+// passing.
 //
 // The thing those caps were meant to prevent is downstream prompt bloat, and a
 // cap on an individual field is a poor tool for it: the real growth in this
@@ -357,6 +358,12 @@ function applyReviewRound(ledger, rawFindings, round, lensesRunThisRound) {
         lens: f.lens,
         rule: f.rule || 'unspecified',
         criterionId: f.criterionId || null,
+        // Set ONLY by this script, on findings it mints itself from the
+        // requirements reviewer's criteriaStatus. It is what makes a finding
+        // gate-blocking, so it must never be settable by a reviewer: a
+        // reviewer's own finding array is a separate input that never carries
+        // this field. See isActionableFinding.
+        acGate: f.acGate === true,
         description: f.description,
         severity: f.severity,
         location: f.location,
@@ -413,20 +420,74 @@ async function resolveIfClosureCheckPassed(ledger, evidenceRunnerFn) {
   )
 }
 
-function openBlockersOrMajors(ledger) {
+// Which findings the pipeline is allowed to act on by itself.
+//
+// This is the single most consequential policy line in the file, and it was
+// wrong for the first five validation runs. The gate used to require an empty
+// finding ledger, so the fix loop chased every finding any reviewer raised.
+// Measured across those runs: 4 of 5 tickets had every acceptance criterion
+// reported `met` in ROUND 1, then ran three more rounds and produced 123
+// findings between them, of which 3 were tied to an acceptance criterion.
+//
+// Worse than wasted work, it fed on itself. Reading SYN-1002's findings, the
+// majority describe code that EARLIER FIXES IN THE SAME RUN introduced: a
+// legacy-key backfill reopening a collision an earlier piece had closed, a
+// deferred-persist change swallowing errors it used to propagate, a
+// schema-version guard covering the read path but not the write path. All three
+// of that run's blocker findings were about machinery the loop itself built.
+// Each fix adds real surface area, the next round's reviewers correctly flag it,
+// and the loop never runs out of work.
+//
+// The ticket is the contract. A reviewer noticing something worth improving is
+// useful information for a person, and it is not a reason for the pipeline to
+// keep editing code nobody asked it to touch. So:
+//
+//   actionable  -> acceptance-criterion findings, and blocker severity
+//   advisory    -> everything else, reported to the human, never auto-fixed
+//
+// Regressions are deliberately NOT judged from reviewer severity. A change that
+// breaks a previously-passing test shows up as a failed build piece or a failed
+// required check at Release, both from real exit codes.
+// `acGate`, not `criterionId`. The first version of this predicate used
+// `!!f.criterionId`, and a real run showed why that is too loose: a requirements
+// reviewer attaches a criterion id to its own commentary, so findings like
+// `criterion-cannot-be-closed-in-loop` and `fix-addresses-adjacent-not-literal-bug`
+// — both minor severity, both the reviewer editorializing about the process
+// rather than reporting an unmet requirement — were promoted to gate-blocking
+// purely for mentioning an AC. Reviewers also invent rule names that merely
+// contain the string "acceptance-criterion", so matching on the rule name is no
+// better.
+//
+// `acGate` is set only where this script mints a finding from the requirements
+// reviewer's structured `criteriaStatus` (an AC reported unmet/partially_met, or
+// one the reviewer failed to assess at all). That is the authoritative
+// acceptance-criterion signal. A reviewer's free-text findings never carry it.
+function isActionableFinding(f) {
+  return f.severity === 'blocker' || f.acGate === true
+}
+
+function openActionable(ledger) {
   return Object.values(ledger.findingsById).filter(
-    (f) => (f.state === 'open' || f.state === 'fixing') && (f.severity === 'blocker' || f.severity === 'major')
+    (f) => (f.state === 'open' || f.state === 'fixing') && isActionableFinding(f)
   )
 }
 
+function advisoryFindings(ledger) {
+  return Object.values(ledger.findingsById).filter((f) => !isActionableFinding(f))
+}
+
+// Non-terminal ACTIONABLE findings. Advisory findings are excluded on purpose:
+// they are reported, not chased, so leaving them non-terminal must not hold the
+// gate or keep the verify loop spinning.
+//
+// ready_for_retest must be included here: it is what makes a fixed
+// finding's lens get scheduled again next round (see openFindings ->
+// lensesThisRound in the verify loop). Omitting it would strand every
+// fixed finding at ready_for_retest forever, since nothing would ever
+// re-review it to advance it to resolved_pending_check.
 function unresolvedAnything(ledger) {
-  // ready_for_retest must be included here: it is what makes a fixed
-  // finding's lens get scheduled again next round (see openFindings ->
-  // lensesThisRound in the verify loop). Omitting it would strand every
-  // fixed finding at ready_for_retest forever, since nothing would ever
-  // re-review it to advance it to resolved_pending_check.
   return Object.values(ledger.findingsById).filter((f) =>
-    ['open', 'fixing', 'ready_for_retest', 'resolved_pending_check'].includes(f.state)
+    isActionableFinding(f) && ['open', 'fixing', 'ready_for_retest', 'resolved_pending_check'].includes(f.state)
   )
 }
 
@@ -591,13 +652,13 @@ const FILTER_SCHEMA = {
       items: {
         type: 'object',
         required: ['strategy', 'reason'],
-        // This field killed three consecutive runs under a 400-char cap. The
-        // clearest one: plan-judge's first attempt was 1572 chars and it
-        // shortened every single retry — 1572, 900, 600, 480, 425 — running
-        // out of budget 25 characters short of passing. The model was doing
-        // exactly the right thing the entire time. That is the single most
-        // direct piece of evidence that rejection is the wrong mechanism for
-        // length; see the clip()/clipJSON() note above.
+        // This field killed three consecutive runs under a 400-char cap. In
+        // the clearest one, plan-judge's first attempt measured 1572 chars and
+        // its fifth 425, each attempt shorter than the last, and it ran out of
+        // budget 25 characters short of passing. The model was doing exactly
+        // the right thing the entire time. That is the single most direct piece
+        // of evidence that rejection is the wrong mechanism for length; see the
+        // clip()/clipJSON() note above.
         properties: {
           strategy: { type: 'string' },
           reason: { type: 'string', description: 'Aim for under ~1600 characters.' },
@@ -1027,7 +1088,13 @@ function reviewPrompt(lens, t, intake, changeSet, roundKind, retestScope) {
 
 function releasePrompt(t, changeSet, dryRun, gateDecision) {
   const authLine = dryRun
-    ? 'This run is NOT authorized for release. Open the PR only. Do NOT merge, deploy, or close the ticket, even though the gate passed.'
+    // Spelled out because "open the PR only" turned out to be read more
+    // narrowly than intended. A real run took it to permit committing straight
+    // onto the caller's active working branch and pushing that, which is
+    // instrumentally true (a PR needs a pushed head branch) and still not what
+    // a reader of "dry run" expects. State the boundary rather than leaving it
+    // to be inferred.
+    ? 'This run is NOT authorized for release. Branch off the CURRENT commit with `git checkout -b <name>` (no base argument), commit ONLY the files in this change set, push that branch, and open the PR. Do NOT commit onto the branch that is currently checked out: it is someone else\'s working branch and may hold unrelated work. Do NOT run `git stash` (especially not `git stash -u`, which sweeps up every untracked file in the repo), `git clean`, `git pull`, `git reset`, or check out any other branch — the working tree already contains the change set, there is nothing to prepare, and unrelated dirty files are not yours to clear. Do NOT merge, deploy, or close the ticket, even though the gate passed.'
     : 'This run IS explicitly authorized to merge, deploy, and close the ticket, now that the gate has already passed.'
   return [
     `Ticket ${t.id}: ${t.title}`,
@@ -1072,7 +1139,7 @@ if (!intake) {
     discovery: { anglesRun: [], reportsReturned: 0 },
     planning: { blocked: true, reason: 'Intake never completed — planning never started.', candidateCount: 0, ineligibleCandidates: [] },
     buildLoop: { pieces: [], totalFixAttempts: 0, maxRetriesHit: false },
-    verifyLoop: { lensesAvailable: [], rounds: 0, roundSummaries: [], converged: false, maxRoundsHit: false, ledgerFinal: [] },
+    verifyLoop: { lensesAvailable: [], rounds: 0, roundSummaries: [], converged: false, maxRoundsHit: false, ledgerFinal: [], advisoryFindings: [] },
     release: { prOpened: false, merged: false, deployed: false, ticketClosed: false, dryRun: DRY_RUN, notes: null, gateDecision: { pass: false, reasons: ['Intake never completed'], requiredCheckResults: [], openBlockersOrMajors: [] } },
     meta: {
       agentCallCount: Object.values(callCounts).reduce((a, b) => a + b, 0),
@@ -1103,7 +1170,7 @@ function intakeFatalReport(reason, fatalReason) {
     discovery: { anglesRun: [], reportsReturned: 0 },
     planning: { blocked: true, reason, candidateCount: 0, ineligibleCandidates: [] },
     buildLoop: { pieces: [], totalFixAttempts: 0, maxRetriesHit: false },
-    verifyLoop: { lensesAvailable: [], rounds: 0, roundSummaries: [], converged: false, maxRoundsHit: false, ledgerFinal: [] },
+    verifyLoop: { lensesAvailable: [], rounds: 0, roundSummaries: [], converged: false, maxRoundsHit: false, ledgerFinal: [], advisoryFindings: [] },
     release: { prOpened: false, merged: false, deployed: false, ticketClosed: false, dryRun: DRY_RUN, notes: null, gateDecision: { pass: false, reasons: [reason], requiredCheckResults: [], openBlockersOrMajors: [] } },
     meta: {
       agentCallCount: Object.values(callCounts).reduce((a, b) => a + b, 0),
@@ -1683,6 +1750,7 @@ if (!planningBlocked) {
       .map((c) => ({
         lens: 'requirements',
         rule: 'unmet-acceptance-criterion',
+        acGate: true,
         criterionId: c.criterionId,
         location: `acceptance-criteria:${c.criterionId}`,
         description: `Acceptance criterion ${c.criterionId} is ${c.status}`,
@@ -1703,6 +1771,7 @@ if (!planningBlocked) {
           missingCriteriaFindings.push({
             lens: 'requirements',
             rule: 'unassessed-acceptance-criterion',
+            acGate: true,
             criterionId: ac.id,
             location: `acceptance-criteria:${ac.id}`,
             description: `Acceptance criterion ${ac.id} was never assessed by the requirements reviewer this round (missing from criteriaStatus) — treated as unverified, not as met.`,
@@ -1723,31 +1792,17 @@ if (!planningBlocked) {
     applyReviewRound(ledger, rawFindings, verifyRound, lensesReturned)
     await resolveIfClosureCheckPassed(ledger, runEvidence)
 
-    // Auto-waive remaining open MINOR findings on the final round budget
-    // BEFORE computing this round's convergence/unresolved counts — waiving
-    // must happen before the check it's meant to satisfy, not after, or a
-    // minor finding waived this round would still count as unresolved in
-    // THIS round's summary and convergence check, only taking effect (if at
-    // all) on a round that never runs because the budget is exhausted.
-    // Every other severity is untouched: a minor finding that's simply
-    // never routed to a fix piece can never leave 'open' on its own, which
-    // made every minor-severity finding an unconditional non-convergence
-    // path — this auto-waiver is what actually gives minors a resolution
-    // route, deterministically and with a recorded, auditable reason, never
-    // silently dropped.
-    const isFinalRoundBudget = verifyRound >= MAX_VERIFY_ROUNDS
-    if (isFinalRoundBudget) {
-      const minorsToWaive = Object.values(ledger.findingsById).filter((f) => f.state === 'open' && f.severity === 'minor')
-      for (const f of minorsToWaive) {
-        f.state = 'waived'
-        f.waivedReason = `Auto-waived: minor-severity finding still open at the final verify round (${MAX_VERIFY_ROUNDS}). Not a human review — recorded here so it is visible and reversible, not silently dropped.`
-      }
-      if (minorsToWaive.length) {
-        log(`Verify round ${verifyRound}: auto-waived ${minorsToWaive.length} minor finding(s) at final round budget: ${minorsToWaive.map((f) => f.id).join(', ')}`)
-      }
-    }
+    // There used to be an auto-waive step here that flipped still-open minor
+    // findings to 'waived' on the final round, because a minor finding never
+    // routed to a fix piece could not leave 'open' on its own and so blocked
+    // convergence unconditionally. That was a workaround for the gate requiring
+    // an empty ledger. Now that advisory findings are excluded from the gate and
+    // from the fix loop by isActionableFinding, minors simply stay 'open' and
+    // are reported as advisory. Nothing needs to pretend they were reviewed and
+    // waived, which is more honest than the auto-waiver was: a person reading
+    // the report sees an open observation, not a machine-generated waiver.
 
-    const openNow = openBlockersOrMajors(ledger)
+    const openNow = openActionable(ledger)
     const stillUnresolved = unresolvedAnything(ledger)
     roundSummaries.push({
       round: verifyRound,
@@ -1775,11 +1830,14 @@ if (!planningBlocked) {
       log(`Verify round ${verifyRound}: ledger is empty but lens(es) [${LENSES.filter((l) => !lensesEverCovered.has(l)).join(', ')}] never returned a result since the last code change — NOT reporting convergence yet.`)
     }
 
-    // Deterministic fix-task generation for everything still open (minors
-    // already handled above on the final round; on earlier rounds they're
-    // included in allOpen and get a real chance to be fixed properly).
-    const allOpen = Object.values(ledger.findingsById).filter((f) => f.state === 'open')
-    const toFix = allOpen
+    // Deterministic fix-task generation, restricted to ACTIONABLE findings:
+    // acceptance-criterion findings and blockers. Major/minor findings from the
+    // quality lenses are recorded in the ledger and reported as advisory, and
+    // deliberately never generate a fix task — see isActionableFinding for the
+    // measured reason. The ticket's acceptance criteria are what this pipeline
+    // is accountable for; a reviewer's suggestion to improve something nobody
+    // asked about is information for the human reading the report.
+    const toFix = Object.values(ledger.findingsById).filter((f) => f.state === 'open' && isActionableFinding(f))
     const fixPieces = []
     // Group size 2, not 3: a real validation run grouped 3 findings into one
     // fix-piece and the resulting task (describing all 3 fixes plus a test
@@ -1867,12 +1925,40 @@ if (!planningBlocked) {
     }
     // A fix piece reaching 'complete' already means buildPieces() itself
     // verified every one of its closure checks passed by real exit code
-    // (see findingCoverageComplete in buildPieces). Findings whose fix
-    // piece was blocked stay 'fixing' so they surface honestly in the run
-    // report instead of silently cycling as if nothing happened.
+    // (see findingCoverageComplete in buildPieces).
+    //
+    // A BLOCKED fix piece used to leave its findings in 'fixing' permanently,
+    // on the reasoning that a failed fix shouldn't be quietly recycled. In a
+    // real run that turned out to be a dead end with no exit: nothing
+    // transitions a 'fixing' finding. New fix pieces are generated only from
+    // 'open' (see the allOpen filter below), a reappearing finding is
+    // explicitly not reset out of 'fixing' (see applyReviewRound), and only
+    // 'open'/'ready_for_retest' can reach resolved_pending_check. Since the
+    // gate counts 'fixing' as non-terminal, one blocked piece in round 1
+    // guaranteed the whole run could never pass, and the remaining rounds were
+    // spent unable to touch the thing that was blocking them. SYN-1014 lost
+    // four findings across two blocked pieces exactly this way.
+    //
+    // MAX_FIX_ATTEMPTS bounds retries WITHIN one piece. The verify loop has
+    // its own separate round budget, and a finding that defeated one fix piece
+    // deserves the remaining rounds rather than being written off in the
+    // first. So a blocked piece returns its findings to 'open' to be grouped
+    // into a fresh piece next round, and records how many pieces have now been
+    // spent on them so the run report shows the real cost instead of hiding it.
     for (const f of toFix) {
       const piece = fixResults.find((r) => r.id === f.fixTaskPieceId)
-      if (piece && piece.status === 'complete') f.state = 'ready_for_retest'
+      if (!piece) continue
+      if (piece.status === 'complete') {
+        f.state = 'ready_for_retest'
+      } else {
+        f.fixPiecesSpent = (f.fixPiecesSpent || 0) + 1
+        f.state = 'open'
+        f.fixTaskPieceId = null
+      }
+    }
+    const reopened = toFix.filter((f) => f.state === 'open' && f.fixPiecesSpent)
+    if (reopened.length) {
+      log(`Verify round ${verifyRound}: ${reopened.length} finding(s) had their fix piece blocked and were returned to open for a later round: ${reopened.map((f) => `${f.id}(${f.fixPiecesSpent} piece(s) spent)`).join(', ')}`)
     }
     // ready_for_retest findings are picked up by the NEXT iteration's retest
     // scope (lensesThisRound includes any lens with unresolved findings —
@@ -1882,6 +1968,119 @@ if (!planningBlocked) {
     // resolveIfClosureCheckPassed call right after applyReviewRound is what
     // actually clears it to a terminal 'resolved' state — see there for why
     // this can't happen in the same iteration a fix piece completes.
+  }
+}
+
+// Reported once after the loop rather than per round: the same advisory
+// findings would otherwise be re-logged every round, and the point is a single
+// clear statement of what the pipeline saw and chose not to touch. Logged even
+// when the loop converged on round 1, which is the common case now and exactly
+// when a reader most needs to know that observations exist and were left alone.
+{
+  const advisory = advisoryFindings(ledger)
+  if (advisory.length) {
+    log(`Verify: ${advisory.length} advisory finding(s) recorded and NOT auto-fixed (no acceptance criterion attached, not blocker severity) — reported for human triage: ${advisory.map((f) => `${f.id}(${f.severity}, ${f.lens})`).join(', ')}`)
+  }
+}
+
+// --- confirmation round -----------------------------------------------------
+//
+// The verify loop has an off-by-one that no amount of extra rounds fixes. Every
+// round may apply fixes, a fix that changes files clears lensesEverCovered, and
+// the gate requires every lens to have reported since the last code change. So
+// the LAST round's fixes are structurally unconfirmable: raising
+// MAX_VERIFY_ROUNDS just relocates the same problem to the new last round.
+//
+// Measured across this session's batch, three runs (SYN-1002, SYN-1001,
+// SYN-1003) ended with every one of their non-terminal findings in
+// `ready_for_retest` and NONE in `open` or `fixing`. `ready_for_retest` means
+// the fix landed and its closure check already passed by real exit code; all
+// that was missing was one review round declining to reproduce it. Each of
+// those runs was a single confirmation pass away from a passing gate, and the
+// budget could never supply it.
+//
+// So: after the fix/review loop exhausts its rounds, if the only thing standing
+// in the way is retest confirmation, run exactly one more review round that
+// applies NO fixes. It can only resolve findings or reproduce them honestly. It
+// cannot introduce a new fix, so it cannot re-invalidate lens coverage, which
+// is what makes it terminate. Refusing to release unconfirmed code stays
+// intact; this gives the loop a way to actually obtain that confirmation.
+let confirmationRoundRan = false
+let confirmationRoundReproduced = []
+if (!planningBlocked && !verifyConverged) {
+  const nonTerminal = unresolvedAnything(ledger)
+  const onlyAwaitingRetest = nonTerminal.length > 0 && nonTerminal.every((f) => f.state === 'ready_for_retest')
+  if (onlyAwaitingRetest) {
+    confirmationRoundRan = true
+    verifyRound++
+    // BROAD, not just the lenses holding pending findings. The gate requires
+    // every risk-selected lens to have reported since the last code change, and
+    // the final round's fixes changed files — so confirming only the pending
+    // lenses leaves the rest uncovered and the gate still refuses, which a
+    // narrower first version of this block did. A broad pass both confirms the
+    // retests and satisfies the coverage requirement, and it is exactly the
+    // cross-lens regression check forceBroadNextRound was queueing with nowhere
+    // to run it.
+    const lensesToConfirm = LENSES
+    // This round IS that queued regression check, so it is no longer skipped.
+    forceBroadNextRound = false
+    log(`Verify: round budget (${MAX_VERIFY_ROUNDS}) exhausted with ${nonTerminal.length} finding(s) awaiting retest confirmation and none open — running one fix-free broad confirmation round over all ${lensesToConfirm.length} lens(es).`)
+
+    const confirmRaw = await parallel(
+      lensesToConfirm.map((lens) => () => {
+        const opts = {
+          agentType: 'adversarial-reviewer',
+          phase: 'Verify',
+          label: `confirm:${lens}:round${verifyRound}`,
+          schema: REVIEW_SCHEMA,
+        }
+        if (lens === 'security' || (risk.score >= 4 && lens === 'data_integrity')) {
+          opts.model = 'opus'
+          opts.effort = 'high'
+        }
+        return agent(reviewPrompt(lens, ticket, intake, changeSet, 'broad', nonTerminal.filter((f) => f.lens === lens)), opts).then((r) => {
+          record('adversarial-reviewer')
+          return { lens, result: r }
+        }).catch((err) => {
+          log(`Verify confirmation WARNING: lens "${lens}" call rejected: ${err && err.message ? err.message : err}`)
+          return { lens, result: null }
+        })
+      })
+    )
+    const confirmReturned = confirmRaw.filter((r) => r && r.result)
+    const confirmReviews = confirmReturned.map((r) => ({ ...r.result, lens: r.lens }))
+    const confirmLensesReturned = confirmReturned.map((r) => r.lens)
+    confirmLensesReturned.forEach((l) => lensesEverCovered.add(l))
+    if (confirmLensesReturned.length < lensesToConfirm.length) {
+      log(`Verify confirmation WARNING: ${lensesToConfirm.length - confirmLensesReturned.length} lens(es) returned no result and are NOT treated as covered: ${lensesToConfirm.filter((l) => !confirmLensesReturned.includes(l)).join(', ')}`)
+    }
+
+    // Same ledger machinery as any other round. Findings the confirmation
+    // round does not reproduce become resolved_pending_check, then a passing
+    // closure check clears them to resolved. Deliberately no fix generation
+    // after this point.
+    const confirmFindings = confirmReviews.flatMap((r) => (r.findings || []).map((f) => ({ ...f, lens: r.lens })))
+    applyReviewRound(ledger, confirmFindings, verifyRound, confirmLensesReturned)
+    await resolveIfClosureCheckPassed(ledger, runEvidence)
+
+    confirmationRoundReproduced = unresolvedAnything(ledger)
+    const stillOpen = confirmationRoundReproduced.length
+    const allLensesCoveredNow = LENSES.every((l) => lensesEverCovered.has(l))
+    if (stillOpen === 0 && allLensesCoveredNow) {
+      verifyConverged = true
+      log('Verify: confirmation round cleared every remaining finding — verification converged.')
+    } else {
+      log(`Verify: confirmation round left ${stillOpen} finding(s) unresolved${allLensesCoveredNow ? '' : ' and not every lens has reported since the last code change'} — not reporting convergence.`)
+    }
+    roundSummaries.push({
+      round: verifyRound,
+      kind: 'confirmation',
+      lensesScheduled: lensesToConfirm,
+      lensesReturned: confirmLensesReturned,
+      openBlockersOrMajors: openActionable(ledger).length,
+      totalUnresolved: stillOpen,
+      requirementsFindings: null,
+    })
   }
 }
 
@@ -1896,7 +2095,7 @@ const maxVerifyRoundsHit = !planningBlocked && !verifyConverged && verifyRound >
 // inside a generic round-budget message — a human reading the run report
 // should see exactly why, not just that rounds ran out.
 const regressionCheckSkippedAtRoundBudget = !planningBlocked && forceBroadNextRound
-const finalOpenBlockersOrMajors = openBlockersOrMajors(ledger)
+const finalOpenBlockersOrMajors = openActionable(ledger)
 const finalUnresolved = unresolvedAnything(ledger)
 
 // --- phase 6: release (deterministic gate, then mechanical execution) -----------
@@ -1909,7 +2108,17 @@ if (!planningBlocked && allBuildResults.some((p) => p.status === 'blocked')) {
   gateReasons.push(`build has blocked piece(s): ${allBuildResults.filter((p) => p.status === 'blocked').map((p) => p.id).join(', ')}`)
 }
 if (!planningBlocked && finalOpenBlockersOrMajors.length > 0) {
-  gateReasons.push(`${finalOpenBlockersOrMajors.length} open blocker/major finding(s): ${finalOpenBlockersOrMajors.map((f) => f.id).join(', ')}`)
+  // Say which kind, because "blocker/major" was inherited from the old
+  // severity-based rule and became wrong once actionability stopped tracking
+  // severity: an unmet acceptance criterion blocks at any severity, and a
+  // major-severity observation with no AC attached does not block at all. A
+  // reader of the run report needs to see which of the two is holding it.
+  gateReasons.push(
+    `${finalOpenBlockersOrMajors.length} unresolved actionable finding(s): ` +
+    finalOpenBlockersOrMajors
+      .map((f) => `${f.id} (${f.acGate ? `acceptance criterion ${f.criterionId}` : 'blocker'})`)
+      .join(', ')
+  )
 }
 if (!planningBlocked && finalUnresolved.length > 0) {
   const byState = finalUnresolved.reduce((acc, f) => { acc[f.state] = (acc[f.state] || 0) + 1; return acc }, {})
@@ -2174,7 +2383,28 @@ return {
     roundSummaries,
     converged: !!verifyConverged,
     maxRoundsHit: maxVerifyRoundsHit,
-    ledgerFinal: Object.values(ledger.findingsById).map((f) => ({ id: f.id, rule: f.rule, severity: f.severity, state: f.state, firstSeenRound: f.firstSeen.round, waivedReason: f.waivedReason || null })),
+    // fixPiecesSpent is reported so a finding that repeatedly defeated its fix
+    // pieces is visible as such, rather than looking indistinguishable from one
+    // nobody ever attempted.
+    ledgerFinal: Object.values(ledger.findingsById).map((f) => ({ id: f.id, rule: f.rule, severity: f.severity, state: f.state, firstSeenRound: f.firstSeen.round, fixPiecesSpent: f.fixPiecesSpent || 0, waivedReason: f.waivedReason || null })),
+    // The handoff to the human. These are the reviewers' observations that the
+    // pipeline deliberately did not act on: real findings, none of them tied to
+    // an acceptance criterion, none blocker severity. They carry description and
+    // location because their whole purpose is to be read and triaged by a person
+    // deciding whether any of them deserves its own ticket. Keeping them out of
+    // the fix loop is what stops the pipeline from rewriting code nobody asked
+    // it to touch; reporting them here is what keeps that from being a silent
+    // loss of information.
+    advisoryFindings: advisoryFindings(ledger).map((f) => ({
+      id: f.id,
+      lens: f.lens,
+      rule: f.rule,
+      severity: f.severity,
+      location: f.location,
+      description: clip(f.description, 500),
+      firstSeenRound: f.firstSeen.round,
+      state: f.state,
+    })),
   },
   release,
   meta: {

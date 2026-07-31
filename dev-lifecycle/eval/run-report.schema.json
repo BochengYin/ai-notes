@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EDL workflow run report",
+  "description": "Shape workflow.js's return value must match, so rubric.md's objective dimensions can be scored mechanically without re-reading the whole transcript.",
+  "type": "object",
+  "required": ["ticket", "intake", "planning", "buildLoop", "verifyLoop", "release", "meta"],
+  "properties": {
+    "ticket": {
+      "type": "object",
+      "required": ["id", "issue_type", "complexity", "ambiguity", "domain"],
+      "properties": {
+        "id": { "type": "string" },
+        "issue_type": { "enum": ["bug", "feature", "refactor", "risk_ops"] },
+        "complexity": { "enum": ["small", "medium", "large"] },
+        "ambiguity": { "enum": ["clear", "vague", "conflicting"] },
+        "domain": { "enum": ["web_frontend", "backend_service", "data_pipeline"] }
+      }
+    },
+    "intake": {
+      "type": "object",
+      "required": ["workType", "ambiguityFlagged"],
+      "properties": {
+        "workType": { "enum": ["bug", "feature", "refactor", "risk_ops"] },
+        "ambiguityFlagged": {
+          "type": "boolean",
+          "description": "true if the brief explicitly called out a vague or conflicting acceptance criterion"
+        }
+      }
+    },
+    "planning": {
+      "type": "object",
+      "required": ["candidateCount", "finalistCount", "selectedStrategy", "taskPieceCount"],
+      "properties": {
+        "candidateCount": { "type": "integer", "minimum": 1 },
+        "finalistCount": { "type": "integer", "minimum": 1 },
+        "selectedStrategy": { "enum": ["minimal_patch", "reuse_abstraction", "refactor_first"] },
+        "taskPieceCount": { "type": "integer", "minimum": 1 },
+        "judgeReasoning": { "type": "string" }
+      }
+    },
+    "buildLoop": {
+      "type": "object",
+      "required": ["pieces", "totalFixAttempts", "maxRetriesHit"],
+      "properties": {
+        "pieces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "status", "fixAttempts"],
+            "properties": {
+              "id": { "type": "string" },
+              "status": { "enum": ["complete", "blocked"] },
+              "fixAttempts": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "totalFixAttempts": { "type": "integer", "minimum": 0 },
+        "maxRetriesHit": { "type": "boolean" }
+      }
+    },
+    "verifyLoop": {
+      "type": "object",
+      "required": ["rounds", "newFindingsByRound", "maxRoundsHit"],
+      "properties": {
+        "rounds": { "type": "integer", "minimum": 1 },
+        "newFindingsByRound": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["round", "count", "bySeverity"],
+            "properties": {
+              "round": { "type": "integer" },
+              "count": { "type": "integer" },
+              "bySeverity": {
+                "type": "object",
+                "properties": {
+                  "blocker": { "type": "integer" },
+                  "major": { "type": "integer" },
+                  "minor": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "maxRoundsHit": { "type": "boolean" }
+      }
+    },
+    "requirementsFindings": {
+      "type": "array",
+      "description": "Findings from the requirements-fidelity review lens specifically, used to score Requirement fidelity",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "status"],
+        "properties": {
+          "criterion": { "type": "string" },
+          "status": { "enum": ["met", "partially_met", "unmet"] }
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "required": ["ciPassed", "prOpened", "merged", "deployed", "ticketClosed", "dryRun"],
+      "properties": {
+        "ciPassed": { "type": "boolean" },
+        "prOpened": { "type": "boolean" },
+        "merged": { "type": "boolean" },
+        "deployed": { "type": "boolean" },
+        "ticketClosed": { "type": "boolean" },
+        "dryRun": { "type": "boolean" }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": ["agentCallCount", "status", "callsByIdentity"],
+      "properties": {
+        "agentCallCount": { "type": "integer", "minimum": 0 },
+        "status": { "enum": ["success", "blocked", "error"] },
+        "callsByIdentity": {
+          "type": "object",
+          "additionalProperties": { "type": "integer" },
+          "description": "e.g. {\"code-implementer\": 4, \"adversarial-reviewer\": 3, ...}, used to check permission discipline and cost distribution across the roster"
+        }
+      }
+    }
+  }
+}

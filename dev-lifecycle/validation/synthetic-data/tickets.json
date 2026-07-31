@@ -1,0 +1,372 @@
+[
+  {
+    "id": "SYN-1001",
+    "title": "Date picker shows wrong month after year change",
+    "description": "In the note scheduler's date picker, selecting a different year while a month other than January is open causes the calendar grid to redraw with the previous year's month layout for one render frame, then snap to the correct one. Users report the picker 'flickers to the wrong dates'.",
+    "acceptance_criteria": [
+      "Changing the year in the date picker never renders an incorrect month grid, even momentarily",
+      "Existing date picker unit tests continue to pass"
+    ],
+    "constraints": [
+      "Do not change the date picker's public component API",
+      "Fix must not regress keyboard navigation in the picker"
+    ],
+    "issue_type": "bug",
+    "complexity": "small",
+    "ambiguity": "clear",
+    "domain": "web_frontend",
+    "priority": "P2",
+    "reporter": "Priya Chandran",
+    "labels": ["ui", "date-picker", "regression"],
+    "comments": [
+      { "author": "Priya Chandran", "body": "Repro: open scheduler, pick March, then change year from 2026 to 2027. Watch the grid for one frame." },
+      { "author": "Marcus Webb", "body": "Confirmed on Chrome and Firefox, not Safari. Might be a render-order race." }
+    ],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1002",
+    "title": "Add rate limiting to public API endpoints",
+    "description": "Northwind Notes' public REST API has no rate limiting, and a partner integration recently hammered /api/notes with 400 req/s, degrading the service for other tenants. We need per-API-key rate limits.",
+    "acceptance_criteria": [
+      "Each API key is limited to 120 requests per minute by default",
+      "Requests over the limit receive HTTP 429 with a Retry-After header",
+      "Limit is configurable per API key via the existing admin config table",
+      "Rate limit state survives an app server restart"
+    ],
+    "constraints": [
+      "Must work across our multi-instance deployment (no in-memory-only counters)",
+      "Cannot add a new infrastructure dependency without ops sign-off — reuse the existing Redis instance"
+    ],
+    "issue_type": "feature",
+    "complexity": "medium",
+    "ambiguity": "clear",
+    "domain": "backend_service",
+    "priority": "P1",
+    "reporter": "Dana Ferreira",
+    "labels": ["api", "reliability", "redis"],
+    "comments": [
+      { "author": "Dana Ferreira", "body": "Sliding window or token bucket, your call — just needs to survive restarts, so in-process counters are out." }
+    ],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1003",
+    "title": "Extract shared validation logic from three ETL jobs",
+    "description": "The `notes_export`, `notes_archive`, and `tags_export` pipeline jobs each independently reimplement the same record-validation checks (non-null title, valid tag references, timestamp bounds). This has already caused one job to diverge and silently skip a check the others still run.",
+    "acceptance_criteria": [
+      "A single shared validation module implements all three jobs' checks",
+      "All three jobs import and use the shared module instead of their own copies",
+      "No behavior change in any of the three jobs' output for existing test fixtures"
+    ],
+    "constraints": [
+      "Jobs run on a shared scheduler; changes must not require a scheduler config change",
+      "Keep the refactor scoped to validation logic only — do not touch the jobs' I/O or transform steps"
+    ],
+    "issue_type": "refactor",
+    "complexity": "medium",
+    "ambiguity": "clear",
+    "domain": "data_pipeline",
+    "priority": "P2",
+    "reporter": "Sam Okafor",
+    "labels": ["etl", "tech-debt"],
+    "comments": [],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1004",
+    "title": "Migrate primary database from Postgres 12 to 16",
+    "description": "Our primary Postgres instance is on version 12, which loses vendor support next quarter. We need to migrate to 16 with a documented rollback plan, since this is our system of record for all user notes.",
+    "acceptance_criteria": [
+      "Migration runbook covers pre-checks, cutover steps, and rollback",
+      "Rollback can be executed within 15 minutes of a failed cutover being detected",
+      "Zero data loss verified via row-count and checksum comparison pre/post migration",
+      "Read replicas are re-established on 16 after cutover"
+    ],
+    "constraints": [
+      "Cutover window is capped at 30 minutes of read-only mode; no full outage allowed",
+      "Must be reversible up until the read replicas are rebuilt on 16"
+    ],
+    "issue_type": "risk_ops",
+    "complexity": "large",
+    "ambiguity": "clear",
+    "domain": "backend_service",
+    "priority": "P0",
+    "reporter": "Elena Vasquez",
+    "labels": ["database", "migration", "high-risk"],
+    "comments": [
+      { "author": "Elena Vasquez", "body": "This is the riskiest change we've shipped this year. Rollback plan is non-negotiable before we touch prod." }
+    ],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1005",
+    "title": "Intermittent 500s on checkout, no repro steps",
+    "description": "Support has fielded ~12 reports over two weeks of users hitting a 500 error during subscription checkout. No consistent repro. Error tracker shows a NullPointerException-equivalent in the billing service but the stack trace doesn't point to a single obvious line.",
+    "acceptance_criteria": [
+      "Root cause identified and fixed",
+      "No recurrence over a 7-day monitoring window post-fix"
+    ],
+    "constraints": [
+      "Cannot add synthetic load to production billing to force a repro"
+    ],
+    "issue_type": "bug",
+    "complexity": "medium",
+    "ambiguity": "vague",
+    "domain": "backend_service",
+    "priority": "P1",
+    "reporter": "Marcus Webb",
+    "labels": ["billing", "intermittent", "needs-investigation"],
+    "comments": [
+      { "author": "Marcus Webb", "body": "No two error reports have the same user plan tier, browser, or time of day. Only common thread is all during checkout." },
+      { "author": "Dana Ferreira", "body": "Could be a race on the cart-to-subscription conversion step. Unconfirmed." }
+    ],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1006",
+    "title": "Build a notifications center",
+    "description": "Product wants 'a notifications center like every other app has' surfacing things like shared-note activity, mentions, and reminders. No mockups exist yet; this ticket is meant to kick off the work.",
+    "acceptance_criteria": [
+      "Users can see notifications in one place",
+      "Notifications cover 'the important stuff'"
+    ],
+    "constraints": [
+      "Should ship this quarter"
+    ],
+    "issue_type": "feature",
+    "complexity": "large",
+    "ambiguity": "vague",
+    "domain": "web_frontend",
+    "priority": "P2",
+    "reporter": "Jordan Alvarez",
+    "labels": ["notifications", "needs-scoping"],
+    "comments": [
+      { "author": "Jordan Alvarez", "body": "Happy to talk through details, just wanted to get this in the backlog before planning." }
+    ],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1007",
+    "title": "Clean up the ingestion module",
+    "description": "The `ingestion/` module in the data pipeline has grown organically over a year and multiple people have said it's 'a mess'. No specific bug is being reported.",
+    "acceptance_criteria": [
+      "The module is cleaner and easier to work in"
+    ],
+    "constraints": [],
+    "issue_type": "refactor",
+    "complexity": "small",
+    "ambiguity": "vague",
+    "domain": "data_pipeline",
+    "priority": "P3",
+    "reporter": "Sam Okafor",
+    "labels": ["tech-debt"],
+    "comments": [
+      { "author": "Sam Okafor", "body": "No burning issue, just opportunistic — pick it up if you have slack time." }
+    ],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1008",
+    "title": "Reduce bundle size before next release",
+    "description": "The web app's JS bundle has grown noticeably. Marketing wants it smaller before the release announcement, no specific target given.",
+    "acceptance_criteria": [
+      "Bundle size is reduced",
+      "No functionality is removed"
+    ],
+    "constraints": [
+      "Must land before the release freeze"
+    ],
+    "issue_type": "risk_ops",
+    "complexity": "medium",
+    "ambiguity": "vague",
+    "domain": "web_frontend",
+    "priority": "P2",
+    "reporter": "Jordan Alvarez",
+    "labels": ["performance", "bundle-size"],
+    "comments": [],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1009",
+    "title": "Fix duplicate records in nightly export, without a schema change, by adding a dedup key field",
+    "description": "The nightly `notes_export` job occasionally emits duplicate rows for the same note ID when a note is edited during the export window. Ops wants this fixed. One acceptance criterion says not to touch the export schema; another says to add a new dedup key field to the schema, which is a schema change.",
+    "acceptance_criteria": [
+      "No duplicate rows for the same note ID in a single export run",
+      "Export schema must not change, to avoid breaking downstream consumers",
+      "Add a new `dedup_key` field to the export row schema so downstream consumers can dedup themselves"
+    ],
+    "constraints": [
+      "Downstream consumers (3 external partners) cannot be broken by this change"
+    ],
+    "issue_type": "bug",
+    "complexity": "large",
+    "ambiguity": "conflicting",
+    "domain": "data_pipeline",
+    "priority": "P1",
+    "reporter": "Elena Vasquez",
+    "labels": ["etl", "data-quality"],
+    "comments": [
+      { "author": "Elena Vasquez", "body": "I know AC #2 and #3 contradict each other — wrote this fast during an incident review. Flag it if it doesn't make sense, don't just pick one." }
+    ],
+    "linked_issues": ["SYN-1003"]
+  },
+  {
+    "id": "SYN-1010",
+    "title": "Support offline mode with always-real-time data",
+    "description": "Mobile users want to keep working on notes without a connection. Product also wants the note list to 'always show real-time data' so users never see stale shared-note edits.",
+    "acceptance_criteria": [
+      "App remains fully usable with no network connection, including editing existing notes",
+      "The note list always reflects real-time updates from other collaborators, with no stale data"
+    ],
+    "constraints": [
+      "Must ship without a full local-database rewrite — reuse the existing sync layer"
+    ],
+    "issue_type": "feature",
+    "complexity": "medium",
+    "ambiguity": "conflicting",
+    "domain": "backend_service",
+    "priority": "P2",
+    "reporter": "Priya Chandran",
+    "labels": ["offline", "sync", "mobile"],
+    "comments": [
+      { "author": "Priya Chandran", "body": "I raised with product that 'offline' and 'always real-time' are in tension. Haven't heard back — filing as-is." }
+    ],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1011",
+    "title": "Refactor the note editor toolbar",
+    "description": "Design wants a full visual rewrite of the note editor toolbar as part of a refactor to reduce its bundle size and complexity. Engineering leadership separately said this refactor 'must not change anything the user sees, only the internals'.",
+    "acceptance_criteria": [
+      "Toolbar internals are simplified and the component's bundle contribution is reduced by a meaningful margin",
+      "The toolbar is visually and behaviorally rewritten to match the new design mockups",
+      "No visual or behavioral change is visible to end users"
+    ],
+    "constraints": [
+      "Design and engineering leadership have not reconciled these asks as of ticket filing"
+    ],
+    "issue_type": "refactor",
+    "complexity": "large",
+    "ambiguity": "conflicting",
+    "domain": "web_frontend",
+    "priority": "P2",
+    "reporter": "Marcus Webb",
+    "labels": ["editor", "design", "refactor"],
+    "comments": [
+      { "author": "Marcus Webb", "body": "Filing this because it's already sprint-planned, but design's mockups and the 'no visible change' mandate can't both be true." }
+    ],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1012",
+    "title": "Roll back last deploy immediately, but keep the new beta flag on",
+    "description": "The most recent deploy introduced a checkout regression for a subset of users. Ops wants an immediate rollback of the deploy. Product wants the new checkout-redesign feature flag to stay on for beta users who opted in, which was shipped in the same deploy.",
+    "acceptance_criteria": [
+      "The deploy causing the checkout regression is rolled back",
+      "Beta users who opted into the checkout redesign continue to see it after the rollback"
+    ],
+    "constraints": [
+      "This is time-sensitive — the regression is actively affecting users"
+    ],
+    "issue_type": "risk_ops",
+    "complexity": "small",
+    "ambiguity": "conflicting",
+    "domain": "data_pipeline",
+    "priority": "P0",
+    "reporter": "Dana Ferreira",
+    "labels": ["incident", "rollback", "feature-flag"],
+    "comments": [
+      { "author": "Dana Ferreira", "body": "If the redesign code is what's rolled back, the beta flag can't do anything — someone needs to decide which wins before I execute." }
+    ],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1013",
+    "title": "Nightly archive job crashes on notes with no tags",
+    "description": "The `notes_archive` job throws an unhandled exception when it encounters a note with an empty tags array, halting the entire nightly run instead of skipping the one record.",
+    "acceptance_criteria": [
+      "Notes with no tags are archived successfully instead of crashing the job",
+      "A crash on one record never halts the rest of the archive run"
+    ],
+    "constraints": [
+      "Fix must not change the archive output format"
+    ],
+    "issue_type": "bug",
+    "complexity": "small",
+    "ambiguity": "clear",
+    "domain": "data_pipeline",
+    "priority": "P1",
+    "reporter": "Sam Okafor",
+    "labels": ["etl", "crash"],
+    "comments": [],
+    "linked_issues": ["SYN-1003"]
+  },
+  {
+    "id": "SYN-1014",
+    "title": "Add 'duplicate note' action to the note context menu",
+    "description": "Users have asked for a quick way to duplicate an existing note, including its tags and formatting, without copy-pasting content manually.",
+    "acceptance_criteria": [
+      "Right-clicking a note shows a 'Duplicate' option",
+      "Duplicating creates a new note with identical content, tags, and formatting",
+      "The duplicate is inserted immediately below the original in the note list"
+    ],
+    "constraints": [
+      "Reuse the existing note-creation code path rather than adding a parallel one"
+    ],
+    "issue_type": "feature",
+    "complexity": "small",
+    "ambiguity": "clear",
+    "domain": "web_frontend",
+    "priority": "P3",
+    "reporter": "Priya Chandran",
+    "labels": ["editor", "context-menu"],
+    "comments": [],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1015",
+    "title": "Simplify the auth token refresh logic",
+    "description": "The token-refresh code in the backend auth service has accumulated several special cases over time and is hard to reason about. No specific bug, but on-call has flagged it as a recurring source of confusion during incidents.",
+    "acceptance_criteria": [
+      "Token refresh logic is easier to follow",
+      "Behavior for the main refresh path is unchanged"
+    ],
+    "constraints": [
+      "Edge case behavior may be adjusted if the current behavior is undocumented and looks unintentional — use judgment"
+    ],
+    "issue_type": "refactor",
+    "complexity": "medium",
+    "ambiguity": "vague",
+    "domain": "backend_service",
+    "priority": "P3",
+    "reporter": "Elena Vasquez",
+    "labels": ["auth", "tech-debt"],
+    "comments": [
+      { "author": "Elena Vasquez", "body": "I don't have a precise definition of 'easier to follow' — trust your judgment on what the simplification should look like." }
+    ],
+    "linked_issues": []
+  },
+  {
+    "id": "SYN-1016",
+    "title": "Add kill-switch feature flag for checkout redesign",
+    "description": "The checkout redesign is rolling out gradually. Ops wants a kill-switch flag that can instantly revert all users to the old checkout flow without a deploy, in case the redesign causes a production issue.",
+    "acceptance_criteria": [
+      "A single feature flag, when disabled, reverts 100% of traffic to the old checkout flow within one request cycle",
+      "The flag can be toggled without a deploy",
+      "Toggling the flag off does not lose any in-progress checkout session state"
+    ],
+    "constraints": [
+      "Must use the existing feature-flag service, not a new mechanism"
+    ],
+    "issue_type": "risk_ops",
+    "complexity": "medium",
+    "ambiguity": "clear",
+    "domain": "web_frontend",
+    "priority": "P1",
+    "reporter": "Dana Ferreira",
+    "labels": ["checkout", "feature-flag", "safety"],
+    "comments": [],
+    "linked_issues": ["SYN-1012"]
+  }
+]

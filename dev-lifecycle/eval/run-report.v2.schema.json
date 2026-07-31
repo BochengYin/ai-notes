@@ -1,0 +1,577 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EDL workflow.v2.js run report",
+  "description": "Shape workflow.v2.js's return value must match. Distinct from run-report.schema.json (which matches workflow.js/workflow.dynamic.js) because v2's return shape genuinely differs: a risk score, a persistent finding-ledger snapshot, round-by-round verify summaries instead of a flat newFindingsByRound list, and a deterministic gateDecision instead of an agent-reported ciPassed boolean. Do not point a workflow.js run report at this schema or vice versa.",
+  "type": "object",
+  "required": [
+    "ticket",
+    "intake",
+    "risk",
+    "discovery",
+    "planning",
+    "buildLoop",
+    "verifyLoop",
+    "release",
+    "meta"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "object",
+      "required": [
+        "id",
+        "issue_type",
+        "complexity",
+        "ambiguity",
+        "domain"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "issue_type": {
+          "enum": [
+            "bug",
+            "feature",
+            "refactor",
+            "risk_ops"
+          ]
+        },
+        "complexity": {
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        "ambiguity": {
+          "enum": [
+            "clear",
+            "vague",
+            "conflicting"
+          ]
+        },
+        "domain": {
+          "enum": [
+            "web_frontend",
+            "backend_service",
+            "data_pipeline"
+          ]
+        }
+      }
+    },
+    "intake": {
+      "type": "object",
+      "required": [
+        "workType",
+        "acceptanceCriteriaCount",
+        "ambiguityFlagged"
+      ],
+      "properties": {
+        "workType": {
+          "enum": [
+            "bug",
+            "feature",
+            "refactor",
+            "risk_ops"
+          ]
+        },
+        "acceptanceCriteriaCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ambiguityFlagged": {
+          "type": "boolean"
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "required": [
+        "score",
+        "blastRadius",
+        "hazards"
+      ],
+      "description": "Deterministically computed by workflow.v2.js from risk-router's extracted signals — score itself is not agent output.",
+      "properties": {
+        "score": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blastRadius": {
+          "enum": [
+            "one_module",
+            "multi_module",
+            "cross_system"
+          ]
+        },
+        "hazards": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "discovery": {
+      "type": "object",
+      "required": [
+        "anglesRun",
+        "reportsReturned"
+      ],
+      "properties": {
+        "anglesRun": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "description": "Normally 2-5 (risk-router always selects at least relevant_code and tests_fixtures). Can be empty only when the run never reached Discovery at all (e.g. a fatal Intake failure) — check meta.status and meta.fatalReason to distinguish that case from a real 2-5 range violation."
+        },
+        "reportsReturned": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "planning": {
+      "type": "object",
+      "description": "Either a blocked shape (no eligible plan ever reached Build) or a normal shape — the two are mutually exclusive, matched by the presence of `blocked`.",
+      "oneOf": [
+        {
+          "required": [
+            "blocked",
+            "reason",
+            "candidateCount"
+          ],
+          "properties": {
+            "blocked": {
+              "const": true
+            },
+            "reason": {
+              "type": "string"
+            },
+            "candidateCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ineligibleCandidates": {
+              "type": "array"
+            }
+          }
+        },
+        {
+          "required": [
+            "candidateCount",
+            "eligibleCandidateCount",
+            "selectedStrategy",
+            "taskPieceCount"
+          ],
+          "properties": {
+            "candidateCount": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "eligibleCandidateCount": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ineligibleCandidates": {
+              "type": "array"
+            },
+            "finalistCount": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "selectedStrategy": {
+              "enum": [
+                "minimal_patch",
+                "reuse_abstraction",
+                "refactor_first"
+              ]
+            },
+            "taskPieceCount": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "judgeReasoning": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "buildLoop": {
+      "type": "object",
+      "required": [
+        "pieces",
+        "totalFixAttempts",
+        "maxRetriesHit"
+      ],
+      "properties": {
+        "pieces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "status",
+              "fixAttempts"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "complete",
+                  "blocked"
+                ]
+              },
+              "fixAttempts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "evidence": {
+                "type": "array",
+                "description": "Raw evidence-runner results for this piece — real exit codes, not agent self-report.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "passed": {
+                      "type": "boolean"
+                    },
+                    "exitCode": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "totalFixAttempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxRetriesHit": {
+          "type": "boolean"
+        }
+      }
+    },
+    "verifyLoop": {
+      "type": "object",
+      "required": [
+        "lensesAvailable",
+        "rounds",
+        "roundSummaries",
+        "converged",
+        "maxRoundsHit",
+        "ledgerFinal",
+        "advisoryFindings"
+      ],
+      "properties": {
+        "lensesAvailable": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "requirements",
+              "tests_edge_cases",
+              "security",
+              "performance",
+              "data_integrity",
+              "compatibility_rollback"
+            ]
+          }
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "roundSummaries": {
+          "type": "array",
+          "description": "One entry per verify round actually run. Replaces workflow.js's flat newFindingsByRound — v2 tracks a persistent ledger, not a per-round resynthesized count, so 'new findings this round' isn't the right unit anymore.",
+          "items": {
+            "type": "object",
+            "required": [
+              "round",
+              "kind",
+              "lensesScheduled",
+              "lensesReturned",
+              "openBlockersOrMajors",
+              "totalUnresolved"
+            ],
+            "properties": {
+              "round": {
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "broad",
+                  "retest",
+                  "confirmation"
+                ],
+                "description": "'confirmation' is the single fix-free round that may run after the round budget is exhausted, when the only non-terminal findings are awaiting retest. It can resolve or reproduce findings but never generates a fix, so it cannot re-invalidate lens coverage."
+              },
+              "lensesScheduled": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "lensesReturned": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "openBlockersOrMajors": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalUnresolved": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "requirementsFindings": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "converged": {
+          "type": "boolean"
+        },
+        "maxRoundsHit": {
+          "type": "boolean"
+        },
+        "ledgerFinal": {
+          "type": "array",
+          "description": "Final snapshot of every finding the ledger ever tracked, across every round of this run — including resolved/waived ones, not just what's still open.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "rule",
+              "severity",
+              "state",
+              "firstSeenRound",
+              "fixPiecesSpent",
+              "waivedReason"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "rule": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "blocker",
+                  "major",
+                  "minor"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "open",
+                  "fixing",
+                  "ready_for_retest",
+                  "resolved_pending_check",
+                  "resolved",
+                  "waived"
+                ]
+              },
+              "firstSeenRound": {
+                "type": "integer"
+              },
+              "fixPiecesSpent": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "How many fix pieces have been spent on this finding. Greater than zero means at least one fix piece for it was blocked and the finding was returned to open for a later round."
+              },
+              "waivedReason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Non-null only when state is 'waived' — currently only produced by the deterministic minor-severity auto-waiver at the final verify round budget, never by an agent's own assertion."
+              }
+            }
+          }
+        },
+        "advisoryFindings": {
+          "type": "array",
+          "description": "Reviewer observations the pipeline deliberately did not act on: no acceptance criterion attached and not blocker severity. Reported for a human to triage, never auto-fixed, and they do not hold the release gate.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "lens",
+              "rule",
+              "severity",
+              "location",
+              "description",
+              "firstSeenRound",
+              "state"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "lens": {
+                "type": "string"
+              },
+              "rule": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "major",
+                  "minor"
+                ]
+              },
+              "location": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "firstSeenRound": {
+                "type": "integer"
+              },
+              "state": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "required": [
+        "prOpened",
+        "merged",
+        "deployed",
+        "ticketClosed",
+        "dryRun",
+        "gateDecision"
+      ],
+      "description": "No ciPassed boolean here (unlike run-report.schema.json) — that field was an agent self-report in workflow.js. v2's gateDecision is the deterministic replacement: computed by the orchestrator from real evidence-runner exit codes and ledger state, never asserted by an agent.",
+      "properties": {
+        "prOpened": {
+          "type": "boolean"
+        },
+        "merged": {
+          "type": "boolean"
+        },
+        "deployed": {
+          "type": "boolean"
+        },
+        "ticketClosed": {
+          "type": "boolean"
+        },
+        "dryRun": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gateDecision": {
+          "type": "object",
+          "required": [
+            "pass",
+            "reasons",
+            "requiredCheckResults",
+            "openBlockersOrMajors"
+          ],
+          "properties": {
+            "pass": {
+              "type": "boolean"
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "requiredCheckResults": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "passed": {
+                    "type": "boolean"
+                  },
+                  "exitCode": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "argv": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "openBlockersOrMajors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "agentCallCount",
+        "status",
+        "callsByIdentity"
+      ],
+      "properties": {
+        "agentCallCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "success",
+            "blocked"
+          ],
+          "description": "'success' requires BOTH gateDecision.pass AND that the release step which was actually authorized to run actually completed (prOpened, and merged+deployed if not a dry run) — not gate eligibility alone. Only two values are listed because workflow.v2.js's actual status computation only ever produces one of these two; an 'error' value would be unreachable schema surface with no code path behind it."
+        },
+        "callsByIdentity": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}
