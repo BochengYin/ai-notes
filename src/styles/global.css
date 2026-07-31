@@ -291,6 +291,65 @@ p {
   color: #fffdf8;
 }
 
+/* Article media and tables.
+   .article is max-width 840px with 34px padding, so content is 772px wide.
+   Source images run 819px to 1672px, so without a constraint they render at
+   intrinsic width and spill past the card. Anything that can be wider than the
+   column gets bounded here: images scale down, tables scroll inside their own
+   container rather than pushing the page sideways. */
+.article figure {
+  margin: 26px 0;
+}
+
+.article img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.article figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.article figure a {
+  display: block;
+}
+
+.article table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 15px;
+}
+
+.article th,
+.article td {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.article th {
+  background: var(--surface-strong);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.article blockquote {
+  margin: 22px 0;
+  padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+
 .article code {
   font-size: 0.95em;
 }
