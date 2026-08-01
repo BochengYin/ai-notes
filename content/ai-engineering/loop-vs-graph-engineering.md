@@ -152,12 +152,17 @@ the script decides three things that the model does not:
   the bug it just found gets a failed tool call, because its tool list has no
   `Write` in it, whatever its prompt says.
 - **Whether to execute at all.** A trigger firing does not mean work should
-  happen. The script can look at the incoming state and decide this run has
-  nothing to do, or that a precondition is unmet, and stop before spending
-  anything.
-- **Verification.** The part that matters most, and the part Section 4 is
-  entirely about. Something has to decide whether the result is actually
-  correct, and it cannot be the agent that produced it.
+  happen. The script can look at the incoming **state** and decide this run
+  has nothing to do, or that a precondition is unmet, and stop before
+  spending anything.
+- **Verification, which is evaluation under another name.** The part that
+  matters most, and the part Section 4 is entirely about. Something has to
+  decide whether the result is actually correct, and it cannot be the agent
+  that produced it. This is the one I would rather over-state than
+  under-state. A trigger starts the loop and constraints keep it in bounds;
+  neither of them has any opinion about whether the output is good.
+  Evaluation is the only part that does, and it is the difference between a
+  loop you can walk away from and a loop you have to sit and watch.
 
 Verification is the reason a workflow beats a prompt that says "and then check
 your work." A prompt asking a model to check itself is still one model, one
