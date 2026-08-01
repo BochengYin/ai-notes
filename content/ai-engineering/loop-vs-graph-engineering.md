@@ -195,15 +195,32 @@ Lifecycle](../../experiments/engineer-development-lifecycle/).
 
 ### `/goal`: a loop with an acceptance criterion
 
-Claude Code's `/goal` is loop engineering wrapped into one command. You state an
-acceptance criterion in plain language, and it installs a session-scoped Stop
-hook. Each time the agent tries to end its turn, the hook hands the criterion
-and the conversation so far to a small fast model, which decides whether the
-criterion is met. If it is not, the agent starts another turn instead of
-handing control back to you. Once the criterion holds, the goal clears
-itself<sup>[5]</sup>.
+Claude Code and Codex both ship a version of this, under the same name. You
+state an acceptance criterion in plain language and the tool keeps the agent
+working until the criterion is satisfied, with no prompting from you in
+between.
 
-The validation batch in the linked experiment ran under one of these. The
+Claude Code's `/goal` installs a session-scoped Stop hook. Each time the agent
+tries to end its turn, the hook hands the criterion and the conversation so far
+to a small fast model, which decides whether the criterion is met. If it is
+not, the agent starts another turn instead of handing control back to you. Once
+the criterion holds, the goal clears itself<sup>[5]</sup>.
+
+Codex's Goals are thread-scoped state, with the lifecycle exposed as commands:
+`/goal`, plus `pause`, `resume` and `clear`. Work resumes from an idle thread
+rather than by refusing to let a turn end, and it continues while the goal is
+active and within budget. Completion is the agent's own call, made under an
+explicit instruction about what may justify it: a goal "should be complete only
+after the objective is checked against the relevant files, tests, logs,
+benchmark output, generated artifacts, or other concrete
+evidence"<sup>[6]</sup>.
+
+So the two differ on who gets to say the criterion is met. Claude Code routes
+that judgment to a model that was not the one doing the work. Codex leaves it
+with the agent and tells it what evidence to hold itself to. That is the
+boundary Section 4 is about, drawn in two different places.
+
+The validation batch in the linked experiment ran under Claude Code's. The
 acceptance criterion was "run all of these to completion, then tell me the
 results," and the hook turned down two attempts to stop early, both times
 saying why: only two of the six tickets had finished. A full multi-agent
@@ -340,3 +357,4 @@ From Cherny's and Steinberger's original posts in early June to the "is dead" fr
 3. Anthropic, [A Harness for Every Task: Dynamic Workflows in Claude Code](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code)
 4. Claude Code Docs, [Claude Code in Slack](https://code.claude.com/docs/en/slack)
 5. Claude Code Docs, [`/goal`](https://code.claude.com/docs/en/goal)
+6. OpenAI Cookbook, [Using Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex)
