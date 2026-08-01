@@ -195,9 +195,28 @@ Lifecycle](../../experiments/engineer-development-lifecycle/).
 
 ### `/goal`: a loop with an acceptance criterion
 
-Claude Code and Codex both ship this under the same name. You state an
-acceptance criterion in plain language, and the agent keeps working until it is
-met.
+The technique behind this has been circulating since mid-2025 as the Ralph
+loop, Geoffrey Huntley's name for the smallest version of it:
+
+```bash
+while :; do cat PROMPT.md | claude-code ; done
+```
+
+Re-run the same prompt forever and let the work converge. Huntley is explicit
+that nothing inside it decides when to stop. You watch it, and at some point it
+becomes "a matter of taste" whether to reset and start it
+again<sup>[7]</sup>.
+
+Claude Code and Codex both shipped that loop with a definition of done attached
+to it, and both named the result after the definition rather than after the
+repetition. You state an acceptance criterion in plain language, and the agent
+keeps working until it is met.
+
+Which is where the confusion starts, because Claude Code also still ships the
+Ralph-shaped version, as `/loop`: it re-runs on a time interval and stops when
+the agent decides the work is done<sup>[5]</sup>. Repetition was never the hard
+part of Ralph. A `while` loop is four words. The part Ralph leaves to you is
+knowing when to stop, and that is the part a goal is named after.
 
 They differ on who gets to say it is met, and Claude Code's docs state the
 design intent outright: completion is "decided by a fresh model rather than the
@@ -369,3 +388,4 @@ From Cherny's and Steinberger's original posts in early June to the "is dead" fr
 4. Claude Code Docs, [Claude Code in Slack](https://code.claude.com/docs/en/slack)
 5. Claude Code Docs, [`/goal`](https://code.claude.com/docs/en/goal)
 6. OpenAI Cookbook, [Using Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex)
+7. Geoffrey Huntley, [Ralph Wiggum as a "software engineer"](https://ghuntley.com/ralph/), 14 July 2025
