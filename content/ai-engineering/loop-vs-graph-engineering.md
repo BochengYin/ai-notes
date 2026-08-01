@@ -217,13 +217,9 @@ that carries the Ralph loop into Claude Code is `/goal`. `/loop` is a
 scheduler, for polling a deployment or babysitting a PR on a time
 interval<sup>[8]</sup>.
 
-Repetition was never the hard part. A `while` loop is four words. What the
-Ralph loop leaves to you is knowing when to stop, and that is the part a goal
-is named after.
-
 They differ on who gets to say it is met, and Claude Code's docs state the
-design intent outright: completion is "decided by a fresh model rather than the
-one doing the work."
+design intent outright: completion is **"decided by a fresh model rather than
+the one doing the work."**
 
 > `/goal` is a wrapper around a session-scoped prompt-based Stop hook. Each
 > time Claude finishes a turn, **Claude Code sends the condition and the
