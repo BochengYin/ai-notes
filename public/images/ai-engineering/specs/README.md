@@ -20,8 +20,16 @@ is not something anyone is going to reconstruct.
 | `topology-loop.spec.json` | `../topology-loop.png` + `-inline.gif` |
 | `topology-sequential.spec.json` | `../topology-sequential.png` + `-inline.gif` |
 
-The two trigger diagrams keep their spec in their own folder next to the
-images: `../scheduled-trigger/` and `../event-driven-trigger/`.
+The three trigger diagrams keep their spec in their own folder next to the
+images: `../scheduled-trigger/`, `../event-driven-trigger/` and
+`../daemon-trigger/`.
+
+`renaming-chain.spec.json` does not reproduce the committed PNG exactly. A
+re-render adds arrowheads to the four `replaces` links that the shipped image
+does not have, so the shipped image came from either an older renderer or a
+variant with `"arrow": false`. The difference is confined to a 21px band at
+y 320-341. Re-render that diagram only when you actually want it changed, and
+expect the arrowheads.
 
 ## Rendering
 

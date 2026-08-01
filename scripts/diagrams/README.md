@@ -74,7 +74,20 @@ other skill user has built. A `tag` block is an existing documented spec kind
 that happens to be a hand-placed piece of text, so it does the job with no
 shared behaviour change.
 
-One small addition to the skill was needed: `tag` blocks previously always drew
-in `ink`, while link tags draw in `ink_soft`, so a converted label came out
-darker than its neighbours. `render.py` now reads an optional `color` field on
-`tag` blocks and falls back to the old behaviour when it is absent.
+Two changes to the skill were needed to make that work.
+
+**`tag` blocks can take a `color`.** They previously always drew in `ink`,
+while link tags draw in `ink_soft`, so a converted label came out darker than
+its neighbours. `render.py` now reads an optional `color` field and falls back
+to the old behaviour when it is absent.
+
+**`tag` blocks no longer take a proximity flash.** Every non-backdrop block was
+in `proximity_blocks`, so when a travelling ink drop arrived near one,
+`breathing_outline` drew three concentric rounded rectangles around it. On a
+card that reads as the card lighting up. On a `tag`, which has no outline at
+all in the base render, a border appeared out of nowhere and pulsed, and
+because the radius is a fixed 18 the 14px-tall label came out as a stretched
+pill. The same list also tints the dot by whichever block's zone it is in, and
+a floating label is not a zone. Both now skip `kind == "tag"`.
+
+Neither change affects a spec that does not use `tag` blocks.

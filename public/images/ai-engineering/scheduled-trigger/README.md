@@ -63,6 +63,13 @@ uses for link tags.
 `python3 scripts/diagrams/check-labels.py <spec>` finds both failure modes
 without rendering.
 
+**Check the animation, not only the PNG.** These labels looked right in the
+static render and wrong in the GIF: a `tag` block used to take the same
+proximity flash a card does, so a rounded border appeared around `high risk`
+and pulsed whenever the ink drop went past, on text that has no border at all
+when nothing is moving. Fixed in the skill rather than the spec. A `--check`
+pass says the GIF moves; it does not say what moved.
+
 **Frame count drives GIF weight, not canvas size.** 72 frames at 24fps produced
 3.1 MB; 28 frames at 12fps produced 1.6 MB of the same diagram. 12fps also reads
 better, since a dot crossing five nodes in 1.2 seconds is too fast to follow.
