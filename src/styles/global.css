@@ -9,6 +9,13 @@
   --blue: #2f5f8f;
   --amber: #a7651a;
   --shadow: 0 18px 40px rgba(48, 42, 34, 0.08);
+
+  /* Article layout. --measure is the prose column; --media is how wide a
+     figure, table or code block may run. The card's content box is --media
+     wide and text is capped at --measure inside it, so media needs no
+     negative margins and cannot overflow on a narrow viewport. */
+  --measure: 900px;
+  --media: 1120px;
 }
 
 * {
@@ -42,7 +49,7 @@ a:hover {
 }
 
 .site-shell {
-  width: min(1120px, calc(100% - 32px));
+  width: min(1440px, calc(100% - 32px));
   margin: 0 auto;
 }
 
@@ -259,7 +266,7 @@ p {
 }
 
 .article {
-  max-width: 840px;
+  max-width: calc(var(--media) + 68px); /* content box is --media, plus 34px padding each side */
   margin: 28px auto 72px;
   padding: 34px;
 }
@@ -292,11 +299,11 @@ p {
 }
 
 /* Article media and tables.
-   .article is max-width 840px with 34px padding, so content is 772px wide.
-   Source images run 819px to 1672px, so without a constraint they render at
-   intrinsic width and spill past the card. Anything that can be wider than the
-   column gets bounded here: images scale down, tables scroll inside their own
-   container rather than pushing the page sideways. */
+   These run at --media (1120px), wider than the --measure (900px) prose
+   column, because the source diagrams are 1260px to 1447px wide and reading
+   them at the text width meant a 12px label in the source rendered around
+   7px on the page. Images still scale down to fit, and tables scroll inside
+   their own container rather than pushing the page sideways. */
 .article figure {
   margin: 26px 0;
 }
@@ -310,6 +317,10 @@ p {
 }
 
 .article figcaption {
+  /* The figure runs to --media, but a caption at that width is about 170
+     characters a line. Hold it to the prose measure, aligned to the figure's
+     left edge rather than centred under it. */
+  max-width: var(--measure);
   margin-top: 10px;
   font-size: 14px;
   line-height: 1.5;
@@ -354,11 +365,23 @@ p {
   font-size: 0.95em;
 }
 
-.article :not(pre) > code {
-  padding: 2px 5px;
-  border-radius: 5px;
-  background: var(--surface-strong);
-  color: var(--ink);
+/* Prose measure vs media width.
+   The card's content box is --media wide. Everything is centred in it and
+   capped at --measure, then the few things that read better wide are let
+   back out to the full --media. Ordering matters: these come after the
+   element rules above so they win on equal specificity, and the media rules
+   restate margin-inline because `.article figure { margin: 26px 0 }` would
+   otherwise reset it to 0 and left-align the figure. */
+.article > * {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+.article > figure,
+.article > pre,
+.article > table {
+  max-width: var(--media);
+  margin-inline: auto;
 }
 
 .article-footer {
@@ -695,7 +718,7 @@ p {
   }
 
   .site-shell {
-    width: min(100% - 24px, 1120px);
+    width: min(100% - 24px, 1440px);
   }
 
   .docs-page {
