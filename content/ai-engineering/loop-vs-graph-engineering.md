@@ -145,7 +145,7 @@ what it produced is any good. That is the orchestrator's job, and in Claude Code
 that orchestrator is a workflow<sup>[2]</sup>.
 
 A workflow is a script. The model still does the judgment inside each step, and
-the script decides three things the model does not get a vote on:
+the script decides three things that the model does not:
 
 - **Constraints.** Which agent runs, in what order, with which tools, at which
   model tier, with how many retries. A read-only reviewer that tries to patch
