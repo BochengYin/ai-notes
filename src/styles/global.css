@@ -295,6 +295,14 @@ p {
 
 .article h1 {
   font-size: clamp(34px, 6vw, 56px);
+  /* The 45-75 character measure governs body copy, which is read line by
+     line. A title is scanned, so it gets its own width, expressed in em so
+     it tracks the font size instead of being a pixel value that goes stale
+     the next time either one changes. 20em is roughly 40 characters at this
+     typeface's ~0.5em average advance, and at the 56px cap it works out to
+     --media, so a title ends where the diagram below it ends. Capped at
+     --media so a future larger font size cannot push it past the card. */
+  max-width: min(20em, var(--media));
 }
 
 /* Vertical rhythm, all derived from --leading so it tracks the measure.
