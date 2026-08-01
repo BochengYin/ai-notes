@@ -222,23 +222,19 @@ one doing the work."
 > Quoted from Claude Code's documentation, [How evaluation
 > works](https://code.claude.com/docs/en/goal#how-evaluation-works)<sup>[5]</sup>.
 
-Codex's cookbook never introduces a second model. Completion is something "the
-model" does: "The model can start a Goal and can mark an existing Goal complete
-only when the evidence supports completion." The bar it has to clear is stated
-strictly, "A Goal should not be marked complete because the model believes it
-is probably done. It should be complete only after the objective is checked
-against the relevant files, tests, logs, benchmark output, generated artifacts,
-or other concrete evidence," and the page summarises its own design as "Codex
-can keep moving, but the evidence decides whether it is done"<sup>[6]</sup>.
+Codex's cookbook sets the bar just as strictly: "A Goal should not be marked
+complete because the model believes it is probably done. It should be complete
+only after the objective is checked against the relevant files, tests, logs,
+benchmark output, generated artifacts, or other concrete evidence." It
+summarises its own design as "Codex can keep moving, but the evidence decides
+whether it is done"<sup>[6]</sup>.
 
-Who applies that standard is never said. No evaluator separate from the agent
-appears anywhere on the page, which reads to me as the agent checking its own
-work against a well-specified bar. That is a reading rather than a documented
-fact, and worth holding loosely.
-
-If it is right, the two tools draw the boundary Section 4 is about in different
-places: one names an outside judge, the other writes down a standard and trusts
-it to be applied from the inside.
+What it does not do is say who applies that standard. The page says "the model
+can start a Goal and can mark an existing Goal complete," and never introduces
+a second one. My observation is about the two documents rather than the two
+systems: Claude Code is explicit that a separate model decides, and Codex is
+not explicit either way. Section 4 is about exactly that question, and only one
+of these pages answers it.
 
 Because the evaluator reads the transcript rather than the repository, an
 acceptance criterion only works if the agent's own output can demonstrate it.
