@@ -195,36 +195,22 @@ Lifecycle](../../experiments/engineer-development-lifecycle/).
 
 ### `/goal`: a loop with an acceptance criterion
 
-Claude Code and Codex both ship a version of this, under the same name. You
-state an acceptance criterion in plain language and the tool keeps the agent
-working until the criterion is satisfied, with no prompting from you in
-between.
+Claude Code and Codex both ship this under the same name. You state an
+acceptance criterion in plain language, and the agent keeps working until it is
+met.
 
-Claude Code's `/goal` installs a session-scoped Stop hook. Each time the agent
-tries to end its turn, the hook hands the criterion and the conversation so far
-to a small fast model, which decides whether the criterion is met. If it is
-not, the agent starts another turn instead of handing control back to you. Once
-the criterion holds, the goal clears itself<sup>[5]</sup>.
-
-Codex's Goals are thread-scoped state, with the lifecycle exposed as commands:
-`/goal`, plus `pause`, `resume` and `clear`. Work resumes from an idle thread
-rather than by refusing to let a turn end, and it continues while the goal is
-active and within budget. Completion is the agent's own call, made under an
-explicit instruction about what may justify it: a goal "should be complete only
-after the objective is checked against the relevant files, tests, logs,
-benchmark output, generated artifacts, or other concrete
-evidence"<sup>[6]</sup>.
-
-So the two differ on who gets to say the criterion is met. Claude Code routes
-that judgment to a model that was not the one doing the work. Codex leaves it
-with the agent and tells it what evidence to hold itself to. That is the
+They differ on who gets to say it is met. Claude Code hands the criterion to a
+separate small model at the end of every turn, so the judgment comes from
+something other than the agent doing the work<sup>[5]</sup>. Codex leaves the
+call with the agent, under an instruction to check the objective against files,
+tests, logs or other concrete evidence first<sup>[6]</sup>. That is the
 boundary Section 4 is about, drawn in two different places.
 
 The validation batch in the linked experiment ran under Claude Code's. The
-acceptance criterion was "run all of these to completion, then tell me the
-results," and the hook turned down two attempts to stop early, both times
-saying why: only two of the six tickets had finished. A full multi-agent
-pipeline per ticket, held in place by one sentence.
+criterion was "run all of these to completion, then tell me the results," and
+two attempts to stop early were turned down because only two of six tickets had
+finished. A full multi-agent pipeline per ticket, held in place by one
+sentence.
 
 That is the whole shape of loop engineering in one command: a trigger, work,
 a check on whether the work satisfies a stated criterion, and a decision to go
