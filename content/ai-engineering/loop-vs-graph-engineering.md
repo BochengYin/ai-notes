@@ -212,18 +212,14 @@ to it, and both named the result after the definition rather than after the
 repetition. You state an acceptance criterion in plain language, and the agent
 keeps working until it is met.
 
-Which is where the confusion starts. Claude Code has a `/loop` too, and it does
-something else: it re-runs a prompt on a time interval, for polling a
-deployment, babysitting a PR, or checking back on a long-running build. Its
-docs file it under scheduling and send you elsewhere for this one. "To keep the
-session working turn after turn until a condition is met rather than on an
-interval, see `/goal`"<sup>[8]</sup>.
+The naming points the wrong way, so it is worth saying plainly: the command
+that carries the Ralph loop into Claude Code is `/goal`. `/loop` is a
+scheduler, for polling a deployment or babysitting a PR on a time
+interval<sup>[8]</sup>.
 
-So the command named after the Ralph loop's most visible feature is the one
-that behaves least like it, and the command that inherits its cadence is named
-after the part the Ralph loop is missing. Repetition was never the hard part. A
-`while` loop is four words. What the Ralph loop leaves to you is knowing when to
-stop, and that is the part a goal is named after.
+Repetition was never the hard part. A `while` loop is four words. What the
+Ralph loop leaves to you is knowing when to stop, and that is the part a goal
+is named after.
 
 They differ on who gets to say it is met, and Claude Code's docs state the
 design intent outright: completion is "decided by a fresh model rather than the
