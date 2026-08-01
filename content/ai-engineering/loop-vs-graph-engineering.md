@@ -195,18 +195,19 @@ Lifecycle](../../experiments/engineer-development-lifecycle/).
 
 ### `/goal`: a loop with an acceptance criterion
 
-Claude Code's `/goal` is loop engineering wrapped into one command. You state a
-condition in plain language, and it installs a session-scoped Stop hook: the
-agent is not permitted to end its turn while the condition is unmet. Each time
-it tries to wrap up, the hook checks, and if the goal is not met it hands back
-a specific reason and the agent keeps working. When the condition holds, the
-hook clears itself.
+Claude Code's `/goal` is loop engineering wrapped into one command. You state an
+acceptance criterion in plain language, and it installs a session-scoped Stop
+hook. Each time the agent tries to end its turn, the hook hands the criterion
+and the conversation so far to a small fast model, which decides whether the
+criterion is met. If it is not, the agent starts another turn instead of
+handing control back to you. Once the criterion holds, the goal clears
+itself<sup>[5]</sup>.
 
-The validation batch in the linked experiment ran under exactly this. The goal
-was "run all of these to completion, then tell me the results," and two
-attempts to finish early were pushed back with the reason stated plainly: only
-two of six tickets had completed. The loop body was a full multi-agent pipeline
-per ticket. The loop condition was one sentence.
+The validation batch in the linked experiment ran under one of these. The
+acceptance criterion was "run all of these to completion, then tell me the
+results," and the hook turned down two attempts to stop early, both times
+saying why: only two of the six tickets had finished. A full multi-agent
+pipeline per ticket, held in place by one sentence.
 
 That is the whole shape of loop engineering in one command: a trigger, work,
 a check on whether the work satisfies a stated criterion, and a decision to go
@@ -338,3 +339,4 @@ From Cherny's and Steinberger's original posts in early June to the "is dead" fr
 2. Claude Code Docs, [Orchestrate subagents at scale with dynamic workflows](https://code.claude.com/docs/en/workflows)
 3. Anthropic, [A Harness for Every Task: Dynamic Workflows in Claude Code](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code)
 4. Claude Code Docs, [Claude Code in Slack](https://code.claude.com/docs/en/slack)
+5. Claude Code Docs, [`/goal`](https://code.claude.com/docs/en/goal)
