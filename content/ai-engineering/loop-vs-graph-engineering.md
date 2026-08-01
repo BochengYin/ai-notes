@@ -204,8 +204,8 @@ design intent outright: completion is "decided by a fresh model rather than the
 one doing the work."
 
 > `/goal` is a wrapper around a session-scoped prompt-based Stop hook. Each
-> time Claude finishes a turn, Claude Code sends the condition and the
-> conversation so far to your configured small fast model, which defaults to
+> time Claude finishes a turn, **Claude Code sends the condition and the
+> conversation so far to your configured small fast model**, which defaults to
 > Haiku on the Claude API; on a third-party provider, check your provider page
 > for the platform's default. The model answers yes or no and gives a short
 > reason.
@@ -220,21 +220,11 @@ one doing the work."
 > the conversation.
 >
 > Quoted from Claude Code's documentation, [How evaluation
-> works](https://code.claude.com/docs/en/goal#how-evaluation-works)<sup>[5]</sup>.
+> works](https://code.claude.com/docs/en/goal#how-evaluation-works)<sup>[5]</sup>,
+> emphasis mine.
 
-Codex's cookbook sets the bar just as strictly: "A Goal should not be marked
-complete because the model believes it is probably done. It should be complete
-only after the objective is checked against the relevant files, tests, logs,
-benchmark output, generated artifacts, or other concrete evidence." It
-summarises its own design as "Codex can keep moving, but the evidence decides
-whether it is done"<sup>[6]</sup>.
-
-What it does not do is say who applies that standard. The page says "the model
-can start a Goal and can mark an existing Goal complete," and never introduces
-a second one. My observation is about the two documents rather than the two
-systems: Claude Code is explicit that a separate model decides, and Codex is
-not explicit either way. Section 4 is about exactly that question, and only one
-of these pages answers it.
+Codex's page, read end to end, never says whether a different model does the
+evaluating<sup>[6]</sup>, which is the question Section 4 turns on.
 
 Because the evaluator reads the transcript rather than the repository, an
 acceptance criterion only works if the agent's own output can demonstrate it.
