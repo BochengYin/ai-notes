@@ -1,0 +1,137 @@
+{
+  "style": "flat",
+  "canvas": {
+    "width": 1260,
+    "height": 620,
+    "fps": 12,
+    "frames": 28
+  },
+  "header": {
+    "title": "Scheduled trigger",
+    "badge": "cron",
+    "caption": "The agent does not know it is on a schedule. It just receives a prompt."
+  },
+  "blocks": [
+    {
+      "id": "cron",
+      "kind": "card",
+      "title": "Cron",
+      "detail": "*/30 * * * *\nfires on a clock",
+      "x": 60,
+      "y": 255,
+      "w": 200,
+      "h": 118,
+      "role": "muted"
+    },
+    {
+      "id": "check",
+      "kind": "card",
+      "title": "Check issues",
+      "detail": "read open\nGitHub issues",
+      "x": 400,
+      "y": 255,
+      "w": 200,
+      "h": 118,
+      "role": "teal"
+    },
+    {
+      "id": "new",
+      "kind": "decision",
+      "title": "New one?",
+      "x": 700,
+      "y": 253,
+      "w": 180,
+      "h": 122,
+      "role": "amber"
+    },
+    {
+      "id": "agent",
+      "kind": "card",
+      "title": "Agent",
+      "detail": "attempt a fix\nopen a PR",
+      "x": 990,
+      "y": 138,
+      "w": 200,
+      "h": 106,
+      "role": "teal"
+    },
+    {
+      "id": "done",
+      "kind": "card",
+      "title": "Exit",
+      "detail": "process ends\nuntil the next tick",
+      "x": 990,
+      "y": 376,
+      "w": 200,
+      "h": 106,
+      "role": "muted"
+    }
+  ],
+  "links": [
+    {
+      "src": "cron",
+      "dst": "check",
+      "tag": "every 30 min"
+    },
+    {
+      "src": "check",
+      "dst": "new"
+    },
+    {
+      "src": "new",
+      "dst": "agent",
+      "tag": "yes"
+    },
+    {
+      "src": "new",
+      "dst": "done",
+      "tag": "no"
+    },
+    {
+      "src": "agent",
+      "dst": "done"
+    },
+    {
+      "route": [
+        [
+          1090,
+          482
+        ],
+        [
+          1090,
+          552
+        ],
+        [
+          160,
+          552
+        ],
+        [
+          160,
+          373
+        ]
+      ],
+      "tag": "next tick"
+    }
+  ],
+  "motion": {
+    "ink_color": "#2f5f8f",
+    "easing": "in_out_cubic",
+    "routes": [
+      {
+        "link": 0
+      },
+      {
+        "link": 1
+      },
+      {
+        "link": 2
+      },
+      {
+        "link": 4
+      },
+      {
+        "link": 5
+      }
+    ]
+  }
+}

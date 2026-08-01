@@ -75,6 +75,13 @@ hand it to an agent and let it attempt a fix. The agent does not need to know
 it is running on a schedule. It just receives a prompt, at 9am, or every half
 hour, or on weekdays only.
 
+<figure>
+  <a href="../../images/ai-engineering/loop-trigger-cron.png" target="_blank" rel="noopener">
+    <img src="../../images/ai-engineering/loop-trigger-cron-inline.gif" alt="A scheduled agent loop. Cron, labelled with the expression */30 * * * * and 'fires on a clock', connects to Check issues ('read open GitHub issues') along an edge tagged 'every 30 min'. Check issues leads to a diamond labelled 'New one?'. The yes branch goes up to Agent ('attempt a fix, open a PR'), which then drops down to Exit ('process ends until the next tick'); the no branch goes straight to Exit. From Exit, a long return edge runs along the bottom of the diagram all the way back to Cron, tagged 'next tick', closing the loop." />
+  </a>
+  <figcaption>Click to open the static version. The return edge along the bottom is what makes this a loop rather than a line: the process ends after each tick, and the clock starts a fresh one.</figcaption>
+</figure>
+
 **Event-driven.** Instead of asking "is there anything to do" on a clock,
 something external says "there is something to do" the moment it happens. A
 webhook is the usual shape: an outside system posts to an endpoint, and the
