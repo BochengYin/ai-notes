@@ -131,12 +131,11 @@ The three are not exclusive. A daemon can host the scheduler that fires the
 cron jobs, and can also be what receives the webhook.
 
 Worth being precise about which of these Claude Code itself provides, since the
-distinction affects what you can build today. Its `CronCreate` tool takes a
-standard five-field cron expression, but the jobs live only in the current
-session and are gone when it exits, and recurring jobs auto-expire after seven
-days. Scheduled cloud agents, through `/schedule`, are the durable version. For
-a webhook you supply the receiving end yourself, or use something like Claude
-Tag that already has one.
+distinction affects what you can build today. The scheduled shape is the one it
+hands you directly: `/schedule` runs a prompt as a cloud agent on a recurring
+schedule, without your machine needing to be awake for it. For a webhook you
+supply the receiving end yourself, or use something like Claude Tag that
+already has one.
 
 ### The trigger fires. Now what stops it going wrong?
 
