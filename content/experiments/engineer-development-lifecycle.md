@@ -120,6 +120,35 @@ code without judging it. The orchestrating script computes
 pass by reinterpreting a failure, because it is never asked whether the result
 counts.
 
+### The finding ledger
+
+Verification runs in rounds, so a problem reported in round one has to still be
+recognisable as the same problem in round three. Findings live in a persistent
+ledger, each identified by a fingerprint of four parts: the review lens, the
+rule, the criterion id, and the location with any trailing line number
+stripped, since line numbers move on every unrelated edit.
+
+Each entry carries a state, and those states are what the loop reads to decide
+what happens next:
+
+| State | Meaning |
+| --- | --- |
+| `open` | Reported, not yet fixed |
+| `fixing` | A fix task is running for it |
+| `ready_for_retest` | Fixed, and its own closure check passed by real exit code. Waiting for a reviewer to look again |
+| `resolved_pending_check` | A reviewer stopped reporting it, but its closure check has not run yet |
+| `resolved` | Closure check passed. Done |
+| `waived` | Consciously set aside, with a recorded reason |
+
+Only `open` entries generate fix tasks. Only a passing closure check moves
+something to `resolved`. The release gate refuses to proceed while anything
+actionable sits in a non-terminal state.
+
+Three of the failures below are this table failing to be closed under its own
+transitions: a state that nothing could leave, a state that nothing could
+enter, and a state every finding reached at once with no round left to clear
+it.
+
 ## How the experiment is set up
 
 Real orchestration against real code, because the interesting failures do not

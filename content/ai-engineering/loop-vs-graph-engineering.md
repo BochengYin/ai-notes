@@ -178,35 +178,20 @@ State is what turns a sequence of steps into something that can loop correctly:
 a recorded status for each unit of work that decides which stage it goes to
 next.
 
-The Engineer Development Lifecycle experiment makes this concrete. Its
-verification stage runs in rounds of review, fix, review again, and every
-problem found gets an entry in a persistent ledger. Entries are keyed by a
-fingerprint that holds across rounds: the review lens, the rule, and the file
-path with line numbers stripped, since line numbers move on every unrelated
-edit. Each entry carries a state:
+Without it a loop can only repeat. It has no way to tell a unit of work that
+finished from one that was never attempted, so it has nothing to route on and
+nothing for a stop condition to test. With it, the loop reads each item's
+status and routes on that: back for a fix, forward to done, or held at the
+gate.
 
-| State | Meaning |
-| --- | --- |
-| `open` | Reported, not yet fixed |
-| `fixing` | A fix task is running for it |
-| `ready_for_retest` | Fixed, and its own closure check passed by real exit code. Waiting for a reviewer to look again |
-| `resolved_pending_check` | A reviewer stopped reporting it, but its closure check has not run yet |
-| `resolved` | Closure check passed. Done |
-| `waived` | Consciously set aside, with a recorded reason |
-
-Those states are what the loop reads to decide what happens next. Only `open`
-entries generate fix tasks. Only a passing closure check moves something to
-`resolved`. The release gate refuses to proceed while anything actionable sits
-in a non-terminal state.
-
-Getting this wrong is not subtle, and the experiment hit it. `fixing` turned
-out to be a dead end with no exit: nothing generated a fix task from that
-state, nothing reset a reappearing entry out of it, nothing could move it to a
-terminal state, and the gate counted it as non-terminal. One failed fix in the
-first round therefore made the whole run unpassable, and the three remaining
-rounds ran without being able to touch the thing blocking them. The loop was
-still looping. It just could not get anywhere, because a state existed that
-nothing could leave.
+The Engineer Development Lifecycle experiment carries a worked version, a
+ledger of review findings that survives across rounds, where each entry's state
+decides whether it generates a fix, blocks the release gate, or counts as
+finished. It also carries the failure worth reading before you design your own:
+one of those states turned out to have no exit, and a single failed fix in
+round one made the entire run unpassable while the loop kept going around.
+Both are in [Engineer Development
+Lifecycle](../../experiments/engineer-development-lifecycle/).
 
 ### `/goal`: a loop with an acceptance criterion
 
