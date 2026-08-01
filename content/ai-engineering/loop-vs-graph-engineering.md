@@ -76,10 +76,10 @@ it is running on a schedule. It just receives a prompt, at 9am, or every half
 hour, or on weekdays only.
 
 <figure>
-  <a href="../../images/ai-engineering/loop-trigger-cron.png" target="_blank" rel="noopener">
-    <img src="../../images/ai-engineering/loop-trigger-cron-inline.gif" alt="A scheduled agent loop. Cron, labelled with the expression */30 * * * * and 'fires on a clock', connects to Check issues ('read open GitHub issues') along an edge tagged 'every 30 min'. Check issues leads to a diamond labelled 'New one?'. The yes branch goes up to Agent ('attempt a fix, open a PR'), which then drops down to Exit ('process ends until the next tick'); the no branch goes straight to Exit. From Exit, a long return edge runs along the bottom of the diagram all the way back to Cron, tagged 'next tick', closing the loop." />
+  <a href="../../images/ai-engineering/flowcharts/loop-trigger-cron.png" target="_blank" rel="noopener">
+    <img src="../../images/ai-engineering/flowcharts/loop-trigger-cron-inline.gif" alt="A scheduled agent loop with two decision points and two return edges. Cron, labelled with the expression */30 * * * * and 'fires on a clock', connects to Check issues ('read open GitHub issues') along an edge tagged 'every 30 min'. Check issues leads to a diamond labelled 'Eligible?'. Its 'high risk' branch drops to a red card reading 'Hand to a human, high risk, not auto-fixed', ending that path. Its 'low risk' branch continues to Execute ('agent attempts the fix'), then to a second diamond labelled 'Meets AC?'. From that diamond, a 'fail, try again' edge loops back along the top into Execute, and a 'pass' edge drops to Done ('criteria met, open a PR'). From Done, a long return edge runs along the bottom of the diagram back to Cron, tagged 'next tick'." />
   </a>
-  <figcaption>Click to open the static version. The return edge along the bottom is what makes this a loop rather than a line: the process ends after each tick, and the clock starts a fresh one.</figcaption>
+  <figcaption>Click to open the static version. Two things a scheduled loop needs beyond a trigger: a gate that decides whether this item should be touched at all, and a verification step whose failure path routes back into the work rather than forward to done.</figcaption>
 </figure>
 
 **Event-driven.** Instead of asking "is there anything to do" on a clock,

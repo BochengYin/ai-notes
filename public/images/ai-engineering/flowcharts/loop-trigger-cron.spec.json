@@ -1,0 +1,190 @@
+{
+  "style": "flat",
+  "canvas": {
+    "width": 1260,
+    "height": 700,
+    "fps": 12,
+    "frames": 28
+  },
+  "header": {
+    "title": "Scheduled trigger",
+    "badge": "cron",
+    "caption": "The agent does not know it is on a schedule. It just receives a prompt."
+  },
+  "blocks": [
+    {
+      "id": "cron",
+      "kind": "card",
+      "title": "Cron",
+      "detail": "*/30 * * * *\nfires on a clock",
+      "x": 46,
+      "y": 215,
+      "w": 165,
+      "h": 112,
+      "role": "muted"
+    },
+    {
+      "id": "check",
+      "kind": "card",
+      "title": "Check issues",
+      "detail": "read open\nGitHub issues",
+      "x": 316,
+      "y": 215,
+      "w": 165,
+      "h": 112,
+      "role": "teal"
+    },
+    {
+      "id": "assess",
+      "kind": "decision",
+      "title": "Eligible?",
+      "x": 530,
+      "y": 211,
+      "w": 185,
+      "h": 120,
+      "role": "amber"
+    },
+    {
+      "id": "execute",
+      "kind": "card",
+      "title": "Execute",
+      "detail": "agent attempts\nthe fix",
+      "x": 820,
+      "y": 215,
+      "w": 160,
+      "h": 112,
+      "role": "teal"
+    },
+    {
+      "id": "verify",
+      "kind": "decision",
+      "title": "Meets AC?",
+      "x": 1035,
+      "y": 211,
+      "w": 190,
+      "h": 120,
+      "role": "amber"
+    },
+    {
+      "id": "skip",
+      "kind": "card",
+      "title": "Hand to a human",
+      "detail": "high risk\nnot auto-fixed",
+      "x": 522,
+      "y": 450,
+      "w": 200,
+      "h": 100,
+      "role": "clay"
+    },
+    {
+      "id": "done",
+      "kind": "card",
+      "title": "Done",
+      "detail": "criteria met\nopen a PR",
+      "x": 1030,
+      "y": 450,
+      "w": 190,
+      "h": 100,
+      "role": "muted"
+    }
+  ],
+  "links": [
+    {
+      "src": "cron",
+      "dst": "check",
+      "tag": "every 30 min"
+    },
+    {
+      "src": "check",
+      "dst": "assess"
+    },
+    {
+      "src": "assess",
+      "dst": "execute",
+      "tag": "low risk"
+    },
+    {
+      "src": "assess",
+      "dst": "skip",
+      "tag": "high risk"
+    },
+    {
+      "src": "execute",
+      "dst": "verify"
+    },
+    {
+      "src": "verify",
+      "dst": "done",
+      "tag": "pass"
+    },
+    {
+      "route": [
+        [
+          1130,
+          211
+        ],
+        [
+          1130,
+          155
+        ],
+        [
+          900,
+          155
+        ],
+        [
+          900,
+          215
+        ]
+      ],
+      "tag": "fail, try again"
+    },
+    {
+      "route": [
+        [
+          1125,
+          550
+        ],
+        [
+          1125,
+          622
+        ],
+        [
+          128,
+          622
+        ],
+        [
+          128,
+          327
+        ]
+      ],
+      "tag": "next tick"
+    }
+  ],
+  "motion": {
+    "ink_color": "#2f5f8f",
+    "easing": "in_out_cubic",
+    "routes": [
+      {
+        "link": 0
+      },
+      {
+        "link": 1
+      },
+      {
+        "link": 2
+      },
+      {
+        "link": 4
+      },
+      {
+        "link": 6
+      },
+      {
+        "link": 5
+      },
+      {
+        "link": 7
+      }
+    ]
+  }
+}
