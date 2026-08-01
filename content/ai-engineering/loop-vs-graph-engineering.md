@@ -212,7 +212,7 @@ to it, and both named the result after the definition rather than after the
 repetition. You state an acceptance criterion in plain language, and the agent
 keeps working until it is met.
 
-The naming points the wrong way, so it is worth saying plainly: the command
+Some people get these two mixed up, so it is worth saying plainly: the command
 that carries the Ralph loop into Claude Code is `/goal`. `/loop` is a
 scheduler, for polling a deployment or babysitting a PR on a time
 interval<sup>[8]</sup>.
