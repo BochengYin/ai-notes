@@ -101,6 +101,13 @@ Nothing polls. A message lands in a channel, and that arrival is what starts
 the work. The bug report in Slack and the agent fixing it are the same event,
 seconds apart.
 
+<figure>
+  <a href="../../images/ai-engineering/event-driven-trigger/event-driven-trigger.png" target="_blank" rel="noopener">
+    <img src="../../images/ai-engineering/event-driven-trigger/event-driven-trigger-inline.gif" alt="An event-driven agent run. A Slack thread, where a teammate reports a bug, leads along an edge tagged 'someone types it' to an @Claude card labelled 'the mention is the trigger'. That reaches a diamond labelled 'Coding task?'. Its 'no' branch drops to Chat reply ('answered in thread, no session opened'). Its 'yes' branch continues to Session ('created on the web, reads thread for context'), then Work ('attempts the change'), then down to '@mentions you' ('summary and a PR button'). A return edge runs along the top of the diagram from Work all the way back to the Slack thread, tagged 'progress updates'." />
+  </a>
+  <figcaption>Click to open the static version. Compare the entry point with the scheduled diagram above: the run starts outside the boundary and reports back to where it came from, which is something a clock has no equivalent for.</figcaption>
+</figure>
+
 **Daemonized.** A daemon is a program that runs continuously in the
 background, detached from any terminal session, with no user attached to it. On
 Unix systems the name is conventional, the trailing `d` in `sshd`, `crond`,

@@ -1,0 +1,170 @@
+{
+  "style": "flat",
+  "canvas": {
+    "width": 1260,
+    "height": 640,
+    "fps": 12,
+    "frames": 28
+  },
+  "header": {
+    "title": "Event-driven trigger",
+    "badge": "webhook",
+    "caption": "Nothing polls. A message lands in a channel, and that arrival is what starts the work."
+  },
+  "blocks": [
+    {
+      "id": "thread",
+      "kind": "card",
+      "title": "Slack thread",
+      "detail": "a teammate\nreports a bug",
+      "x": 40,
+      "y": 215,
+      "w": 160,
+      "h": 112,
+      "role": "muted"
+    },
+    {
+      "id": "mention",
+      "kind": "card",
+      "title": "@Claude",
+      "detail": "the mention\nis the trigger",
+      "x": 340,
+      "y": 215,
+      "w": 150,
+      "h": 112,
+      "role": "amber"
+    },
+    {
+      "id": "detect",
+      "kind": "decision",
+      "title": "Coding task?",
+      "x": 545,
+      "y": 211,
+      "w": 195,
+      "h": 120,
+      "role": "amber"
+    },
+    {
+      "id": "session",
+      "kind": "card",
+      "title": "Session",
+      "detail": "created on the web\nreads thread for context",
+      "x": 830,
+      "y": 215,
+      "w": 185,
+      "h": 112,
+      "role": "teal"
+    },
+    {
+      "id": "work",
+      "kind": "card",
+      "title": "Work",
+      "detail": "attempts\nthe change",
+      "x": 1055,
+      "y": 215,
+      "w": 145,
+      "h": 112,
+      "role": "teal"
+    },
+    {
+      "id": "chat",
+      "kind": "card",
+      "title": "Chat reply",
+      "detail": "answered in thread\nno session opened",
+      "x": 542,
+      "y": 452,
+      "w": 200,
+      "h": 100,
+      "role": "muted"
+    },
+    {
+      "id": "summary",
+      "kind": "card",
+      "title": "@mentions you",
+      "detail": "summary\nand a PR button",
+      "x": 985,
+      "y": 452,
+      "w": 215,
+      "h": 100,
+      "role": "muted"
+    }
+  ],
+  "links": [
+    {
+      "src": "thread",
+      "dst": "mention",
+      "tag": "someone types it"
+    },
+    {
+      "src": "mention",
+      "dst": "detect"
+    },
+    {
+      "src": "detect",
+      "dst": "chat",
+      "tag": "no"
+    },
+    {
+      "src": "detect",
+      "dst": "session",
+      "tag": "yes"
+    },
+    {
+      "src": "session",
+      "dst": "work"
+    },
+    {
+      "src": "work",
+      "dst": "summary",
+      "tag": "on completion"
+    },
+    {
+      "route": [
+        [
+          1127,
+          215
+        ],
+        [
+          1127,
+          155
+        ],
+        [
+          120,
+          155
+        ],
+        [
+          120,
+          215
+        ]
+      ],
+      "tag": "progress updates"
+    }
+  ],
+  "motion": {
+    "ink_color": "#2f5f8f",
+    "easing": "in_out_cubic",
+    "routes": [
+      {
+        "link": 0
+      },
+      {
+        "link": 1
+      },
+      {
+        "link": 3
+      },
+      {
+        "link": 4
+      },
+      {
+        "link": 5
+      },
+      {
+        "link": 6
+      },
+      {
+        "link": 2
+      }
+    ]
+  }
+}
