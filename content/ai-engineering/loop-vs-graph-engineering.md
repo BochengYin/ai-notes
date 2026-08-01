@@ -113,11 +113,9 @@ Worth being precise about which of these Claude Code itself provides, since the
 distinction affects what you can build today. Its `CronCreate` tool takes a
 standard five-field cron expression, but the jobs live only in the current
 session and are gone when it exits, and recurring jobs auto-expire after seven
-days. Its `Monitor` tool is the event-shaped one: it streams events from a
-long-running command and notifies as they arrive rather than polling. Scheduled
-cloud agents, through `/schedule`, are the durable version. For a webhook you
-supply the receiving end yourself, or use something like Claude Tag that
-already has one.
+days. Scheduled cloud agents, through `/schedule`, are the durable version. For
+a webhook you supply the receiving end yourself, or use something like Claude
+Tag that already has one.
 
 ### The trigger fires. Now what stops it going wrong?
 
