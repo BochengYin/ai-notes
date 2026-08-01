@@ -199,12 +199,49 @@ Claude Code and Codex both ship this under the same name. You state an
 acceptance criterion in plain language, and the agent keeps working until it is
 met.
 
-They differ on who gets to say it is met. Claude Code hands the criterion to a
-separate small model at the end of every turn, so the judgment comes from
-something other than the agent doing the work<sup>[5]</sup>. Codex leaves the
-call with the agent, under an instruction to check the objective against files,
-tests, logs or other concrete evidence first<sup>[6]</sup>. That is the
-boundary Section 4 is about, drawn in two different places.
+They differ on who gets to say it is met, and Claude Code's docs state the
+design intent outright: completion is "decided by a fresh model rather than the
+one doing the work."
+
+> `/goal` is a wrapper around a session-scoped prompt-based Stop hook. Each
+> time Claude finishes a turn, Claude Code sends the condition and the
+> conversation so far to your configured small fast model, which defaults to
+> Haiku on the Claude API; on a third-party provider, check your provider page
+> for the platform's default. The model answers yes or no and gives a short
+> reason.
+>
+> - **No**: Claude keeps working and takes the reason as guidance for the next turn.
+> - **Yes**: Claude Code clears the goal and records an achieved entry in the transcript.
+>
+> To evaluate on a different model, set `ANTHROPIC_DEFAULT_HAIKU_MODEL`.
+>
+> The evaluator runs on whichever provider your session is configured for. It
+> does not call tools, so it can only judge what Claude has already surfaced in
+> the conversation.
+>
+> Quoted from Claude Code's documentation, [How evaluation
+> works](https://code.claude.com/docs/en/goal#how-evaluation-works)<sup>[5]</sup>.
+
+Codex puts that decision back with the agent doing the work. Its cookbook is
+equally direct: "The model can start a Goal and can mark an existing Goal
+complete only when the evidence supports completion," and "A Goal should not be
+marked complete because the model believes it is probably done." What counts as
+evidence is spelled out, "files changed, commands run, tests passed, benchmark
+output, generated artifacts, or research evidence," but the agent assessing its
+own work is the one holding the standard<sup>[6]</sup>.
+
+That is the boundary Section 4 is about, drawn in two different places.
+
+Because the evaluator reads the transcript rather than the repository, an
+acceptance criterion only works if the agent's own output can demonstrate it.
+The same documentation gives the shape of one that holds up across many turns:
+
+> * **One measurable end state**: a test result, a build exit code, a file count, an empty queue
+> * **A stated check**: how Claude should prove it, such as "`npm test` exits 0" or "`git status` is clean"
+> * **Constraints that matter**: anything that must not change on the way there, such as "no other test file is modified"
+>
+> Quoted from Claude Code's documentation, [Write an effective
+> condition](https://code.claude.com/docs/en/goal#write-an-effective-condition)<sup>[5]</sup>.
 
 The validation batch in the linked experiment ran under Claude Code's. The
 criterion was "run all of these to completion, then tell me the results," and
