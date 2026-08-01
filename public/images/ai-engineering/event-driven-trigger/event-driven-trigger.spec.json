@@ -8,7 +8,7 @@
   },
   "header": {
     "title": "Event-driven trigger",
-    "badge": "webhook",
+    "badge": "Webhook",
     "caption": "Nothing polls. A message lands in a channel, and that arrival is what starts the work."
   },
   "blocks": [
@@ -87,6 +87,34 @@
       "w": 215,
       "h": 100,
       "role": "muted"
+    },
+    {
+      "id": "t_no",
+      "kind": "tag",
+      "title": "no",
+      "x": 656,
+      "y": 372,
+      "w": 60,
+      "h": 16,
+      "role": "muted",
+      "size": 12,
+      "bold": false,
+      "align": "left",
+      "color": "#6b7280"
+    },
+    {
+      "id": "t_oncomp",
+      "kind": "tag",
+      "title": "on completion",
+      "x": 1010,
+      "y": 372,
+      "w": 140,
+      "h": 16,
+      "role": "muted",
+      "size": 12,
+      "bold": false,
+      "align": "left",
+      "color": "#6b7280"
     }
   ],
   "links": [
@@ -101,8 +129,7 @@
     },
     {
       "src": "detect",
-      "dst": "chat",
-      "tag": "no"
+      "dst": "chat"
     },
     {
       "src": "detect",
@@ -115,8 +142,7 @@
     },
     {
       "src": "work",
-      "dst": "summary",
-      "tag": "on completion"
+      "dst": "summary"
     },
     {
       "route": [

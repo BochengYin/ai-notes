@@ -1,0 +1,388 @@
+{
+  "canvas": {
+    "width": 819,
+    "height": 287,
+    "fps": 11,
+    "frames": 52
+  },
+  "header": {
+    "title": "Build Each Task Piece"
+  },
+  "blocks": [
+    {
+      "id": "take-next",
+      "kind": "card",
+      "title": "Take\nnext task",
+      "x": 13,
+      "y": 167,
+      "w": 72,
+      "h": 58,
+      "title_size": 9,
+      "role": "teal"
+    },
+    {
+      "id": "write-code",
+      "kind": "card",
+      "title": "Write\ncode",
+      "x": 110,
+      "y": 167,
+      "w": 72,
+      "h": 58,
+      "title_size": 9,
+      "role": "teal"
+    },
+    {
+      "id": "unit-tests",
+      "kind": "card",
+      "title": "Targeted\nunit tests",
+      "x": 200,
+      "y": 117,
+      "w": 112,
+      "h": 40,
+      "title_size": 9,
+      "role": "amber",
+      "title_h": 26
+    },
+    {
+      "id": "lint-checks",
+      "kind": "card",
+      "title": "Lint +\ntype checks",
+      "x": 200,
+      "y": 167,
+      "w": 112,
+      "h": 40,
+      "title_size": 9,
+      "role": "amber",
+      "title_h": 26
+    },
+    {
+      "id": "regression",
+      "kind": "card",
+      "title": "Regression\ntests",
+      "x": 200,
+      "y": 218,
+      "w": 112,
+      "h": 40,
+      "title_size": 9,
+      "role": "amber",
+      "title_h": 26
+    },
+    {
+      "id": "checks-pass",
+      "kind": "decision",
+      "title": "Piece\nchecks pass?",
+      "x": 354,
+      "y": 152,
+      "w": 78,
+      "h": 68,
+      "role": "amber"
+    },
+    {
+      "id": "mark-complete",
+      "kind": "card",
+      "title": "Mark piece\ncomplete",
+      "x": 474,
+      "y": 167,
+      "w": 84,
+      "h": 46,
+      "title_size": 9,
+      "role": "teal"
+    },
+    {
+      "id": "more-pieces",
+      "kind": "decision",
+      "title": "More task\npieces?",
+      "x": 601,
+      "y": 147,
+      "w": 72,
+      "h": 78,
+      "role": "clay"
+    },
+    {
+      "id": "completed-set",
+      "kind": "card",
+      "title": "Completed\nchange set",
+      "x": 698,
+      "y": 167,
+      "w": 104,
+      "h": 46,
+      "title_size": 9,
+      "role": "clay"
+    },
+    {
+      "id": "lbl_8",
+      "kind": "tag",
+      "title": "no - fix",
+      "x": 217.6,
+      "y": 102.6,
+      "w": 42,
+      "h": 14,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    },
+    {
+      "id": "lbl_11",
+      "kind": "tag",
+      "title": "no",
+      "x": 681.4,
+      "y": 146.5,
+      "w": 20,
+      "h": 14,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    }
+  ],
+  "links": [
+    {
+      "src": "take-next",
+      "dst": "write-code"
+    },
+    {
+      "src": "write-code",
+      "dst": "unit-tests"
+    },
+    {
+      "src": "write-code",
+      "dst": "lint-checks"
+    },
+    {
+      "src": "write-code",
+      "dst": "regression"
+    },
+    {
+      "src": "unit-tests",
+      "dst": "checks-pass"
+    },
+    {
+      "src": "lint-checks",
+      "dst": "checks-pass"
+    },
+    {
+      "src": "regression",
+      "dst": "checks-pass"
+    },
+    {
+      "route": [
+        [
+          432,
+          184
+        ],
+        [
+          474,
+          187
+        ]
+      ],
+      "tag": "yes"
+    },
+    {
+      "route": [
+        [
+          393,
+          152
+        ],
+        [
+          393,
+          133
+        ],
+        [
+          146,
+          133
+        ],
+        [
+          146,
+          167
+        ]
+      ],
+      "dashed": true,
+      "stroke": "#8a8072"
+    },
+    {
+      "src": "mark-complete",
+      "dst": "more-pieces"
+    },
+    {
+      "route": [
+        [
+          637,
+          147
+        ],
+        [
+          637,
+          98
+        ],
+        [
+          49,
+          98
+        ],
+        [
+          49,
+          167
+        ]
+      ],
+      "tag": "yes - next piece"
+    },
+    {
+      "route": [
+        [
+          673,
+          186
+        ],
+        [
+          708,
+          187
+        ]
+      ]
+    }
+  ],
+  "motion": {
+    "easing": "in_out_cubic",
+    "routes": [
+      {
+        "route": [
+          [
+            49,
+            197
+          ],
+          [
+            146,
+            197
+          ]
+        ],
+        "fork": "split1",
+        "phase": "trunk"
+      },
+      {
+        "route": [
+          [
+            182,
+            197
+          ],
+          [
+            228,
+            157
+          ],
+          [
+            270,
+            134
+          ]
+        ],
+        "fork": "split1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            182,
+            197
+          ],
+          [
+            228,
+            185
+          ],
+          [
+            270,
+            185
+          ]
+        ],
+        "fork": "split1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            182,
+            197
+          ],
+          [
+            228,
+            222
+          ],
+          [
+            270,
+            236
+          ]
+        ],
+        "fork": "split1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            270,
+            134
+          ],
+          [
+            312,
+            144
+          ],
+          [
+            354,
+            173
+          ]
+        ],
+        "fork": "merge1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            312,
+            185
+          ],
+          [
+            354,
+            186
+          ]
+        ],
+        "fork": "merge1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            270,
+            236
+          ],
+          [
+            312,
+            222
+          ],
+          [
+            354,
+            199
+          ]
+        ],
+        "fork": "merge1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            432,
+            184
+          ],
+          [
+            474,
+            187
+          ]
+        ],
+        "fork": "merge1",
+        "phase": "trunk"
+      }
+    ],
+    "forks": {
+      "split1": {
+        "at_progress": 0.25,
+        "mode": "split"
+      },
+      "merge1": {
+        "at_progress": 0.75,
+        "mode": "merge"
+      }
+    }
+  }
+}

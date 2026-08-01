@@ -54,3 +54,12 @@ nor overlapping blocks. Look at the PNG. On this diagram `someone types it`
 needed about 140px of clear space before it stopped landing under the @Claude
 card, and the Work card had to come in from the right edge before
 `on completion` had room.
+
+`no` and `on completion` are free-floating `tag` blocks, not link tags. Both
+label vertical links, and the renderer centres a link tag on the link midpoint,
+so the line gets drawn straight through the text. See
+`../scheduled-trigger/README.md` for the block shape, and
+`scripts/diagrams/check-labels.py` for finding these before shipping.
+
+The badge reads `Webhook`, not `webhook`. The renderer does not case-normalise
+it.

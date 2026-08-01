@@ -8,7 +8,7 @@
   },
   "header": {
     "title": "Scheduled trigger",
-    "badge": "cron",
+    "badge": "CRON",
     "caption": "The agent does not know it is on a schedule. It just receives a prompt."
   },
   "blocks": [
@@ -86,6 +86,34 @@
       "w": 190,
       "h": 100,
       "role": "muted"
+    },
+    {
+      "id": "t_highrisk",
+      "kind": "tag",
+      "title": "high risk",
+      "x": 636,
+      "y": 370,
+      "w": 110,
+      "h": 16,
+      "role": "muted",
+      "size": 12,
+      "bold": false,
+      "align": "left",
+      "color": "#6b7280"
+    },
+    {
+      "id": "t_pass",
+      "kind": "tag",
+      "title": "pass",
+      "x": 1144,
+      "y": 370,
+      "w": 80,
+      "h": 16,
+      "role": "muted",
+      "size": 12,
+      "bold": false,
+      "align": "left",
+      "color": "#6b7280"
     }
   ],
   "links": [
@@ -105,8 +133,7 @@
     },
     {
       "src": "assess",
-      "dst": "skip",
-      "tag": "high risk"
+      "dst": "skip"
     },
     {
       "src": "execute",
@@ -114,8 +141,7 @@
     },
     {
       "src": "verify",
-      "dst": "done",
-      "tag": "pass"
+      "dst": "done"
     },
     {
       "route": [

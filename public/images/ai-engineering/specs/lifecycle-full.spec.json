@@ -1,0 +1,1477 @@
+{
+  "canvas": {
+    "width": 2010,
+    "height": 1310,
+    "fps": 12,
+    "frames": 60
+  },
+  "header": {
+    "title": "Engineer Development Lifecycle",
+    "caption": "Six workflow patterns embedded in one end-to-end coding workflow"
+  },
+  "blocks": [
+    {
+      "id": "panel1",
+      "kind": "card",
+      "title": "",
+      "x": 30,
+      "y": 190,
+      "w": 560,
+      "h": 460,
+      "title_size": 11,
+      "role": "amber",
+      "layer": "backdrop"
+    },
+    {
+      "id": "panel2",
+      "kind": "card",
+      "title": "",
+      "x": 620,
+      "y": 190,
+      "w": 520,
+      "h": 460,
+      "title_size": 11,
+      "role": "teal",
+      "layer": "backdrop"
+    },
+    {
+      "id": "panel3",
+      "kind": "card",
+      "title": "",
+      "x": 1170,
+      "y": 190,
+      "w": 780,
+      "h": 460,
+      "title_size": 11,
+      "role": "teal",
+      "layer": "backdrop"
+    },
+    {
+      "id": "panel4",
+      "kind": "card",
+      "title": "",
+      "x": 30,
+      "y": 730,
+      "w": 1120,
+      "h": 490,
+      "title_size": 11,
+      "role": "teal",
+      "layer": "backdrop"
+    },
+    {
+      "id": "panel5",
+      "kind": "card",
+      "title": "",
+      "x": 1170,
+      "y": 730,
+      "w": 810,
+      "h": 490,
+      "title_size": 11,
+      "role": "plum",
+      "layer": "backdrop"
+    },
+    {
+      "id": "tag1",
+      "kind": "tag",
+      "title": "JIRA Intake",
+      "x": 50,
+      "y": 132,
+      "w": 220,
+      "h": 26,
+      "title_size": 16,
+      "role": "amber",
+      "layer": "backdrop",
+      "badge_number": 1,
+      "badge_color": "#ea580c"
+    },
+    {
+      "id": "tag2",
+      "kind": "tag",
+      "title": "Codebase Discovery",
+      "x": 640,
+      "y": 132,
+      "w": 280,
+      "h": 26,
+      "title_size": 16,
+      "role": "teal",
+      "layer": "backdrop",
+      "badge_number": 2,
+      "badge_color": "#2563eb"
+    },
+    {
+      "id": "tag3",
+      "kind": "tag",
+      "title": "Planning",
+      "x": 1190,
+      "y": 132,
+      "w": 220,
+      "h": 26,
+      "title_size": 16,
+      "role": "teal",
+      "layer": "backdrop",
+      "badge_number": 3,
+      "badge_color": "#2563eb"
+    },
+    {
+      "id": "tag4",
+      "kind": "tag",
+      "title": "Build Each Task Piece",
+      "x": 50,
+      "y": 672,
+      "w": 320,
+      "h": 26,
+      "title_size": 16,
+      "role": "teal",
+      "layer": "backdrop",
+      "badge_number": 4,
+      "badge_color": "#2563eb"
+    },
+    {
+      "id": "tag5",
+      "kind": "tag",
+      "title": "Verify + Release",
+      "x": 1190,
+      "y": 672,
+      "w": 260,
+      "h": 26,
+      "title_size": 16,
+      "role": "plum",
+      "layer": "backdrop",
+      "badge_number": 5,
+      "badge_color": "#16a34a"
+    },
+    {
+      "id": "pill1",
+      "kind": "card",
+      "title": "CLASSIFY-AND-ACT",
+      "x": 88,
+      "y": 162,
+      "w": 175,
+      "h": 20,
+      "title_size": 9,
+      "role": "amber",
+      "layer": "backdrop"
+    },
+    {
+      "id": "pill2",
+      "kind": "card",
+      "title": "FANOUT-AND-SYNTHESIZE",
+      "x": 678,
+      "y": 162,
+      "w": 240,
+      "h": 20,
+      "title_size": 9,
+      "role": "teal",
+      "layer": "backdrop"
+    },
+    {
+      "id": "pill3a",
+      "kind": "card",
+      "title": "GENERATE-AND-FILTER",
+      "x": 1228,
+      "y": 162,
+      "w": 210,
+      "h": 20,
+      "title_size": 9,
+      "role": "teal",
+      "layer": "backdrop"
+    },
+    {
+      "id": "pill3b",
+      "kind": "card",
+      "title": "TOURNAMENT",
+      "x": 1446,
+      "y": 162,
+      "w": 130,
+      "h": 20,
+      "title_size": 9,
+      "role": "clay",
+      "layer": "backdrop"
+    },
+    {
+      "id": "pill4",
+      "kind": "card",
+      "title": "LOOP-UNTIL-DONE",
+      "x": 88,
+      "y": 702,
+      "w": 175,
+      "h": 20,
+      "title_size": 9,
+      "role": "teal",
+      "layer": "backdrop"
+    },
+    {
+      "id": "pill5",
+      "kind": "card",
+      "title": "ADVERSARIAL VERIFICATION",
+      "x": 1228,
+      "y": 702,
+      "w": 260,
+      "h": 20,
+      "title_size": 9,
+      "role": "plum",
+      "layer": "backdrop"
+    },
+    {
+      "id": "open-issue",
+      "kind": "card",
+      "title": "Open JIRA\nIssue",
+      "x": 60,
+      "y": 270,
+      "w": 190,
+      "h": 60,
+      "title_size": 12,
+      "role": "amber",
+      "icon": "\ud83c\udfab"
+    },
+    {
+      "id": "criteria",
+      "kind": "card",
+      "title": "Acceptance criteria\n+ constraints",
+      "x": 60,
+      "y": 350,
+      "w": 190,
+      "h": 60,
+      "title_size": 11,
+      "role": "amber",
+      "icon": "\ud83d\udccb"
+    },
+    {
+      "id": "work-type",
+      "kind": "decision",
+      "title": "Work\ntype?",
+      "x": 300,
+      "y": 295,
+      "w": 130,
+      "h": 130,
+      "title_size": 12,
+      "role": "amber"
+    },
+    {
+      "id": "branch-bug",
+      "kind": "card",
+      "title": "Bug -\nreproduce",
+      "x": 470,
+      "y": 260,
+      "w": 120,
+      "h": 55,
+      "title_size": 10,
+      "role": "clay",
+      "icon": "\ud83d\udc1b"
+    },
+    {
+      "id": "branch-feature",
+      "kind": "card",
+      "title": "Feature -\nmap flow",
+      "x": 470,
+      "y": 322,
+      "w": 120,
+      "h": 55,
+      "title_size": 10,
+      "role": "amber",
+      "icon": "\ud83d\uddfa\ufe0f"
+    },
+    {
+      "id": "branch-refactor",
+      "kind": "card",
+      "title": "Refactor -\nfind invariants",
+      "x": 60,
+      "y": 440,
+      "w": 150,
+      "h": 55,
+      "title_size": 10,
+      "role": "amber",
+      "icon": "\ud83d\udd27"
+    },
+    {
+      "id": "branch-risk",
+      "kind": "card",
+      "title": "Risk/Ops -\nassess rollback",
+      "x": 240,
+      "y": 440,
+      "w": 150,
+      "h": 55,
+      "title_size": 10,
+      "role": "clay",
+      "icon": "\ud83d\udee1\ufe0f"
+    },
+    {
+      "id": "brief",
+      "kind": "card",
+      "title": "Engineering\nwork brief",
+      "x": 430,
+      "y": 530,
+      "w": 145,
+      "h": 65,
+      "title_size": 11,
+      "role": "teal",
+      "icon": "\ud83d\udcdd"
+    },
+    {
+      "id": "architecture",
+      "kind": "card",
+      "title": "Architecture",
+      "x": 650,
+      "y": 260,
+      "w": 190,
+      "h": 55,
+      "title_size": 12,
+      "role": "teal",
+      "icon": "\ud83c\udfd7\ufe0f"
+    },
+    {
+      "id": "relevant-code",
+      "kind": "card",
+      "title": "Relevant code",
+      "x": 650,
+      "y": 330,
+      "w": 190,
+      "h": 55,
+      "title_size": 12,
+      "role": "teal",
+      "icon": "\ud83d\udcbb"
+    },
+    {
+      "id": "tests-fixtures",
+      "kind": "card",
+      "title": "Tests + fixtures",
+      "x": 650,
+      "y": 400,
+      "w": 190,
+      "h": 55,
+      "title_size": 12,
+      "role": "teal",
+      "icon": "\ud83e\uddea"
+    },
+    {
+      "id": "git-history",
+      "kind": "card",
+      "title": "Git history\n+ docs",
+      "x": 650,
+      "y": 470,
+      "w": 190,
+      "h": 55,
+      "title_size": 11,
+      "role": "teal",
+      "icon": "\ud83d\udcda"
+    },
+    {
+      "id": "repo-context",
+      "kind": "card",
+      "title": "Repository\ncontext",
+      "x": 930,
+      "y": 350,
+      "w": 175,
+      "h": 90,
+      "title_size": 12,
+      "role": "clay",
+      "icon": "\ud83d\udcc1",
+      "detail": "components \u00b7 conventions \u00b7 risks",
+      "detail_size": 8
+    },
+    {
+      "id": "generate",
+      "kind": "card",
+      "title": "Generate\ncandidate plans",
+      "x": 1200,
+      "y": 350,
+      "w": 165,
+      "h": 90,
+      "title_size": 11,
+      "role": "amber",
+      "icon": "\ud83d\udca1"
+    },
+    {
+      "id": "plan-minimal",
+      "kind": "card",
+      "title": "Minimal patch",
+      "x": 1420,
+      "y": 260,
+      "w": 160,
+      "h": 50,
+      "title_size": 11,
+      "role": "teal",
+      "icon": "\u2702\ufe0f"
+    },
+    {
+      "id": "plan-reuse",
+      "kind": "card",
+      "title": "Reuse abstraction",
+      "x": 1420,
+      "y": 325,
+      "w": 160,
+      "h": 50,
+      "title_size": 11,
+      "role": "teal",
+      "icon": "\u267b\ufe0f"
+    },
+    {
+      "id": "plan-refactor",
+      "kind": "card",
+      "title": "Refactor-first",
+      "x": 1420,
+      "y": 390,
+      "w": 160,
+      "h": 50,
+      "title_size": 11,
+      "role": "teal",
+      "icon": "\ud83d\udd28"
+    },
+    {
+      "id": "filter",
+      "kind": "card",
+      "title": "Filter",
+      "x": 1630,
+      "y": 310,
+      "w": 155,
+      "h": 100,
+      "title_size": 13,
+      "role": "amber",
+      "icon": "\ud83d\udd0d",
+      "detail": "fit \u00b7 scope \u00b7 risk\ntestability",
+      "detail_size": 9
+    },
+    {
+      "id": "finalist-a",
+      "kind": "card",
+      "title": "Finalist A",
+      "x": 1830,
+      "y": 260,
+      "w": 110,
+      "h": 50,
+      "title_size": 11,
+      "role": "teal",
+      "icon": "\ud83c\udfc5"
+    },
+    {
+      "id": "finalist-b",
+      "kind": "card",
+      "title": "Finalist B",
+      "x": 1830,
+      "y": 350,
+      "w": 110,
+      "h": 50,
+      "title_size": 11,
+      "role": "teal",
+      "icon": "\ud83c\udfc5"
+    },
+    {
+      "id": "pairwise",
+      "kind": "decision",
+      "title": "Pairwise\ncomparison",
+      "x": 1810,
+      "y": 440,
+      "w": 130,
+      "h": 130,
+      "title_size": 11,
+      "role": "clay"
+    },
+    {
+      "id": "discarded",
+      "kind": "sticky",
+      "title": "Discarded",
+      "x": 1630,
+      "y": 440,
+      "w": 130,
+      "h": 50,
+      "title_size": 10,
+      "role": "muted",
+      "icon": "\ud83d\uddd1\ufe0f"
+    },
+    {
+      "id": "selected",
+      "kind": "card",
+      "title": "Selected plan",
+      "x": 1560,
+      "y": 590,
+      "w": 150,
+      "h": 55,
+      "title_size": 11,
+      "role": "clay",
+      "icon": "\ud83c\udfaf"
+    },
+    {
+      "id": "tasks",
+      "kind": "card",
+      "title": "Ordered\ntask pieces",
+      "x": 1330,
+      "y": 590,
+      "w": 165,
+      "h": 55,
+      "title_size": 11,
+      "role": "clay",
+      "icon": "\ud83d\udcd1"
+    },
+    {
+      "id": "take-next",
+      "kind": "card",
+      "title": "Take\nnext task",
+      "x": 60,
+      "y": 840,
+      "w": 130,
+      "h": 90,
+      "title_size": 12,
+      "role": "teal",
+      "icon": "\ud83d\udce5"
+    },
+    {
+      "id": "write-code",
+      "kind": "card",
+      "title": "Write\ncode",
+      "x": 240,
+      "y": 840,
+      "w": 130,
+      "h": 90,
+      "title_size": 12,
+      "role": "teal",
+      "icon": "\ud83d\udcbb"
+    },
+    {
+      "id": "unit-tests",
+      "kind": "card",
+      "title": "Targeted\nunit tests",
+      "x": 440,
+      "y": 780,
+      "w": 150,
+      "h": 55,
+      "title_size": 11,
+      "role": "amber",
+      "icon": "\ud83e\uddea"
+    },
+    {
+      "id": "lint-checks",
+      "kind": "card",
+      "title": "Lint +\ntype checks",
+      "x": 440,
+      "y": 863,
+      "w": 150,
+      "h": 55,
+      "title_size": 11,
+      "role": "amber",
+      "icon": "\u2705"
+    },
+    {
+      "id": "regression",
+      "kind": "card",
+      "title": "Regression\ntests",
+      "x": 440,
+      "y": 946,
+      "w": 150,
+      "h": 55,
+      "title_size": 11,
+      "role": "amber",
+      "icon": "\ud83d\udd01"
+    },
+    {
+      "id": "checks-pass",
+      "kind": "decision",
+      "title": "Piece\nchecks pass?",
+      "x": 660,
+      "y": 835,
+      "w": 135,
+      "h": 105,
+      "title_size": 11,
+      "role": "amber"
+    },
+    {
+      "id": "mark-complete",
+      "kind": "card",
+      "title": "Mark piece\ncomplete",
+      "x": 850,
+      "y": 860,
+      "w": 140,
+      "h": 65,
+      "title_size": 11,
+      "role": "teal",
+      "icon": "\u2714\ufe0f"
+    },
+    {
+      "id": "more-pieces",
+      "kind": "decision",
+      "title": "More task\npieces?",
+      "x": 1015,
+      "y": 830,
+      "w": 120,
+      "h": 120,
+      "title_size": 11,
+      "role": "clay"
+    },
+    {
+      "id": "completed-set",
+      "kind": "card",
+      "title": "Completed\nchange set",
+      "x": 900,
+      "y": 1090,
+      "w": 160,
+      "h": 65,
+      "title_size": 11,
+      "role": "clay",
+      "icon": "\ud83d\udce6"
+    },
+    {
+      "id": "reviewer-req",
+      "kind": "card",
+      "title": "Requirements\nreviewer",
+      "x": 1200,
+      "y": 800,
+      "w": 175,
+      "h": 60,
+      "title_size": 11,
+      "role": "plum",
+      "icon": "\ud83d\udccb"
+    },
+    {
+      "id": "reviewer-tests",
+      "kind": "card",
+      "title": "Tests +\nedge cases",
+      "x": 1200,
+      "y": 880,
+      "w": 175,
+      "h": 60,
+      "title_size": 11,
+      "role": "plum",
+      "icon": "\ud83e\uddea"
+    },
+    {
+      "id": "reviewer-sec",
+      "kind": "card",
+      "title": "Security +\nperformance",
+      "x": 1200,
+      "y": 960,
+      "w": 175,
+      "h": 60,
+      "title_size": 11,
+      "role": "plum",
+      "icon": "\ud83d\udd12"
+    },
+    {
+      "id": "synthesize",
+      "kind": "card",
+      "title": "Synthesize\nfindings",
+      "x": 1440,
+      "y": 870,
+      "w": 155,
+      "h": 75,
+      "title_size": 11,
+      "role": "plum",
+      "icon": "\ud83e\udde9"
+    },
+    {
+      "id": "new-findings",
+      "kind": "decision",
+      "title": "New\nfindings?",
+      "x": 1650,
+      "y": 845,
+      "w": 130,
+      "h": 130,
+      "title_size": 11,
+      "role": "clay"
+    },
+    {
+      "id": "add-fix",
+      "kind": "card",
+      "title": "Add fix task",
+      "x": 1830,
+      "y": 800,
+      "w": 130,
+      "h": 55,
+      "title_size": 10,
+      "role": "clay",
+      "icon": "\ud83e\ude79"
+    },
+    {
+      "id": "full-ci",
+      "kind": "card",
+      "title": "Full CI",
+      "x": 1650,
+      "y": 1040,
+      "w": 120,
+      "h": 55,
+      "title_size": 11,
+      "role": "teal",
+      "icon": "\u2699\ufe0f"
+    },
+    {
+      "id": "open-pr",
+      "kind": "card",
+      "title": "Open PR",
+      "x": 1800,
+      "y": 1040,
+      "w": 120,
+      "h": 55,
+      "title_size": 11,
+      "role": "teal",
+      "icon": "\ud83d\udd00"
+    },
+    {
+      "id": "release",
+      "kind": "card",
+      "title": "Merge - Deploy -\nClose JIRA",
+      "x": 1650,
+      "y": 1125,
+      "w": 270,
+      "h": 65,
+      "title_size": 11,
+      "role": "plum",
+      "icon": "\ud83d\ude80"
+    },
+    {
+      "id": "lbl_2",
+      "kind": "tag",
+      "title": "bug",
+      "x": 436.5,
+      "y": 264.0,
+      "w": 27,
+      "h": 15,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    },
+    {
+      "id": "lbl_3",
+      "kind": "tag",
+      "title": "feature",
+      "x": 457.8,
+      "y": 377.3,
+      "w": 44,
+      "h": 14,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    },
+    {
+      "id": "lbl_5",
+      "kind": "tag",
+      "title": "risk",
+      "x": 369.5,
+      "y": 425.5,
+      "w": 25,
+      "h": 14,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    },
+    {
+      "id": "lbl_26",
+      "kind": "tag",
+      "title": "cut",
+      "x": 1644.0,
+      "y": 418.0,
+      "w": 23,
+      "h": 14,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    },
+    {
+      "id": "lbl_29",
+      "kind": "tag",
+      "title": "selected",
+      "x": 1709.4,
+      "y": 532.0,
+      "w": 52,
+      "h": 14,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    },
+    {
+      "id": "lbl_40",
+      "kind": "tag",
+      "title": "no - fix",
+      "x": 323.0,
+      "y": 814.5,
+      "w": 46,
+      "h": 15,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    },
+    {
+      "id": "lbl_43",
+      "kind": "tag",
+      "title": "no",
+      "x": 967.8,
+      "y": 979.6,
+      "w": 20,
+      "h": 14,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    },
+    {
+      "id": "lbl_49",
+      "kind": "tag",
+      "title": "yes",
+      "x": 1807.9,
+      "y": 865.8,
+      "w": 25,
+      "h": 14,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    },
+    {
+      "id": "lbl_50",
+      "kind": "tag",
+      "title": "no",
+      "x": 1685.0,
+      "y": 1000.5,
+      "w": 20,
+      "h": 14,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    }
+  ],
+  "links": [
+    {
+      "src": "open-issue",
+      "dst": "criteria"
+    },
+    {
+      "src": "criteria",
+      "dst": "work-type"
+    },
+    {
+      "route": [
+        [
+          430,
+          360
+        ],
+        [
+          470,
+          287
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          430,
+          360
+        ],
+        [
+          470,
+          349
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          365,
+          425
+        ],
+        [
+          135,
+          440
+        ]
+      ],
+      "tag": "refactor"
+    },
+    {
+      "route": [
+        [
+          365,
+          425
+        ],
+        [
+          315,
+          440
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          470,
+          315
+        ],
+        [
+          450,
+          315
+        ],
+        [
+          450,
+          510
+        ],
+        [
+          502,
+          530
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          530,
+          377
+        ],
+        [
+          530,
+          400
+        ],
+        [
+          502,
+          530
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          135,
+          495
+        ],
+        [
+          135,
+          562
+        ],
+        [
+          430,
+          562
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          315,
+          495
+        ],
+        [
+          315,
+          562
+        ],
+        [
+          430,
+          562
+        ]
+      ]
+    },
+    {
+      "src": "architecture",
+      "dst": "repo-context"
+    },
+    {
+      "src": "relevant-code",
+      "dst": "repo-context"
+    },
+    {
+      "src": "tests-fixtures",
+      "dst": "repo-context"
+    },
+    {
+      "src": "git-history",
+      "dst": "repo-context"
+    },
+    {
+      "route": [
+        [
+          575,
+          562
+        ],
+        [
+          610,
+          562
+        ],
+        [
+          610,
+          287
+        ],
+        [
+          650,
+          287
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          575,
+          562
+        ],
+        [
+          610,
+          562
+        ],
+        [
+          610,
+          357
+        ],
+        [
+          650,
+          357
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          575,
+          562
+        ],
+        [
+          610,
+          562
+        ],
+        [
+          610,
+          427
+        ],
+        [
+          650,
+          427
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          575,
+          562
+        ],
+        [
+          610,
+          562
+        ],
+        [
+          610,
+          497
+        ],
+        [
+          650,
+          497
+        ]
+      ]
+    },
+    {
+      "src": "generate",
+      "dst": "plan-minimal"
+    },
+    {
+      "src": "generate",
+      "dst": "plan-reuse"
+    },
+    {
+      "src": "generate",
+      "dst": "plan-refactor"
+    },
+    {
+      "src": "plan-minimal",
+      "dst": "filter"
+    },
+    {
+      "src": "plan-reuse",
+      "dst": "filter"
+    },
+    {
+      "src": "plan-refactor",
+      "dst": "filter"
+    },
+    {
+      "route": [
+        [
+          1785,
+          335
+        ],
+        [
+          1830,
+          285
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1785,
+          385
+        ],
+        [
+          1830,
+          375
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1707,
+          410
+        ],
+        [
+          1670,
+          440
+        ]
+      ],
+      "dashed": true,
+      "stroke": "#9ca3af"
+    },
+    {
+      "route": [
+        [
+          1885,
+          310
+        ],
+        [
+          1805,
+          310
+        ],
+        [
+          1805,
+          505
+        ],
+        [
+          1810,
+          505
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1885,
+          400
+        ],
+        [
+          1900,
+          410
+        ],
+        [
+          1900,
+          440
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1810,
+          505
+        ],
+        [
+          1710,
+          617
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1560,
+          617
+        ],
+        [
+          1495,
+          617
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1105,
+          395
+        ],
+        [
+          1140,
+          395
+        ],
+        [
+          1140,
+          395
+        ],
+        [
+          1200,
+          395
+        ]
+      ]
+    },
+    {
+      "src": "take-next",
+      "dst": "write-code"
+    },
+    {
+      "src": "write-code",
+      "dst": "unit-tests"
+    },
+    {
+      "src": "write-code",
+      "dst": "lint-checks"
+    },
+    {
+      "src": "write-code",
+      "dst": "regression"
+    },
+    {
+      "src": "unit-tests",
+      "dst": "checks-pass"
+    },
+    {
+      "src": "lint-checks",
+      "dst": "checks-pass"
+    },
+    {
+      "src": "regression",
+      "dst": "checks-pass"
+    },
+    {
+      "route": [
+        [
+          795,
+          865
+        ],
+        [
+          850,
+          885
+        ]
+      ],
+      "tag": "yes"
+    },
+    {
+      "route": [
+        [
+          725,
+          835
+        ],
+        [
+          725,
+          849
+        ],
+        [
+          305,
+          849
+        ],
+        [
+          305,
+          840
+        ]
+      ],
+      "dashed": true,
+      "stroke": "#8a8072"
+    },
+    {
+      "src": "mark-complete",
+      "dst": "more-pieces"
+    },
+    {
+      "route": [
+        [
+          1075,
+          830
+        ],
+        [
+          1075,
+          760
+        ],
+        [
+          125,
+          760
+        ],
+        [
+          125,
+          840
+        ]
+      ],
+      "tag": "yes - next piece"
+    },
+    {
+      "route": [
+        [
+          1015,
+          890
+        ],
+        [
+          980,
+          1090
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1330,
+          617
+        ],
+        [
+          700,
+          617
+        ],
+        [
+          700,
+          705
+        ],
+        [
+          75,
+          705
+        ],
+        [
+          75,
+          840
+        ]
+      ]
+    },
+    {
+      "src": "reviewer-req",
+      "dst": "synthesize"
+    },
+    {
+      "src": "reviewer-tests",
+      "dst": "synthesize"
+    },
+    {
+      "src": "reviewer-sec",
+      "dst": "synthesize"
+    },
+    {
+      "src": "synthesize",
+      "dst": "new-findings"
+    },
+    {
+      "route": [
+        [
+          1780,
+          890
+        ],
+        [
+          1830,
+          830
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1715,
+          975
+        ],
+        [
+          1715,
+          1040
+        ]
+      ]
+    },
+    {
+      "src": "full-ci",
+      "dst": "open-pr"
+    },
+    {
+      "route": [
+        [
+          1860,
+          1095
+        ],
+        [
+          1790,
+          1125
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1060,
+          1125
+        ],
+        [
+          1155,
+          1125
+        ],
+        [
+          1155,
+          830
+        ],
+        [
+          1200,
+          830
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1060,
+          1125
+        ],
+        [
+          1155,
+          1125
+        ],
+        [
+          1155,
+          910
+        ],
+        [
+          1200,
+          910
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1060,
+          1125
+        ],
+        [
+          1155,
+          1125
+        ],
+        [
+          1155,
+          990
+        ],
+        [
+          1200,
+          990
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1895,
+          800
+        ],
+        [
+          1975,
+          780
+        ],
+        [
+          1975,
+          1275
+        ],
+        [
+          125,
+          1275
+        ],
+        [
+          125,
+          930
+        ]
+      ],
+      "tag": "yes - add fix task",
+      "dashed": true,
+      "stroke": "#b23b3b"
+    }
+  ],
+  "line_weight_scale": 1.35,
+  "motion": {
+    "style": "ants",
+    "ants_speed": 10,
+    "ants_weight": 4,
+    "ants_dash": 14,
+    "ants_gap": 10,
+    "proximity_flash": false
+  }
+}

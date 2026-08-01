@@ -44,6 +44,25 @@ lands under a block. Roughly 100px of clear space is enough for a short tag like
 `every 30 min`. Both `every 30 min` and `low risk` got clipped before the
 spacing was widened.
 
+**A vertical link draws its own line through its label.** The tag box is
+centred horizontally on the link midpoint, which works for a horizontal link
+and fails for a vertical one. `high risk` and `pass` both hang off vertical
+links, so both are free-floating `tag` blocks here rather than link tags, with
+the `tag` removed from the link itself:
+
+```json
+{"id": "t_pass", "kind": "tag", "title": "pass", "x": 1144, "y": 370,
+ "w": 80, "h": 16, "size": 12, "bold": false, "color": "#6b7280"}
+```
+
+`size` is the field a `tag` block reads, not `title_size`, and `bold` defaults
+to true. Get either wrong and the label renders heavier and larger than the
+link tags beside it. `color` matches `ink_soft`, which is what the renderer
+uses for link tags.
+
+`python3 scripts/diagrams/check-labels.py <spec>` finds both failure modes
+without rendering.
+
 **Frame count drives GIF weight, not canvas size.** 72 frames at 24fps produced
 3.1 MB; 28 frames at 12fps produced 1.6 MB of the same diagram. 12fps also reads
 better, since a dot crossing five nodes in 1.2 seconds is too fast to follow.

@@ -1,0 +1,96 @@
+{
+  "canvas": {
+    "width": 680,
+    "height": 200,
+    "fps": 10,
+    "frames": 48
+  },
+  "header": {
+    "title": "Sequential Chain"
+  },
+  "blocks": [
+    {
+      "id": "a",
+      "kind": "card",
+      "title": "A",
+      "x": 40,
+      "y": 100,
+      "w": 100,
+      "h": 60,
+      "title_size": 16,
+      "role": "teal"
+    },
+    {
+      "id": "b",
+      "kind": "card",
+      "title": "B",
+      "x": 220,
+      "y": 100,
+      "w": 100,
+      "h": 60,
+      "title_size": 16,
+      "role": "teal"
+    },
+    {
+      "id": "c",
+      "kind": "card",
+      "title": "C",
+      "x": 380,
+      "y": 100,
+      "w": 100,
+      "h": 60,
+      "title_size": 16,
+      "role": "teal"
+    },
+    {
+      "id": "d",
+      "kind": "card",
+      "title": "D",
+      "x": 540,
+      "y": 100,
+      "w": 100,
+      "h": 60,
+      "title_size": 16,
+      "role": "clay"
+    }
+  ],
+  "links": [
+    {
+      "src": "a",
+      "dst": "b"
+    },
+    {
+      "src": "b",
+      "dst": "c"
+    },
+    {
+      "src": "c",
+      "dst": "d"
+    }
+  ],
+  "motion": {
+    "easing": "linear",
+    "routes": [
+      {
+        "route": [
+          [
+            90,
+            130
+          ],
+          [
+            250,
+            130
+          ],
+          [
+            430,
+            130
+          ],
+          [
+            590,
+            130
+          ]
+        ]
+      }
+    ]
+  }
+}

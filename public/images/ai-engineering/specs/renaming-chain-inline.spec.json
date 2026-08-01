@@ -1,0 +1,132 @@
+{
+  "canvas": {
+    "width": 1144,
+    "height": 403,
+    "fps": 11,
+    "frames": 52
+  },
+  "header": {
+    "title": "Five Rounds",
+    "badge": "Same Pattern, New Name",
+    "caption": "Each term claims the last one is obsolete. None of them are papers, vendor statements, or surveys."
+  },
+  "blocks": [
+    {
+      "id": "n1",
+      "kind": "card",
+      "title": "1. Prompt\nEngineering",
+      "x": 39,
+      "y": 169,
+      "w": 143,
+      "h": 91,
+      "title_size": 17,
+      "role": "teal"
+    },
+    {
+      "id": "n2",
+      "kind": "card",
+      "title": "2. Context\nEngineering",
+      "x": 247,
+      "y": 169,
+      "w": 143,
+      "h": 91,
+      "title_size": 17,
+      "role": "teal"
+    },
+    {
+      "id": "n3",
+      "kind": "card",
+      "title": "3. Harness\nEngineering",
+      "x": 455,
+      "y": 169,
+      "w": 143,
+      "h": 91,
+      "title_size": 17,
+      "role": "teal"
+    },
+    {
+      "id": "n4",
+      "kind": "card",
+      "title": "4. Loop\nEngineering",
+      "x": 663,
+      "y": 169,
+      "w": 143,
+      "h": 91,
+      "title_size": 17,
+      "role": "amber"
+    },
+    {
+      "id": "n5",
+      "kind": "card",
+      "title": "5. Graph\nEngineering",
+      "x": 871,
+      "y": 169,
+      "w": 143,
+      "h": 91,
+      "title_size": 17,
+      "role": "clay"
+    },
+    {
+      "id": "here",
+      "kind": "tag",
+      "title": "you are here",
+      "x": 864,
+      "y": 124,
+      "w": 156,
+      "h": 20,
+      "size": 13,
+      "bold": true
+    }
+  ],
+  "links": [
+    {
+      "src": "n1",
+      "dst": "n2",
+      "tag": "replaces"
+    },
+    {
+      "src": "n2",
+      "dst": "n3",
+      "tag": "replaces"
+    },
+    {
+      "src": "n3",
+      "dst": "n4",
+      "tag": "replaces"
+    },
+    {
+      "src": "n4",
+      "dst": "n5",
+      "tag": "replaces"
+    }
+  ],
+  "motion": {
+    "easing": "linear",
+    "routes": [
+      {
+        "route": [
+          [
+            110,
+            214
+          ],
+          [
+            318,
+            214
+          ],
+          [
+            526,
+            214
+          ],
+          [
+            734,
+            214
+          ],
+          [
+            942,
+            214
+          ]
+        ]
+      }
+    ]
+  }
+}
