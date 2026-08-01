@@ -213,12 +213,6 @@ one doing the work."
 > - **No**: Claude keeps working and takes the reason as guidance for the next turn.
 > - **Yes**: Claude Code clears the goal and records an achieved entry in the transcript.
 >
-> To evaluate on a different model, set `ANTHROPIC_DEFAULT_HAIKU_MODEL`.
->
-> The evaluator runs on whichever provider your session is configured for. It
-> does not call tools, so it can only judge what Claude has already surfaced in
-> the conversation.
->
 > Quoted from Claude Code's documentation, [How evaluation
 > works](https://code.claude.com/docs/en/goal#how-evaluation-works)<sup>[5]</sup>,
 > emphasis mine.
@@ -226,9 +220,9 @@ one doing the work."
 Codex's page, read end to end, never says whether a different model does the
 evaluating<sup>[6]</sup>, which is the question Section 4 turns on.
 
-Because the evaluator reads the transcript rather than the repository, an
-acceptance criterion only works if the agent's own output can demonstrate it.
-The same documentation gives the shape of one that holds up across many turns:
+That evaluator does not call tools, so an acceptance criterion only works if
+the agent's own output can demonstrate it. The same documentation gives the
+shape of one that holds up across many turns:
 
 > * **One measurable end state**: a test result, a build exit code, a file count, an empty queue
 > * **A stated check**: how Claude should prove it, such as "`npm test` exits 0" or "`git status` is clean"
