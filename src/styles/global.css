@@ -10,28 +10,30 @@
   --amber: #a7651a;
   --shadow: 0 18px 40px rgba(48, 42, 34, 0.08);
 
-  /* Article typography. --measure-num is the one number to change; the
-     leading and the whole vertical rhythm are derived from it, so widening
-     the column does not leave the spacing tuned for the old width. It is
-     unitless because calc cannot divide by a length.
+  /* The article is one column. Its width is set by the diagrams, whose
+     sources run 1260px to 1447px and lose their smaller labels as soon as
+     they are scaled much below this. Text fills the same column rather than
+     sitting in a narrower one inside it.
 
-     Leading has to grow with the measure: a longer line means a longer trip
-     back to find the start of the next one, and the same leading that reads
-     fine at 65 characters loses the line at 125. The slope is calibrated so
-     772, the previous measure, still produces the 1.65 that was hand-set
-     for it, and 900 lands at 1.78. */
-  --measure-num: 900;
-  --measure: calc(var(--measure-num) * 1px);
-  --leading: calc(1.5 + (var(--measure-num) - 600) * 0.000933);
+     That is a deliberate trade. At 16px this is about 157 characters a
+     line, well past the 45-75 that typographic convention asks for. Two
+     widths would read better as prose and were tried: whichever side the
+     difference is parked on, it shows. All on the left indents every
+     paragraph away from the figures, all on the right leaves a gap beside
+     them, split evenly does both. One width is the only arrangement with a
+     single left and right edge, and that was chosen over the shorter line.
+
+     --column-num is unitless because calc cannot divide by a length.
+     Everything below derives from it, so changing the column moves the
+     leading and the vertical rhythm with it. Leading has to grow with the
+     column: a longer line is a longer trip back to find the start of the
+     next one. The slope is calibrated so 772, the width this article was
+     originally set at, still yields the 1.65 that was hand-set for it. */
+  --column-num: 1120;
+  --column: calc(var(--column-num) * 1px);
+  --leading: calc(1.5 + (var(--column-num) - 600) * 0.000933);
   --para-gap: calc(var(--leading) * 0.75rem);
   --block-gap: calc(var(--leading) * 1.15rem);
-
-  /* --media is how wide a figure, table or code block may run. It is set by
-     the source images (1260px to 1447px), not by the measure, so it is a
-     number of its own rather than an offset from --measure. The card's
-     content box is --media wide and text is capped at --measure inside it,
-     so media needs no negative margins and cannot overflow. */
-  --media: 1120px;
 }
 
 * {
@@ -282,7 +284,7 @@ p {
 }
 
 .article {
-  max-width: calc(var(--media) + 68px); /* content box is --media, plus 34px padding each side */
+  max-width: calc(var(--column) + 68px); /* content box is --column, plus 34px padding each side */
   margin: 28px auto 72px;
   padding: 34px;
 }
@@ -295,14 +297,12 @@ p {
 
 .article h1 {
   font-size: clamp(34px, 6vw, 56px);
-  /* The 45-75 character measure governs body copy, which is read line by
-     line. A title is scanned, so it gets its own width, expressed in em so
-     it tracks the font size instead of being a pixel value that goes stale
-     the next time either one changes. 20em is roughly 40 characters at this
-     typeface's ~0.5em average advance, and at the 56px cap it works out to
-     --media, so a title ends where the diagram below it ends. Capped at
-     --media so a future larger font size cannot push it past the card. */
-  max-width: min(20em, var(--media));
+  /* Overrides the global `h1 { max-width: 780px }`, which would break the
+     title early and leave a hole beside the second line. In em so it tracks
+     the font size rather than being a pixel value that goes stale the next
+     time either one changes; 20em is about 40 characters at this typeface's
+     ~0.5em average advance, and at the 56px cap it lands on --column. */
+  max-width: min(20em, var(--column));
 }
 
 /* Vertical rhythm, all derived from --leading so it tracks the measure.
@@ -348,20 +348,19 @@ p {
 }
 
 /* Article media and tables.
-   These run at --media (1120px), wider than the --measure (900px) prose
-   column, because the source diagrams are 1260px to 1447px wide and reading
-   them at the text width meant a 12px label in the source rendered around
-   7px on the page. Images still scale down to fit, and tables scroll inside
-   their own container rather than pushing the page sideways. */
+   Everything in the article is one column wide, so figures need no width of
+   their own; they fill the card's content box like every other block.
+   Images scale down to fit, and tables scroll inside their own container
+   rather than pushing the page sideways. */
 .article figure {
   margin: var(--block-gap) 0;
 }
 
 .article img {
   display: block;
-  /* Centred inside the figure. A diagram that fills --media is unaffected;
-     a narrower image, like the 588px tweet screenshots, would otherwise sit
-     against the left edge of a 1120px figure and read as stranded. */
+  /* Centred inside the figure. A diagram that fills the column is
+     unaffected; a narrower image, like the 588px tweet screenshots, would
+     otherwise sit against the left edge and read as stranded. */
   margin-inline: auto;
   max-width: 100%;
   height: auto;
@@ -370,10 +369,6 @@ p {
 }
 
 .article figcaption {
-  /* The figure runs to --media, but a caption at that width is about 170
-     characters a line. Hold it to the prose measure, aligned to the figure's
-     left edge rather than centred under it. */
-  max-width: var(--measure);
   margin-top: 10px;
   font-size: 14px;
   line-height: 1.5;
@@ -416,28 +411,6 @@ p {
 
 .article code {
   font-size: 0.95em;
-}
-
-/* Prose measure vs media width.
-   The card's content box is --media wide and text is capped at --measure
-   inside it. Text and media are different widths, so the 220px difference
-   has to sit somewhere: it all goes on the right, so that paragraphs,
-   headings and figures share one left edge. Splitting it evenly centres the
-   text and gives the card three different left edges, which reads as a
-   stray indent on every paragraph.
-   Ordering matters: this comes after the element rules above so it wins on
-   equal specificity. */
-.article > * {
-  max-width: var(--measure);
-  margin-inline: 0;
-}
-
-.article > figure,
-.article > pre,
-.article > table,
-.article-header,
-.article-footer {
-  max-width: var(--media);
 }
 
 .article-footer {
