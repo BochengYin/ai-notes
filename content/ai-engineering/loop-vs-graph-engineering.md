@@ -48,7 +48,7 @@ That is where "Graph Engineering" came from.
   <img src="../../images/ai-engineering/agentic-stack-nested-layers.jpg" alt="The agentic stack drawn as nested boxes, each layer building on the one before it. From the inside out: Model (core intelligence), Prompt (the instructions you send), Context (everything the model sees), Agent (tools, memory, state, error handling), Simple Workflow / Loop (one agent repeats until the task is done), Complex Workflow / Graph (branching, parallel paths, coordination across agents)." />
 </figure>
 
-AI terminology keeps turning over because each new term picks up where the last one left off and tackles a slightly harder problem, not because the last one stopped working. Each term nests inside the next one instead of replacing it.
+AI terminology keeps turning over because each new term picks up where the last one left off and tackles a slightly harder problem. The older term still works. Each one nests inside the next rather than replacing it.
 
 <figure>
   <img src="../../images/ai-engineering/agentic-stack-what-each-layer-solves.jpg" alt="The same nested agentic stack, annotated with what each layer solves. Model solves task specification. Prompt solves task instructions. Context solves relevant grounding (facts, history, retrieved knowledge). Agent solves action and state (tools, memory, state, recovery). Simple Workflow / Loop solves iteration to completion (reason, act, observe, repeat). Complex Workflow / Graph solves coordination across specialized units (branch, parallelize, verify)." />
@@ -174,17 +174,16 @@ code.
 
 ### State: how the loop knows where it is
 
-The piece that turns a sequence of steps into something that can loop
-correctly is state. Not "what is the agent thinking about right now," but a
-recorded status for each unit of work that decides which stage it goes to next.
+State is what turns a sequence of steps into something that can loop correctly:
+a recorded status for each unit of work that decides which stage it goes to
+next.
 
 The Engineer Development Lifecycle experiment makes this concrete. Its
-verification stage runs in rounds: reviewers examine the change, report
-problems, fixes get made, another round examines the result. Every problem
-found gets an entry in a persistent ledger, identified by a fingerprint stable
-across rounds (the review lens, the rule, the file path with line numbers
-stripped, since line numbers move on every unrelated edit). Each entry carries
-a state:
+verification stage runs in rounds of review, fix, review again, and every
+problem found gets an entry in a persistent ledger. Entries are keyed by a
+fingerprint that holds across rounds: the review lens, the rule, and the file
+path with line numbers stripped, since line numbers move on every unrelated
+edit. Each entry carries a state:
 
 | State | Meaning |
 | --- | --- |
@@ -278,13 +277,13 @@ Once you've decided to fan out, the next question is whether the next stage need
 
 Claude Code's Workflow tool turns these two sync modes into two distinct primitives. `parallel()` is a barrier: it waits for every thunk to complete before returning, so the next stage sees the complete result set. `pipeline()` is the opposite: each item flows through every stage independently, with no barrier between stages<sup>[2]</sup>.
 
-The difference shows up directly in wall-clock time, not just style. With a barrier, total time is bounded by the slowest branch. With a pipeline, item A might already be in stage three while item B is still stuck in stage one, so total time depends on the slowest single chain rather than the sum of each stage's slowest item.
+The choice has a measurable cost. With a barrier, total time is bounded by the slowest branch. With a pipeline, item A might already be in stage three while item B is still stuck in stage one, so total time depends on the slowest single chain rather than the sum of each stage's slowest item.
 
 The rule of thumb is direct: only reach for a barrier when a stage genuinely needs every prior result together, deduping across sources, or deciding to exit early because the total set turned out to be empty. If all you're doing is flattening results into a list, that's a pipeline's job, and there's no reason to wait.
 
 ## 4. Verification: who decides a result is actually correct
 
-The one part of the graph engineering discourse I think has real technical substance, rather than a repackaging of an old idea, is its emphasis on independent verification. The core distinction is whether the agent reviewing a piece of work is the same agent that produced it. Self-review is inherently weaker evidence; a separate, read-only verifier agent is what actually counts as external verification.
+Independent verification is the one part of the graph engineering discourse I think carries real technical substance. The core distinction is whether the agent reviewing a piece of work is the same agent that produced it. Self-review is inherently weaker evidence; a separate, read-only verifier agent is what actually counts as external verification.
 
 This is worth stating plainly: verification is evaluation, and evaluation is the actual mechanism for keeping a model's output aligned with what you asked for. A model running with no independent check on its work is unsupervised, whatever else the pipeline around it does. Adversarial review, the last stage of the Engineer Development Lifecycle pipeline in Section 2, is that check given a name and a fixed place in the pipeline.
 
@@ -310,7 +309,7 @@ This is how `parallel()` actually handles it: a thunk that throws resolves to `n
 
 A cycle is a useful tool, but a cycle without a convergence condition is an infinite loop: it keeps spawning agents until it runs out of budget.
 
-For open-ended exploration, "keep searching until nothing new turns up," the common pattern is loop-until-dry: keep spawning new rounds of search until K consecutive rounds find nothing new. There's an easy mistake here: dedupe against everything you've ever seen, not just what's already been confirmed, or a rejected finding reappears every round and the loop never actually dries up.
+For open-ended exploration, "keep searching until nothing new turns up," the common pattern is loop-until-dry: keep spawning new rounds of search until K consecutive rounds find nothing new. There's an easy mistake here. Dedupe against everything you've ever seen, including the findings a judge threw out. Dedupe against only the confirmed ones and a rejected finding comes back every round, so the loop never dries up.
 
 Claude Code's Workflow tool puts hard guardrails on this kind of risk: a single run caps concurrency at 16 agents and total agent count at 1,000, specifically to prevent runaway loops<sup>[2]</sup>. Past 25 agents, or a projected token total over 1.5 million, the `/workflows` view shows a "large workflow" warning. You can also set a size guideline through `/config` (small aims for under 5 agents, medium under 15, large under 50).
 
@@ -322,7 +321,7 @@ Pulling the sections above together, here's a sequence of questions worth asking
 
 **Is the task decomposition known and fixed up front, with no branching?** If so, a straight sequence is enough.
 
-**Does it not need to branch into parallel work, but the shape can't be known in advance?** Run it inside a single agent's context with an outer loop, but set a hard turn/token cap and an explicit stop condition. A loop with no stop condition is the most common way this pattern fails.
+**Does it stay sequential, with a shape you can't know in advance?** Run it inside a single agent's context with an outer loop, but set a hard turn/token cap and an explicit stop condition. A loop with no stop condition is the most common way this pattern fails.
 
 **Are the steps independent of each other, order doesn't matter, no shared dependencies?** If so, branch and run them in parallel. Then ask: does the next step need every branch's result before it can proceed? If so, that's a barrier. If each item can flow through independently with no such gate, that's a streaming pipeline; don't force a barrier onto a case that doesn't need one, since that's pure wasted latency.
 
@@ -330,11 +329,11 @@ Pulling the sections above together, here's a sequence of questions worth asking
 
 **Does every possible execution path need to be enumerable and auditable?** Compliance or regulated contexts usually require this. If so, favor explicit, declared transitions over letting the model decide the loop implicitly, even if that means more upfront design work.
 
-**Is the "verifier" the same agent reviewing its own work?** If so, that's self-review, and it's weaker evidence. A separate, independent verifier node is the one piece of the graph engineering discourse that holds up as genuinely valuable, not just a repackaging.
+**Is the "verifier" the same agent reviewing its own work?** If so, that's self-review, and it's weaker evidence. A separate, independent verifier node is the one piece of the graph engineering discourse I think earns its keep.
 
-**On the loop-versus-graph framing itself**: mathematically, a loop is just a graph with a self-loop edge, so this is a nested choice, not a simple either-or. Start by asking whether the task needs parallelism or multiple roles. If not, a well-designed loop is enough, and simpler. If so, whatever you call it, you're already doing some form of graph orchestration. "Dynamic workflow," the term Claude Code's own docs use for scripts built on `agent()`/`pipeline()`/`parallel()`<sup>[2]</sup>, is what graph engineering looks like once the topology is expressed as code that branches, forks, and joins at runtime instead of as a diagram.
+**On the loop-versus-graph framing itself**: mathematically, a loop is just a graph with a self-loop edge, so the two nest inside each other. Start by asking whether the task needs parallelism or multiple roles. If not, a well-designed loop is enough, and simpler. If so, whatever you call it, you're already doing some form of graph orchestration. "Dynamic workflow," the term Claude Code's own docs use for scripts built on `agent()`/`pipeline()`/`parallel()`<sup>[2]</sup>, is what graph engineering looks like once the topology is expressed as code that branches, forks, and joins at runtime instead of as a diagram.
 
-## 8. What this means for the job, not just the system
+## 8. Where the engineer's value moves
 
 [placeholder, position TBD] In the future, software itself becomes a commodity. The workflow around it, who calls which agent, in what order, with what checks, is the real product. Two teams with access to the same models and the same coding agents end up with very different outcomes depending on how well the workflow around those agents is designed.
 
@@ -342,7 +341,7 @@ Pulling the sections above together, here's a sequence of questions worth asking
 
 ## Summary
 
-Loop and graph aren't competing choices. A graph contains a loop; a graph with a self-loop edge is a loop. The mechanics underneath the term, branching, parallel fan-out, cycles, independent verification, are what Claude Code's own dynamic workflows already run; graph engineering reads more like a more systematic description of those mechanics than a new technology.
+A graph contains a loop: a graph with a self-loop edge is a loop. The mechanics underneath the term, branching, parallel fan-out, cycles, independent verification, are what Claude Code's own dynamic workflows already run; graph engineering reads more like a more systematic description of those mechanics than a new technology.
 
 From Cherny's and Steinberger's original posts in early June to the "is dead" framing on July 18 to 19, the whole arc spans about six weeks. It's a live, unsettled discussion. As of writing, July 2026, the argument is still going.
 
