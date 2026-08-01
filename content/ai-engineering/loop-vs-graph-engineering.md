@@ -208,9 +208,9 @@ boundary Section 4 is about, drawn in two different places.
 
 The validation batch in the linked experiment ran under Claude Code's. The
 criterion was "run all of these to completion, then tell me the results," and
-two attempts to stop early were turned down because only two of six tickets had
-finished. A full multi-agent pipeline per ticket, held in place by one
-sentence.
+three attempts to stop early were turned down, the last of them naming the four
+tickets that had still not been started. A full multi-agent pipeline per
+ticket, held in place by one sentence.
 
 That is the whole shape of loop engineering in one command: a trigger, work,
 a check on whether the work satisfies a stated criterion, and a decision to go
