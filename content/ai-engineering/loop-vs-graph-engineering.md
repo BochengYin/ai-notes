@@ -120,6 +120,13 @@ watches something, and acts when what it watches changes. The difference from
 cron is continuity. Cron starts a fresh run and exits; a daemon stays up and
 holds state between events.
 
+<figure>
+  <a href="../../images/ai-engineering/daemon-trigger/daemon-trigger.png" target="_blank" rel="noopener">
+    <img src="../../images/ai-engineering/daemon-trigger/daemon-trigger-inline.gif" alt="A daemonized agent loop with no exit. A Supervisor card, labelled 'systemd or launchd, brings it back', connects along an edge tagged 'starts at boot' to Daemon ('stays resident, no terminal attached'). Daemon leads to Watch ('a queue, a file tree, a build status'), which leads to a diamond labelled 'Changed?'. From the diamond's top, an edge tagged 'nothing yet' loops back along the top of the diagram into Watch. The diamond's 'yes' branch continues to Act ('agent handles what changed'), which drops to State ('what it already saw, kept between events'), and from State an edge tagged 'next event' runs left along the bottom and back up into Watch. Separately, an edge tagged 'if it dies' drops from Daemon to a red card reading 'Process dies, crash, OOM, reboot', and from there an edge tagged 'restarted' returns to Supervisor. No path in the diagram terminates." />
+  </a>
+  <figcaption>Click to open the static version. Compare the right-hand edge with the scheduled diagram: that one ends at Done, and this one has no Done at all. Every path returns to Watch, including the one where nothing happened, which is what staying resident looks like drawn out.</figcaption>
+</figure>
+
 The three are not exclusive. A daemon can host the scheduler that fires the
 cron jobs, and can also be what receives the webhook.
 

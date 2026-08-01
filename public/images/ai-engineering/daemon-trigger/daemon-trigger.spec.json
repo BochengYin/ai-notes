@@ -1,0 +1,249 @@
+{
+  "style": "flat",
+  "canvas": {
+    "width": 1260,
+    "height": 640,
+    "fps": 12,
+    "frames": 28
+  },
+  "header": {
+    "title": "Daemonized trigger",
+    "badge": "Daemon",
+    "caption": "Nothing starts a new run. The process is already up, and it remembers what it saw."
+  },
+  "blocks": [
+    {
+      "id": "supervisor",
+      "kind": "card",
+      "title": "Supervisor",
+      "detail": "systemd or launchd\nbrings it back",
+      "x": 40,
+      "y": 215,
+      "w": 160,
+      "h": 112,
+      "role": "muted"
+    },
+    {
+      "id": "daemon",
+      "kind": "card",
+      "title": "Daemon",
+      "detail": "stays resident\nno terminal attached",
+      "x": 305,
+      "y": 215,
+      "w": 175,
+      "h": 112,
+      "role": "amber"
+    },
+    {
+      "id": "watch",
+      "kind": "card",
+      "title": "Watch",
+      "detail": "a queue, a file tree,\na build status",
+      "x": 540,
+      "y": 215,
+      "w": 180,
+      "h": 112,
+      "role": "teal"
+    },
+    {
+      "id": "changed",
+      "kind": "decision",
+      "title": "Changed?",
+      "x": 782,
+      "y": 211,
+      "w": 170,
+      "h": 120,
+      "role": "amber"
+    },
+    {
+      "id": "act",
+      "kind": "card",
+      "title": "Act",
+      "detail": "agent handles\nwhat changed",
+      "x": 1018,
+      "y": 215,
+      "w": 150,
+      "h": 112,
+      "role": "teal"
+    },
+    {
+      "id": "crash",
+      "kind": "card",
+      "title": "Process dies",
+      "detail": "crash, OOM, reboot",
+      "x": 300,
+      "y": 452,
+      "w": 180,
+      "h": 100,
+      "role": "clay"
+    },
+    {
+      "id": "state",
+      "kind": "card",
+      "title": "State",
+      "detail": "what it already saw,\nkept between events",
+      "x": 1000,
+      "y": 452,
+      "w": 200,
+      "h": 100,
+      "role": "muted"
+    },
+    {
+      "id": "t_dies",
+      "kind": "tag",
+      "title": "if it dies",
+      "x": 286,
+      "y": 377,
+      "w": 68,
+      "h": 15,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    },
+    {
+      "id": "t_restarted",
+      "kind": "tag",
+      "title": "restarted",
+      "x": 181,
+      "y": 481,
+      "w": 68,
+      "h": 15,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    }
+  ],
+  "links": [
+    {
+      "src": "supervisor",
+      "dst": "daemon",
+      "tag": "starts at boot"
+    },
+    {
+      "src": "daemon",
+      "dst": "watch"
+    },
+    {
+      "src": "watch",
+      "dst": "changed"
+    },
+    {
+      "src": "changed",
+      "dst": "act",
+      "tag": "yes"
+    },
+    {
+      "route": [
+        [
+          867,
+          211
+        ],
+        [
+          867,
+          155
+        ],
+        [
+          630,
+          155
+        ],
+        [
+          630,
+          215
+        ]
+      ],
+      "tag": "nothing yet"
+    },
+    {
+      "route": [
+        [
+          1093,
+          327
+        ],
+        [
+          1093,
+          452
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1000,
+          502
+        ],
+        [
+          630,
+          502
+        ],
+        [
+          630,
+          327
+        ]
+      ],
+      "tag": "next event"
+    },
+    {
+      "route": [
+        [
+          392,
+          327
+        ],
+        [
+          392,
+          452
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          300,
+          502
+        ],
+        [
+          120,
+          502
+        ],
+        [
+          120,
+          327
+        ]
+      ]
+    }
+  ],
+  "motion": {
+    "ink_color": "#2f5f8f",
+    "easing": "in_out_cubic",
+    "routes": [
+      {
+        "link": 0
+      },
+      {
+        "link": 1
+      },
+      {
+        "link": 2
+      },
+      {
+        "link": 3
+      },
+      {
+        "link": 5
+      },
+      {
+        "link": 6
+      },
+      {
+        "link": 4
+      },
+      {
+        "link": 7
+      },
+      {
+        "link": 8
+      }
+    ]
+  }
+}
