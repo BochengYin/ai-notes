@@ -222,15 +222,23 @@ one doing the work."
 > Quoted from Claude Code's documentation, [How evaluation
 > works](https://code.claude.com/docs/en/goal#how-evaluation-works)<sup>[5]</sup>.
 
-Codex puts that decision back with the agent doing the work. Its cookbook is
-equally direct: "The model can start a Goal and can mark an existing Goal
-complete only when the evidence supports completion," and "A Goal should not be
-marked complete because the model believes it is probably done." What counts as
-evidence is spelled out, "files changed, commands run, tests passed, benchmark
-output, generated artifacts, or research evidence," but the agent assessing its
-own work is the one holding the standard<sup>[6]</sup>.
+Codex's cookbook never introduces a second model. Completion is something "the
+model" does: "The model can start a Goal and can mark an existing Goal complete
+only when the evidence supports completion." The bar it has to clear is stated
+strictly, "A Goal should not be marked complete because the model believes it
+is probably done. It should be complete only after the objective is checked
+against the relevant files, tests, logs, benchmark output, generated artifacts,
+or other concrete evidence," and the page summarises its own design as "Codex
+can keep moving, but the evidence decides whether it is done"<sup>[6]</sup>.
 
-That is the boundary Section 4 is about, drawn in two different places.
+Who applies that standard is never said. No evaluator separate from the agent
+appears anywhere on the page, which reads to me as the agent checking its own
+work against a well-specified bar. That is a reading rather than a documented
+fact, and worth holding loosely.
+
+If it is right, the two tools draw the boundary Section 4 is about in different
+places: one names an outside judge, the other writes down a standard and trusts
+it to be applied from the inside.
 
 Because the evaluator reads the transcript rather than the repository, an
 acceptance criterion only works if the agent's own output can demonstrate it.
