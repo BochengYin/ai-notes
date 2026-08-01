@@ -207,15 +207,15 @@ that nothing inside it decides when to stop. You watch it, and at some point it
 becomes "a matter of taste" whether to reset and start it
 again<sup>[7]</sup>.
 
+Some people go looking for it under `/loop`, so it is worth saying plainly: the
+command that carries the Ralph loop into Claude Code is `/goal`. `/loop` is a
+scheduler, for polling a deployment or babysitting a PR on a time
+interval<sup>[8]</sup>.
+
 Claude Code and Codex both shipped that loop with a definition of done attached
 to it, and both named the result after the definition rather than after the
 repetition. You state an acceptance criterion in plain language, and the agent
 keeps working until it is met.
-
-Some people get these two mixed up, so it is worth saying plainly: the command
-that carries the Ralph loop into Claude Code is `/goal`. `/loop` is a
-scheduler, for polling a deployment or babysitting a PR on a time
-interval<sup>[8]</sup>.
 
 They differ on who gets to say it is met, and Claude Code's docs state the
 design intent outright: completion is **"decided by a fresh model rather than
