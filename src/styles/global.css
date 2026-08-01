@@ -366,22 +366,25 @@ p {
 }
 
 /* Prose measure vs media width.
-   The card's content box is --media wide. Everything is centred in it and
-   capped at --measure, then the few things that read better wide are let
-   back out to the full --media. Ordering matters: these come after the
-   element rules above so they win on equal specificity, and the media rules
-   restate margin-inline because `.article figure { margin: 26px 0 }` would
-   otherwise reset it to 0 and left-align the figure. */
+   The card's content box is --media wide and text is capped at --measure
+   inside it. Text and media are different widths, so the 220px difference
+   has to sit somewhere: it all goes on the right, so that paragraphs,
+   headings and figures share one left edge. Splitting it evenly centres the
+   text and gives the card three different left edges, which reads as a
+   stray indent on every paragraph.
+   Ordering matters: this comes after the element rules above so it wins on
+   equal specificity. */
 .article > * {
   max-width: var(--measure);
-  margin-inline: auto;
+  margin-inline: 0;
 }
 
 .article > figure,
 .article > pre,
-.article > table {
+.article > table,
+.article-header,
+.article-footer {
   max-width: var(--media);
-  margin-inline: auto;
 }
 
 .article-footer {
