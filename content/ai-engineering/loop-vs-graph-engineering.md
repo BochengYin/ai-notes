@@ -372,6 +372,8 @@ Fan out to nine agents with `parallel()` and have one of them die, and you still
 
 So write whatever collects a fan-out's results as if some of them will be missing. Sooner or later some of them will be.
 
+That is harder than it sounds, because a branch that came back empty and a branch that never came back look the same at the join. The Engineer Development Lifecycle pipeline handles it by keeping a set of which review lenses have actually returned. A lens goes into the set only when its reviewer hands back a result, a lens whose call died stays out, and the release gate refuses to pass while any risk-selected lens is still missing from it. So a round where a reviewer crashed and the finding list came back empty reads as unverified rather than clean. The set is emptied whenever a fix changes a file, since coverage of the old code is not coverage of the new.
+
 ### Convergence and cost control
 
 A cycle is a useful tool, but a cycle without a convergence condition is an infinite loop: it keeps spawning agents until it runs out of budget.
