@@ -306,10 +306,19 @@ Every stage lands somewhere on the same three questions:
 | 1. JIRA Intake | Yes | No | No | Routing | Read only |
 | 2. Codebase Discovery | Yes | Yes | No | Orchestrator-workers | Read, shell |
 | 3. Planning | Yes | Yes | No | Orchestrator-workers (generate-and-filter) | Read only |
-| 4. Build Each Task Piece | Yes | Yes | Yes | State machine with retry | Read, write, shell |
+| 4. Build Each Task Piece | Yes | Yes | Yes | State machine with retry | Read, **write**, shell |
 | 5. Verify + Release | Yes | Yes | Yes | State machine with retry | Read, shell |
 
-Running it against real code is where the interesting part happened, and it is a longer story than this section should carry. The short version: it crashed eight times on the same ticket for four different reasons, and once it stopped crashing, the release gate turned out to be measuring the wrong thing entirely. Four of five tickets satisfied every acceptance criterion in round one, then spent three more rounds fixing code the fix loop had itself introduced. Correcting that cut token spend on one ticket by 80 percent and took it from blocked to passing. The full account is in [Engineer Development Lifecycle](../../experiments/engineer-development-lifecycle/).
+I plan to open-source the Engineer Development Lifecycle, along with the synthetic JIRA tickets I tested it against. Running it against real code is where it got interesting:
+
+- It crashed eight times on the same ticket, for four different reasons.
+- Once it stopped crashing, the release gate turned out to be measuring the wrong thing entirely.
+- Four of five tickets satisfied every acceptance criterion in round one, then spent three more rounds fixing code the fix loop had itself introduced.
+- Correcting that cut token spend on one ticket by 80 percent and took it from blocked to passing.
+
+**Software built with AI becomes a commodity, and being able to build it stops being what separates one engineer from another. The workflow around it is what does. That is where a software engineer's value sits, and it rests on how well you understand the business and the system architecture, and on taste. Evaluating whether that workflow actually performs becomes a core part of the job.**
+
+The full account is in [Engineer Development Lifecycle](../../experiments/engineer-development-lifecycle/).
 
 ## 3. Sync semantics: barrier or pipeline
 
@@ -372,12 +381,6 @@ Pulling the sections above together, here's a sequence of questions worth asking
 **Is the "verifier" the same agent reviewing its own work?** If so, that's self-review, and it's weaker evidence. A separate, independent verifier node is the one piece of the graph engineering discourse I think earns its keep.
 
 **On the loop-versus-graph framing itself**: mathematically, a loop is just a graph with a self-loop edge, so the two nest inside each other. Start by asking whether the task needs parallelism or multiple roles. If not, a well-designed loop is enough, and simpler. If so, whatever you call it, you're already doing some form of graph orchestration. "Dynamic workflow," the term Claude Code's own docs use for scripts built on `agent()`/`pipeline()`/`parallel()`<sup>[2]</sup>, is what graph engineering looks like once the topology is expressed as code that branches, forks, and joins at runtime instead of as a diagram.
-
-## 8. Where the engineer's value moves
-
-[placeholder, position TBD] In the future, software itself becomes a commodity. The workflow around it, who calls which agent, in what order, with what checks, is the real product. Two teams with access to the same models and the same coding agents end up with very different outcomes depending on how well the workflow around those agents is designed.
-
-[placeholder, position TBD] That shifts what a software engineer's value actually is. Coding execution itself is increasingly something you delegate to agents. What doesn't delegate is knowing when and how to evaluate whether a given workflow is actually performing, whether the pattern it's built from fits the problem, whether the fan-out is too wide or the verification too thin. That judgment call requires two things at once: understanding what the agents are actually good and bad at, and understanding the business well enough to know what "good performance" even means for this specific workflow. Taste, in that sense, matters more as execution gets cheaper, not less.
 
 ## Summary
 
