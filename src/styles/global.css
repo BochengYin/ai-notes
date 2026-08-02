@@ -375,7 +375,11 @@ p {
   color: var(--muted);
 }
 
-.article figure a {
+/* The link that wraps the image, so it does not sit on a text baseline and
+   leave a gap under the picture. Scoped to a direct child, because a
+   figcaption's own links are also inside the figure, and making those block
+   put each one on its own line with its trailing punctuation on the next. */
+.article figure > a {
   display: block;
 }
 
@@ -411,6 +415,22 @@ p {
 
 .article code {
   font-size: 0.95em;
+}
+
+/* Agent names.
+   The article uses inline code for file paths, shell commands, tool names,
+   ledger states and frontmatter fields, so an agent name set the same way
+   disappears among them. These are role names rather than identifiers, so
+   they drop the monospace and take the green badge treatment instead. */
+.article .agent {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #dcece5;
+  color: var(--green);
+  font-size: 0.92em;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .article-footer {
