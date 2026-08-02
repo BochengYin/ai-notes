@@ -295,7 +295,11 @@ Two properties of that pipeline matter for the rest of this piece, and both are 
 - **No agent decides how much scrutiny its own ticket gets.** The <span class="agent">risk-router</span> agent reports facts, never conclusions: how many modules the ticket touches, which hazards apply, both picked from a fixed list. Its output has no field for "this one needs more review". Plain functions in the script decide that from the facts.
 - **An agent's claim that its checks passed is not evidence.** <span class="agent">code-implementer</span> self-reports, and the pipeline treats that as information rather than a verdict. A separate <span class="agent">evidence-runner</span> agent runs one exact command and reports its raw exit code. It is never asked whether the result counts; the script decides that from the number. Section 4 is about why.
 
-Every stage lands somewhere on the same three questions: does execution split into more than one next step, do the splits run at the same time, does execution ever return to something it already did.
+Every stage lands somewhere on the same three questions:
+
+- **Branches?** Does execution split into more than one possible next step?
+- **Parallel?** Do those splits run at the same time?
+- **Cycles?** Does execution ever return to a stage it already did?
 
 | Stage | Branches? | Parallel? | Cycles? | Shape |
 |---|---|---|---|---|
