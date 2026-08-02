@@ -275,7 +275,7 @@ A year ago, most people packaged workflow and orchestration logic as skills: a f
 - **One permission surface.** Agents in different roles need different permissions, such as a reviewer without write access.
   > The Engineer Development Lifecycle pipeline below gives every agent its own tool list. Of eleven agents, exactly one can write a file.
 
-That's the concrete thing a graph adds beyond branching and parallelism: the ability to assign a different model, at a different tier, to each piece of work, and run several of them at once instead of serializing everything through one model's context.
+Three of those are the same shape: one model, one context, one tool list, for the whole procedure. What a graph adds is that each piece of work gets its own, and that several pieces can run at once.
 
 To test whether that holds up on real work rather than in the abstract, I built the **Engineer Development Lifecycle**: a ten-agent pipeline that takes a JIRA ticket through five stages, classification, codebase research, planning, implementation, and adversarial review, then opens a pull request. Each stage instantiates one of six workflow patterns Anthropic documents for dynamic workflows in Claude Code<sup>[3]</sup>, and model tier is assigned per agent rather than per run: Haiku for bounded retrieval, Sonnet for work needing real reasoning, Opus for the single highest-stakes decision, choosing which plan gets built.
 
