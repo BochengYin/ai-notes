@@ -385,13 +385,11 @@ A cycle is a useful tool, but a cycle without a convergence condition is an infi
 
 **"Keep searching until nothing new turns up" is a bad prompt**, because it sounds like a stop condition without being one. It never says how many empty rounds end the loop, or what "new" gets compared against. Claude Code's own docs fill in the first half when they phrase the same task: "stop once two rounds in a row find nothing new"<sup>[2]</sup>.
 
-The comparison is the half that quietly breaks. Dedupe each round against everything you have ever seen, including the findings a judge threw out. Dedupe against only the confirmed ones and a rejected finding comes back every round, so the loop never dries up.
+Writing that condition is your job. Claude Code's dynamic workflows put three guardrails behind it, and they sit at three different levels<sup>[2]</sup>:
 
-Writing that condition is your job. Claude Code puts three guardrails behind it<sup>[2]</sup>:
-
-- **Two hard caps.** Up to 16 agents running at once, fewer on machines with limited CPU cores, which bounds local resource use. And 1,000 agents total per run, which is the runaway-loop backstop.
-- **An advisory warning.** Past 25 agents, or a projected token total over 1.5 million, the task panel below the input box shows a `Large workflow` warning pointing at <code class="cmd">/workflows</code>, where you can stop the run. It does not pause or limit anything itself.
-- **A size guideline, which is advice to the model rather than a limit.** It tells Claude how many agents to aim for while it is writing the script: `small` is under 5, `medium` under 15 and the default, `large` under 50. A prompt that calls for a different scale still overrides it.
+- **Two hard caps, enforced by the workflow runtime.** Up to 16 agents running at once, fewer on machines with limited CPU cores, which bounds local resource use. And 1,000 agents total per run, which is the runaway-loop backstop.
+- **An advisory warning, shown in the interface.** Past 25 agents, or a projected token total over 1.5 million, the task panel below the input box shows a `Large workflow` warning pointing at <code class="cmd">/workflows</code>, where you can stop the run. It does not pause or limit anything itself.
+- **A size guideline, sent to the model as part of its instructions.** This one acts before the script exists: while Claude is writing the workflow, Claude Code tells it how many agents to aim for. `small` is under 5, `medium` under 15 and the default, `large` under 50. It is advice rather than a cap, so a prompt calling for a different scale overrides it.
 
 Model tiering across nodes follows the same logic, and it's the Engineer Development Lifecycle pipeline above in miniature: not every node needs the strongest model. A bounded, repetitive node, extracting a field, classifying a ticket, can run on a cheap model, which is why <span class="agent">code-investigator</span> and <span class="agent">release-manager</span> sit on Haiku there. A node that carries real judgment, weighing tradeoffs across competing plans, is where the expensive model earns its cost, which is why <span class="agent">plan-judge</span> is the only agent assigned Opus by default, and why the script escalates others to Opus only on high-risk tickets. A Workflow script can route a given stage to a specific model<sup>[2]</sup>, lining up cost with where judgment actually happens instead of running every node at the same tier.
 
