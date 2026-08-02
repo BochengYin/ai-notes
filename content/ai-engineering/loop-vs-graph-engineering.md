@@ -261,15 +261,13 @@ decides whether to go around again.
 
 ## 2. Graph engineering: what it buys you
 
-Here is one I built, and what it does that a skill could not.
-
 A year ago, most people packaged workflow and orchestration logic as skills: a fixed prompt template, run by a single model at a single effort level, invoked one call at a time. That has a real ceiling:
 
 - **No multi-agent coordination.** A skill can't split a task across specialists or have one agent check another's output, it's one model, one pass.
 - **No model tiering.** One model at one tier means most people default to running everything on the strongest available model, Opus at max effort, whether the step needs it or not.
   > You have probably felt this one. A context window creeps toward its limit while a plain `git commit` and `git push` sit there waiting their turn. That job wanted a small model, handed off, so the expensive one could stay on the part that actually needed it.
 - **No guaranteed execution.** A skill is still a model reading instructions and deciding what to do, and that's probabilistic: run it 50 times and it might skip a step once. In plenty of contexts that's fine. In others, an occasional missed step isn't acceptable at all.
-  > Dynamic workflows exist to fix exactly this, and the fix is simple<sup>[2]</sup>: instead of trusting a model to remember every step, **put the steps in a script**. The script controls which agent runs, in what order, with what retries. The model still does the judgment inside each step; **the script guarantees the step itself doesn't get skipped**.
+  > The concept of a dynamic workflow fixes exactly this, and the fix is simple<sup>[2]</sup>: instead of trusting a model to remember every step, **put the steps in a script**. The script controls which agent runs, in what order, with what retries. The model still does the judgment inside each step; **the script guarantees the step itself doesn't get skipped**.
 - **One shared context window.** Everything a skill does, research, drafting, checking, revising, piles into the same context. Junk that piled up early makes the reasoning worse later. An agent given its own context, holding only the input and instructions it needs, holds up better than one carrying everything that came before.
   > The script can send each step to a subagent in the same session, or hand it to an agent in a session of its own. The Engineer Development Lifecycle pipeline below uses the first: one subagent call per stage, so each stage starts on a clean context scoped to its own job instead of the transcript of every stage before it.
 - **One permission surface.** Agents in different roles need different permissions, such as a reviewer without write access.
@@ -290,7 +288,7 @@ To test whether that holds up on real work rather than in the abstract, I built 
   <figcaption>Click to open the full-size version. The full build, the failures it hit against real code, and the measured results are written up separately: <a href="../../experiments/engineer-development-lifecycle/">Engineer Development Lifecycle</a>.</figcaption>
 </figure>
 
-That diagram names the stages. This one names the agents:
+That diagram above names the stages. This one names the agents:
 
 <figure>
   <a href="../../images/ai-engineering/edl-agent-graph/edl-agent-graph.png" target="_blank" rel="noopener">
@@ -301,7 +299,7 @@ That diagram names the stages. This one names the agents:
 
 Two properties of that pipeline matter for the rest of this piece:
 
-- **No agent decides how much scrutiny its own ticket gets.** The <span class="agent">risk-router</span> agent reports facts, never conclusions: how many modules the ticket touches, which hazards apply, both picked from a fixed list. Its output has no field for "this one needs more review". Plain functions in the script decide that from the facts.
+- **No agent decides how hard its own ticket gets looked at.** <span class="agent">risk-router</span> reads the ticket and fills in two fields, and that is all it can do: how many modules this touches, one of three values, and which hazards apply, any of nine from a fixed list. There is no field for "this one needs more review". Plain functions in the script add those up with the ticket's complexity and work type into a risk score, and that score sets how many researchers, how many competing plans, and how many reviewers the ticket gets. Same ticket in, same amount of scrutiny out, on every run.
 - **An agent's claim that its checks passed is not evidence.** <span class="agent">code-implementer</span> self-reports, and the pipeline treats that as information rather than a verdict. A separate <span class="agent">evidence-runner</span> agent runs one exact command and reports its raw exit code. It is never asked whether the result counts; the script decides that from the number. The Verification section below is about why.
 
 Every stage lands somewhere on the same three questions:
