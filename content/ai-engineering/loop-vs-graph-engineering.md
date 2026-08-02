@@ -318,7 +318,7 @@ I plan to open-source the Engineer Development Lifecycle, along with the synthet
 
 **Software is becoming a commodity. The real product is the workflow.**
 
-Writing the code will stop being what makes one engineer better than another. I think the workflow around it is where an engineer's value will sit, and that it will rest on how well you understand the business and the system architecture, and on taste. Evaluating whether a workflow actually performs will become a core part of the job.
+Writing the code will stop being what makes one engineer better than another, because almost everyone directs a model to write it now. The output still differs: an experienced engineer gets better code out of the same model, because the person is the one accountable for what ships. That experience can go into the workflow itself, as taste about code, as a view on how the system should fit together, as an understanding of what the business actually needs, and as guardrails at the places models reliably get wrong. I think that is where an engineer's value will sit. Evaluating whether the workflow actually performs will become a core part of the job.
 
 The full account is in [Engineer Development Lifecycle](../../experiments/engineer-development-lifecycle/).
 
