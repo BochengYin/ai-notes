@@ -180,12 +180,16 @@ nothing for a stop condition to test. With it, the loop reads each item's
 status and routes on that: back for a fix, forward to done, or held at the
 gate.
 
-The Engineer Development Lifecycle experiment below carries a worked version, a
-ledger of review findings that survives across rounds, where each entry's state
-decides whether it generates a fix, blocks the release gate, or counts as
-finished. It also carries the failure worth reading before you design your own:
-one of those states turned out to have no exit, and a single failed fix in
-round one made the entire run unpassable while the loop kept going around.
+The Engineer Development Lifecycle experiment below carries two things worth
+reading before you design a state model of your own.
+
+- **A worked version.** A ledger of review findings that survives across
+  rounds, where each entry's state decides whether it generates a fix, blocks
+  the release gate, or counts as finished.
+- **A failure worth knowing about.** One of those states turned out to have no
+  exit, so a single failed fix in round one made the entire run unpassable
+  while the loop kept going around.
+
 Both are in [Engineer Development
 Lifecycle](../../experiments/engineer-development-lifecycle/).
 
