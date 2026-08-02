@@ -425,9 +425,7 @@ From Cherny's and Steinberger's original posts in early June to the "is dead" fr
 
 ## One caveat
 
-**None of the verification machinery above removes the need for a human at the gates that matter.** Give an agent autonomy at the low-risk execution layer: reading code, drafting a plan, running one command whose exit code you can check. Keep a person on the decisions that are expensive to undo.
-
-The Engineer Development Lifecycle is the example. Every gate in it is machine-checked, and it still stops at opening a pull request. <span class="agent">release-manager</span> defaults to dry-run and merges, deploys or closes nothing without explicit authorization, and it treats silence as refusal rather than consent. A human reading the diff is the last line of defense, and none of this was built to replace that. **All the workflow does is cut down how many times you have to tell the agent, in words, to go back and fix it.**
+**None of the verification machinery above removes the need for a human at the gates that matter.** Much of the appetite for agentic workflows is really an appetite for full automation, and my read is that today's models aren't steady enough to run a process a business depends on end to end. So give an agent autonomy at the low-risk execution layer and decide the rest step by step: does the automated version clear the bar you would hold a person to, on quality, on time, on cost? The Engineer Development Lifecycle above is machine-checked at every gate and still stops at opening a pull request, because <span class="agent">release-manager</span> merges nothing without explicit authorization and a human reading the diff is the last line of defense. **All the workflow does is cut down how many times you have to tell the agent, in words, to go back and fix it.**
 
 ---
 
