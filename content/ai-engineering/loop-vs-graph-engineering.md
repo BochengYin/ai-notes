@@ -339,7 +339,10 @@ A graph forces four decisions that a loop does not. The rest of this section is 
 
 Once you've decided to fan out, the next question is whether the next stage needs to wait for every branch to finish.
 
-Claude Code's Workflow tool turns these two sync modes into two distinct primitives. `parallel()` is a barrier: it waits for every thunk to complete before returning, so the next stage sees the complete result set. `pipeline()` is the opposite: each item flows through every stage independently, with no barrier between stages<sup>[2]</sup>.
+Claude Code's Workflow tool turns these two sync modes into two distinct primitives<sup>[2]</sup>:
+
+- **`parallel()` is a barrier.** It waits for every thunk to complete before returning, so the next stage sees the complete result set.
+- **`pipeline()` has no barrier.** Each item flows through every stage independently.
 
 The choice has a measurable cost. With a barrier, total time is bounded by the slowest branch. With a pipeline, item A might already be in stage three while item B is still stuck in stage one, so total time depends on the slowest single chain rather than the sum of each stage's slowest item.
 
