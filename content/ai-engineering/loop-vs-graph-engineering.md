@@ -444,4 +444,3 @@ The Engineer Development Lifecycle above is machine-checked at every gate and st
 5. Claude Code Docs, [`/goal`](https://code.claude.com/docs/en/goal)
 6. OpenAI Cookbook, [Using Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex)
 7. Anthropic, [A Harness for Every Task: Dynamic Workflows in Claude Code](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code)
-8. Anthropic, [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents)
