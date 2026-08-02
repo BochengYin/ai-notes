@@ -279,7 +279,7 @@ Three of those are the same shape: one model, one context, one tool list, for th
 
 ### The Engineer Development Lifecycle as a worked instance
 
-This example is here to show that an agentic workflow can be orchestrated this way. It makes no claim to be the best development workflow. Models get stronger with each generation, and I expect much of what this pipeline does to be built into the models themselves in the future. The structural thinking is still worth understanding.
+This example is here to show that an agentic workflow can be orchestrated this way. It makes no claim to be the best development workflow. As models evolve, I expect much of what this pipeline does to be built into the models themselves in the future. The structural thinking is still worth understanding.
 
 To test whether that holds up on real work rather than in the abstract, I built the **Engineer Development Lifecycle**: a ten-agent pipeline that takes a JIRA ticket through five stages, classification, codebase research, planning, implementation, and adversarial review, then opens a pull request. Each stage instantiates one of six workflow patterns Anthropic documents for dynamic workflows in Claude Code<sup>[3]</sup>, and model tier is assigned per agent rather than per run: Haiku for bounded retrieval, Sonnet for work needing real reasoning, Opus for the single highest-stakes decision, choosing which plan gets built.
 
