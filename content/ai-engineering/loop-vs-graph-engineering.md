@@ -162,9 +162,9 @@ the script decides three things that the model does not:
 
 Verification is the reason a workflow beats a prompt that says "and then check
 your work." A prompt asking a model to check itself is still one model, one
-pass, marking its own homework. A workflow can route the checking to a
+pass, marking its own homework. **A workflow can route the checking to a
 different agent with different tools, or to something that is not a model at
-all. Run a command, read the exit code, and let the script decide what that
+all.** Run a command, read the exit code, and let the script decide what that
 exit code means. No amount of confident prose from an agent changes an exit
 code.
 
