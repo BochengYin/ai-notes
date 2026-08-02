@@ -187,11 +187,13 @@ reading before you design a state model of your own.
   rounds, where each entry's state decides what happens next: only `open`
   entries generate fix tasks, and the release gate refuses to proceed while
   anything actionable sits in a non-terminal state.
-- **A bug we hit because one state was underspecified.** We defined what
-  `fixing` meant and never defined how an entry leaves it. Nothing could: a fix
-  that blocked in round one stranded its findings there, nothing regenerated a
-  fix task for them, and the gate counts `fixing` as non-terminal, so the run
-  could never pass. Rounds two through four ran to no effect.
+- **A bug we hit because one state was underspecified.** A finding goes into
+  `fixing` when a fix starts on it. We never wrote down how it gets out. So a
+  fix that failed in round one left its findings sitting in `fixing`, and there
+  they stayed. No new fix task ever picked them up, because fix tasks only come
+  from `open`. And the run could never finish, because the gate waits on
+  anything still sitting in `fixing`. The last three rounds ran and changed
+  nothing.
 
 Both are in [Engineer Development
 Lifecycle](../../experiments/engineer-development-lifecycle/).
