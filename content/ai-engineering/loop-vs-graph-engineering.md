@@ -156,7 +156,8 @@ the script decides three things that the model does not:
   has nothing to do, or that a precondition is unmet, and stop before
   spending anything.
 - **Verification, which is evaluation under another name.** The part that
-  matters most, and the part Section 4 is entirely about. Something has to
+  matters most, and the part the Verification section below is entirely
+  about. Something has to
   decide whether the result is actually correct, and it cannot be the agent
   that produced it. This is the one I would rather over-state than
   under-state. A trigger starts the loop and constraints keep it in bounds;
@@ -236,7 +237,8 @@ the one doing the work."**
 > emphasis mine.
 
 Codex's page, read end to end, never says whether a different model does the
-evaluating<sup>[6]</sup>, which is the question Section 4 turns on.
+evaluating<sup>[6]</sup>, which is the question the Verification section below
+turns on.
 
 That evaluator does not call tools, so an acceptance criterion only works if
 the agent's own output can demonstrate it. The same documentation gives the
@@ -259,7 +261,7 @@ That is the whole shape of loop engineering in one command: a trigger, work,
 a check on whether the work satisfies a stated criterion, and a decision to go
 around again or stop.
 
-## 2. A worked example: what graph engineering actually buys you
+## 2. Graph engineering: what it buys you
 
 Enough talking about this in the abstract. Here's a worked example of what graph engineering is and what it makes possible now.
 
@@ -293,7 +295,7 @@ To test whether that holds up on real work rather than in the abstract, I built 
 Two properties of that pipeline matter for the rest of this piece, and both are load-bearing later:
 
 - **No agent decides how much scrutiny its own ticket gets.** The <span class="agent">risk-router</span> agent reports facts, never conclusions: how many modules the ticket touches, which hazards apply, both picked from a fixed list. Its output has no field for "this one needs more review". Plain functions in the script decide that from the facts.
-- **An agent's claim that its checks passed is not evidence.** <span class="agent">code-implementer</span> self-reports, and the pipeline treats that as information rather than a verdict. A separate <span class="agent">evidence-runner</span> agent runs one exact command and reports its raw exit code. It is never asked whether the result counts; the script decides that from the number. Section 4 is about why.
+- **An agent's claim that its checks passed is not evidence.** <span class="agent">code-implementer</span> self-reports, and the pipeline treats that as information rather than a verdict. A separate <span class="agent">evidence-runner</span> agent runs one exact command and reports its raw exit code. It is never asked whether the result counts; the script decides that from the number. The Verification section below is about why.
 
 Every stage lands somewhere on the same three questions:
 
@@ -322,7 +324,9 @@ The capability to write functional code will stop being what makes one engineer 
 
 The full account is in [Engineer Development Lifecycle](../../experiments/engineer-development-lifecycle/).
 
-## 3. Sync semantics: barrier or pipeline
+A graph forces four decisions that a loop does not. The rest of this section is those four.
+
+### Sync semantics: barrier or pipeline
 
 Once you've decided to fan out, the next question is whether the next stage needs to wait for every branch to finish.
 
@@ -332,11 +336,11 @@ The choice has a measurable cost. With a barrier, total time is bounded by the s
 
 The rule of thumb is direct: only reach for a barrier when a stage genuinely needs every prior result together, deduping across sources, or deciding to exit early because the total set turned out to be empty. If all you're doing is flattening results into a list, that's a pipeline's job, and there's no reason to wait.
 
-## 4. Verification: who decides a result is actually correct
+### Verification: who decides a result is actually correct
 
 Independent verification is the one part of the graph engineering discourse I think carries real technical substance. The core distinction is whether the agent reviewing a piece of work is the same agent that produced it. Self-review is inherently weaker evidence; a separate, read-only verifier agent is what actually counts as external verification.
 
-This is worth stating plainly: verification is evaluation, and evaluation is the actual mechanism for keeping a model's output aligned with what you asked for. A model running with no independent check on its work is unsupervised, whatever else the pipeline around it does. Adversarial review, the last stage of the Engineer Development Lifecycle pipeline in Section 2, is that check given a name and a fixed place in the pipeline.
+This is worth stating plainly: verification is evaluation, and evaluation is the actual mechanism for keeping a model's output aligned with what you asked for. A model running with no independent check on its work is unsupervised, whatever else the pipeline around it does. Adversarial review, the last stage of the Engineer Development Lifecycle pipeline above, is that check given a name and a fixed place in the pipeline.
 
 Claude Code's built-in `/deep-research` workflow is a concrete implementation of this: several independent agents cross-check each other's findings, verifier agents vote on each claim, and any claim that doesn't survive cross-checking gets filtered out of the final report<sup>[2]</sup>.
 
@@ -350,13 +354,13 @@ The Engineer Development Lifecycle pipeline hit a version of this that's worth b
 
 The fix draws the trust boundary somewhere more defensible: the self-report from <span class="agent">code-implementer</span> is now informational only, and a separate <span class="agent">evidence-runner</span> agent, whose only job is running one exact, pre-specified command and reporting its raw exit code, is what the pipeline's own code checks before marking a piece complete. <span class="agent">evidence-runner</span> never asserts pass or fail; it reports an exit code, and the orchestrating script, not any agent, decides what that exit code means. The same pattern extends to release: <span class="agent">release-manager</span> claiming a PR was opened isn't taken at face value either, <span class="agent">evidence-runner</span> independently re-checks the PR's actual state and confirms it references the right ticket before the pipeline treats the claim as true. An agent that can run a shell command isn't automatically a trustworthy verifier just because it can't edit files; the boundary that actually matters is whether a verdict comes from an agent's own words or from something the orchestrating code computed itself off a real exit code.
 
-## 5. Failure isolation: one node going down shouldn't take down the whole graph
+### Failure isolation: one node going down shouldn't take down the whole graph
 
 In a chain, failure cascades: C fails, D never runs, the whole chain stalls. A graph should keep failure contained to the node it happened in, not let it spread.
 
 This is how `parallel()` actually handles it: a thunk that throws resolves to `null` instead of failing the whole call<sup>[2]</sup>. So eight healthy agents return their results normally, one broken agent drops out, and the batch as a whole doesn't fail; the caller filters out the `null`s with `.filter(Boolean)`. Every fan-in join point should be designed to tolerate incomplete input rather than assume it will always get the full set.
 
-## 6. Convergence and cost control
+### Convergence and cost control
 
 A cycle is a useful tool, but a cycle without a convergence condition is an infinite loop: it keeps spawning agents until it runs out of budget.
 
@@ -364,9 +368,9 @@ For open-ended exploration, "keep searching until nothing new turns up," the com
 
 Claude Code's Workflow tool puts hard guardrails on this kind of risk: a single run caps concurrency at 16 agents and total agent count at 1,000, specifically to prevent runaway loops<sup>[2]</sup>. Past 25 agents, or a projected token total over 1.5 million, the `/workflows` view shows a "large workflow" warning. You can also set a size guideline through `/config` (small aims for under 5 agents, medium under 15, large under 50).
 
-Model tiering across nodes follows the same logic, and it's the Engineer Development Lifecycle pipeline from Section 2 in miniature: not every node needs the strongest model. A bounded, repetitive node, extracting a field, classifying a ticket, can run on a cheap model, which is why <span class="agent">code-investigator</span> and <span class="agent">release-manager</span> sit on Haiku there. A node that carries real judgment, weighing tradeoffs across competing plans, is where the expensive model earns its cost, which is why <span class="agent">plan-judge</span> alone runs on Opus. A Workflow script can route a given stage to a specific model<sup>[2]</sup>, lining up cost with where judgment actually happens instead of running every node at the same tier.
+Model tiering across nodes follows the same logic, and it's the Engineer Development Lifecycle pipeline above in miniature: not every node needs the strongest model. A bounded, repetitive node, extracting a field, classifying a ticket, can run on a cheap model, which is why <span class="agent">code-investigator</span> and <span class="agent">release-manager</span> sit on Haiku there. A node that carries real judgment, weighing tradeoffs across competing plans, is where the expensive model earns its cost, which is why <span class="agent">plan-judge</span> alone runs on Opus. A Workflow script can route a given stage to a specific model<sup>[2]</sup>, lining up cost with where judgment actually happens instead of running every node at the same tier.
 
-## 7. A decision path
+## 3. A decision path
 
 Pulling the sections above together, here's a sequence of questions worth asking when designing a new agent system.
 
