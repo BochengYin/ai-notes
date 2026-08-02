@@ -316,7 +316,9 @@ I plan to open-source the Engineer Development Lifecycle, along with the synthet
 - Four of five tickets satisfied every acceptance criterion in round one, then spent three more rounds fixing code the fix loop had itself introduced.
 - Correcting that cut token spend on one ticket by 80 percent and took it from blocked to passing.
 
-**Software built with AI becomes a commodity, and being able to build it stops being what separates one engineer from another. The workflow around it is what does. That is where a software engineer's value sits, and it rests on how well you understand the business and the system architecture, and on taste. Evaluating whether that workflow actually performs becomes a core part of the job.**
+**Software is becoming a commodity. The real product is the workflow.**
+
+Writing the code will stop being what makes one engineer better than another. I think the workflow around it is where an engineer's value will sit, and that it will rest on how well you understand the business and the system architecture, and on taste. Evaluating whether a workflow actually performs will become a core part of the job.
 
 The full account is in [Engineer Development Lifecycle](../../experiments/engineer-development-lifecycle/).
 
