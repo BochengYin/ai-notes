@@ -88,7 +88,7 @@ webhook is the usual shape: an outside system posts to an endpoint, and the
 arrival of that request is the trigger.
 
 Claude Tag, Anthropic's @Claude in Slack, is a working example of exactly
-this<sup>[4]</sup>. The trigger is a mention. Its documented session flow reads:
+this<sup>[1]</sup>. The trigger is a mention. Its documented session flow reads:
 
 1. You @mention Claude with a coding request.
 2. Claude analyzes the message and detects coding intent.
@@ -206,12 +206,12 @@ while :; do cat PROMPT.md | claude-code ; done
 Re-run the same prompt forever and let the work converge. Huntley is explicit
 that nothing inside it decides when to stop. You watch it, and at some point it
 becomes "a matter of taste" whether to reset and start it
-again<sup>[7]</sup>.
+again<sup>[3]</sup>.
 
 Some people go looking for it under <code class="cmd">/loop</code>, so it is worth saying plainly: the
 command that carries the Ralph loop into Claude Code is <code class="cmd">/goal</code>. <code class="cmd">/loop</code> is a
 scheduler, for polling a deployment or babysitting a PR on a time
-interval<sup>[8]</sup>.
+interval<sup>[4]</sup>.
 
 Claude Code and Codex both shipped it as <code class="cmd">/goal</code>: the same loop with a
 definition of done attached, named after the definition rather than after the
@@ -283,7 +283,7 @@ Three of those are the same shape: one model, one context, one tool list, for th
 
 This example is here to show that an agentic workflow can be orchestrated this way. It makes no claim to be the best development workflow. As models evolve, I expect much of what this pipeline does to be built into the models themselves in the future. **However, the structural thinking is still worth understanding.**
 
-To test whether that holds up on real work rather than in the abstract, I built the **Engineer Development Lifecycle**: a ten-agent pipeline that takes a JIRA ticket through five stages, classification, codebase research, planning, implementation, and adversarial review, then opens a pull request. Each stage instantiates one of six workflow patterns Anthropic documents for dynamic workflows in Claude Code<sup>[3]</sup>, and model tier is assigned per agent rather than per run: Haiku for bounded retrieval, Sonnet for work needing real reasoning, Opus for the single highest-stakes decision, choosing which plan gets built.
+To test whether that holds up on real work rather than in the abstract, I built the **Engineer Development Lifecycle**: a ten-agent pipeline that takes a JIRA ticket through five stages, classification, codebase research, planning, implementation, and adversarial review, then opens a pull request. Each stage instantiates one of six workflow patterns Anthropic documents for dynamic workflows in Claude Code<sup>[7]</sup>, and model tier is assigned per agent rather than per run: Haiku for bounded retrieval, Sonnet for work needing real reasoning, Opus for the single highest-stakes decision, choosing which plan gets built.
 
 <figure>
   <a href="../../images/ai-engineering/edl-six-patterns-static.jpg" target="_blank" rel="noopener">
@@ -437,11 +437,11 @@ The Engineer Development Lifecycle above is machine-checked at every gate and st
 
 ### References
 
-1. Anthropic, [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents)
+1. Claude Code Docs, [Claude Code in Slack](https://code.claude.com/docs/en/slack)
 2. Claude Code Docs, [Orchestrate subagents at scale with dynamic workflows](https://code.claude.com/docs/en/workflows)
-3. Anthropic, [A Harness for Every Task: Dynamic Workflows in Claude Code](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code)
-4. Claude Code Docs, [Claude Code in Slack](https://code.claude.com/docs/en/slack)
+3. Geoffrey Huntley, [Ralph Wiggum as a "software engineer"](https://ghuntley.com/ralph/), 14 July 2025
+4. Claude Code Docs, [Run prompts on a schedule](https://code.claude.com/docs/en/scheduled-tasks)
 5. Claude Code Docs, [`/goal`](https://code.claude.com/docs/en/goal)
 6. OpenAI Cookbook, [Using Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex)
-7. Geoffrey Huntley, [Ralph Wiggum as a "software engineer"](https://ghuntley.com/ralph/), 14 July 2025
-8. Claude Code Docs, [Run prompts on a schedule](https://code.claude.com/docs/en/scheduled-tasks)
+7. Anthropic, [A Harness for Every Task: Dynamic Workflows in Claude Code](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code)
+8. Anthropic, [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents)
