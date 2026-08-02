@@ -155,15 +155,10 @@ the script decides three things that the model does not:
   happen. The script can look at the incoming **state** and decide this run
   has nothing to do, or that a precondition is unmet, and stop before
   spending anything.
-- **Verification, which is evaluation under another name.** The part that
-  matters most, and the part the Verification section below is entirely
-  about. Something has to
+- **Verification, which is evaluation under another name.** Something has to
   decide whether the result is actually correct, and it cannot be the agent
-  that produced it. This is the one I would rather over-state than
-  under-state. A trigger starts the loop and constraints keep it in bounds;
-  neither of them has any opinion about whether the output is good.
-  Evaluation is the only part that does, and it is the difference between a
-  loop you can walk away from and a loop you have to sit and watch.
+  that produced it. That is the difference between a loop you can walk away
+  from and one you have to sit and watch.
 
 Verification is the reason a workflow beats a prompt that says "and then check
 your work." A prompt asking a model to check itself is still one model, one
