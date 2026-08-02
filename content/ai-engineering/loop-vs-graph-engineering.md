@@ -261,7 +261,7 @@ decides whether to go around again.
 
 ## 2. Graph engineering: what it buys you
 
-Enough talking about this in the abstract. Here's a worked example of what graph engineering is and what it makes possible now.
+Enough abstraction. Here is one I built, and what it does that a skill could not.
 
 A year ago, most people packaged workflow and orchestration logic as skills: a fixed prompt template, run by a single model at a single effort level, invoked one call at a time. That has a real ceiling:
 
