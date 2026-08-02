@@ -180,7 +180,7 @@ nothing for a stop condition to test. With it, the loop reads each item's
 status and routes on that: back for a fix, forward to done, or held at the
 gate.
 
-The Engineer Development Lifecycle experiment carries a worked version, a
+The Engineer Development Lifecycle experiment below carries a worked version, a
 ledger of review findings that survives across rounds, where each entry's state
 decides whether it generates a fix, blocks the release gate, or counts as
 finished. It also carries the failure worth reading before you design your own:
