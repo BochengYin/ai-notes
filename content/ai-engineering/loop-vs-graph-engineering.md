@@ -383,7 +383,7 @@ The Engineer Development Lifecycle pipeline separates them by keeping a set of w
 
 A cycle is a useful tool, but a cycle without a convergence condition is an infinite loop: it keeps spawning agents until it runs out of budget.
 
-**"Keep searching until nothing new turns up" is a bad prompt**, because it sounds like a stop condition without being one. It never says how many empty rounds end the loop, or what "new" gets compared against. Claude Code's own docs write the same task with both filled in: "stop once two rounds in a row find nothing new"<sup>[2]</sup>.
+**"Keep searching until nothing new turns up" is a bad prompt**, because it sounds like a stop condition without being one. It never says how many empty rounds end the loop, or what "new" gets compared against. Claude Code's own docs fill in the first half when they phrase the same task: "stop once two rounds in a row find nothing new"<sup>[2]</sup>.
 
 The comparison is the half that quietly breaks. Dedupe each round against everything you have ever seen, including the findings a judge threw out. Dedupe against only the confirmed ones and a rejected finding comes back every round, so the loop never dries up.
 
