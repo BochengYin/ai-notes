@@ -301,13 +301,13 @@ Every stage lands somewhere on the same three questions:
 - **Parallel?** Do those splits run at the same time?
 - **Cycles?** Does execution ever return to a stage it already did?
 
-| Stage | Branches? | Parallel? | Cycles? | Shape |
-|---|---|---|---|---|
-| 1. JIRA Intake | Yes | No | No | Routing |
-| 2. Codebase Discovery | Yes | Yes | No | Orchestrator-workers |
-| 3. Planning | Yes | Yes | No | Orchestrator-workers (generate-and-filter) |
-| 4. Build Each Task Piece | Yes | Yes | Yes | State machine with retry |
-| 5. Verify + Release | Yes | Yes | Yes | State machine with retry |
+| Stage | Branches? | Parallel? | Cycles? | Shape | Permissions |
+|---|---|---|---|---|---|
+| 1. JIRA Intake | Yes | No | No | Routing | Read only |
+| 2. Codebase Discovery | Yes | Yes | No | Orchestrator-workers | Read, shell |
+| 3. Planning | Yes | Yes | No | Orchestrator-workers (generate-and-filter) | Read only |
+| 4. Build Each Task Piece | Yes | Yes | Yes | State machine with retry | Read, write, shell |
+| 5. Verify + Release | Yes | Yes | Yes | State machine with retry | Read, shell |
 
 No stage here is the "no branch, no cycle" shape, a fixed sequential chain, or the "no branch, but cycles" shape, a single agent looping alone. Both are real and common elsewhere: a fixed extract-transform-validate-format pipeline is the first, a single Claude Code session working a task turn by turn is the second. They just don't appear in this particular pipeline, which is the point. The three questions, not a name, tell you which shape you're looking at.
 
