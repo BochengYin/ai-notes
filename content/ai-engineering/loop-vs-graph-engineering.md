@@ -423,6 +423,12 @@ A graph contains a loop: a graph with a self-loop edge is a loop. The mechanics 
 
 From Cherny's and Steinberger's original posts in early June to the "is dead" framing on July 18 to 19, the whole arc spans about six weeks. It's a live, unsettled discussion. As of writing, July 2026, the argument is still going.
 
+## One caveat
+
+**None of the verification machinery above removes the need for a human at the gates that matter.** Give an agent autonomy at the low-risk execution layer: reading code, drafting a plan, running one command whose exit code you can check. Keep a person on the decisions that are expensive to undo.
+
+The Engineer Development Lifecycle is the example. Every gate in it is machine-checked, and it still stops at opening a pull request. <span class="agent">release-manager</span> defaults to dry-run and merges, deploys or closes nothing without explicit authorization, and it treats silence as refusal rather than consent. A human reading the diff is the last line of defense, and none of this was built to replace that. **All the workflow does is cut down how many times you have to tell the agent, in words, to go back and fix it.**
+
 ---
 
 ### References
