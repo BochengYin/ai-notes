@@ -309,8 +309,6 @@ Every stage lands somewhere on the same three questions:
 | 4. Build Each Task Piece | Yes | Yes | Yes | State machine with retry | Read, write, shell |
 | 5. Verify + Release | Yes | Yes | Yes | State machine with retry | Read, shell |
 
-No stage here is the "no branch, no cycle" shape, a fixed sequential chain, or the "no branch, but cycles" shape, a single agent looping alone. Both are real and common elsewhere: a fixed extract-transform-validate-format pipeline is the first, a single Claude Code session working a task turn by turn is the second. They just don't appear in this particular pipeline, which is the point. The three questions, not a name, tell you which shape you're looking at.
-
 Running it against real code is where the interesting part happened, and it is a longer story than this section should carry. The short version: it crashed eight times on the same ticket for four different reasons, and once it stopped crashing, the release gate turned out to be measuring the wrong thing entirely. Four of five tickets satisfied every acceptance criterion in round one, then spent three more rounds fixing code the fix loop had itself introduced. Correcting that cut token spend on one ticket by 80 percent and took it from blocked to passing. The full account is in [Engineer Development Lifecycle](../../experiments/engineer-development-lifecycle/).
 
 ## 3. Sync semantics: barrier or pipeline
