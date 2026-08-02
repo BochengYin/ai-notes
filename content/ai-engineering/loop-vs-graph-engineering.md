@@ -293,7 +293,7 @@ To test whether that holds up on real work rather than in the abstract, I built 
 Two properties of that pipeline matter for the rest of this piece, and both are load-bearing later:
 
 - **No agent decides how much scrutiny its own ticket gets.** The `risk-router` agent reports facts, never conclusions: how many modules the ticket touches, which hazards apply, both picked from a fixed list. Its output has no field for "this one needs more review". Plain functions in the script decide that from the facts.
-- **An agent's claim that its checks passed is not evidence.** `code-implementer` self-reports, and that report is informational only. A separate `evidence-runner` agent runs one exact pre-specified command and reports its raw exit code without judging it, and the orchestrating script computes pass or fail from that exit code in its own code. Section 4 comes back to why this distinction is the one that actually matters.
+- **An agent's claim that its checks passed is not evidence.** `code-implementer` self-reports, and the pipeline treats that as information rather than a verdict. A separate `evidence-runner` agent runs one exact command and reports its raw exit code. It is never asked whether the result counts; the script decides that from the number. Section 4 is about why.
 
 Every stage lands somewhere on the same three questions: does execution split into more than one next step, do the splits run at the same time, does execution ever return to something it already did.
 
