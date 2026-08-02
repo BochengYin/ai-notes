@@ -424,7 +424,10 @@ p {
    they drop the monospace and take the green badge treatment instead. */
 .article .agent {
   display: inline-block;
-  padding: 1px 8px;
+  /* 6px, not 8: an agent name lands before a comma or full stop often enough
+     that the right padding reads as a space before the punctuation. Same
+     reason code.cmd runs tighter still, at 4px. */
+  padding: 1px 6px;
   border-radius: 999px;
   background: #dcece5;
   color: var(--green);

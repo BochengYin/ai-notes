@@ -391,7 +391,13 @@ Writing that condition is your job. Claude Code's dynamic workflows put three gu
 - **An advisory warning, shown in the interface.** Past 25 agents, or a projected token total over 1.5 million, the task panel below the input box shows a `Large workflow` warning pointing at <code class="cmd">/workflows</code>, where you can stop the run. It does not pause or limit anything itself.
 - **A size guideline, sent to the model as part of its instructions.** This one acts before the script exists: while Claude is writing the workflow, Claude Code tells it how many agents to aim for. `small` is under 5, `medium` under 15 and the default, `large` under 50. It is advice rather than a cap, so a prompt calling for a different scale overrides it.
 
-Model tiering across nodes follows the same logic, and it's the Engineer Development Lifecycle pipeline above in miniature: not every node needs the strongest model. A bounded, repetitive node, extracting a field, classifying a ticket, can run on a cheap model, which is why <span class="agent">code-investigator</span> and <span class="agent">release-manager</span> sit on Haiku there. A node that carries real judgment, weighing tradeoffs across competing plans, is where the expensive model earns its cost, which is why <span class="agent">plan-judge</span> is the only agent assigned Opus by default, and why the script escalates others to Opus only on high-risk tickets. A Workflow script can route a given stage to a specific model<sup>[2]</sup>, lining up cost with where judgment actually happens instead of running every node at the same tier.
+Model tiering across nodes follows the same logic, and the Engineer Development Lifecycle pipeline above is it in miniature: not every node needs the strongest model. Its ten agents split three ways.
+
+- **Bounded, repetitive work runs on Haiku.** Extracting risk signals from a ticket, reading one angle of the codebase, running one exact command. Four of the ten agents.
+- **Work that needs real reasoning runs on Sonnet.** Classifying the ticket, writing the code, reviewing it. Five of the ten, the bulk of the pipeline.
+- **One decision earns Opus.** Weighing tradeoffs across competing plans, which is why <span class="agent">plan-judge</span> is the only agent assigned Opus by default. The script escalates others to it only on high-risk tickets.
+
+A Workflow script can route a given stage to a specific model<sup>[2]</sup>, lining up cost with where judgment actually happens instead of running every node at the same tier.
 
 ## 3. A decision path
 
