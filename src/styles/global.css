@@ -433,6 +433,25 @@ p {
   white-space: nowrap;
 }
 
+/* Slash commands.
+   The same problem the agent badges solve, one layer down. Commands sat in
+   the same plain inline code as function calls, frontmatter fields and file
+   paths, so a thing the reader could actually go and run read as just more
+   code. These keep the monospace, since a command is a literal string you
+   type, and take an amber tint to separate them from the green agent badges
+   and from the blue links. Tinted rather than a pill, so the treatment still
+   sits correctly inside a heading. */
+.article code.cmd {
+  /* Horizontal padding is deliberately tight. A command is very often
+     followed immediately by a comma, colon or full stop, and every pixel of
+     right padding reads as a space between the word and its punctuation. */
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #f7edda;
+  color: var(--amber);
+  font-weight: 600;
+}
+
 .article-footer {
   margin-top: 34px;
   padding-top: 20px;

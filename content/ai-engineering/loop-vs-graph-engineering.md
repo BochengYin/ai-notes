@@ -132,7 +132,7 @@ cron jobs, and can also be what receives the webhook.
 
 Worth being precise about which of these Claude Code itself provides, since the
 distinction affects what you can build today. The scheduled shape is the one it
-hands you directly: `/schedule` runs a prompt as a cloud agent on a recurring
+hands you directly: <code class="cmd">/schedule</code> runs a prompt as a cloud agent on a recurring
 schedule, without your machine needing to be awake for it. For a webhook you
 supply the receiving end yourself, or use something like Claude Tag that
 already has one.
@@ -194,7 +194,7 @@ round one made the entire run unpassable while the loop kept going around.
 Both are in [Engineer Development
 Lifecycle](../../experiments/engineer-development-lifecycle/).
 
-### `/goal`: a loop with an acceptance criterion
+### <code class="cmd">/goal</code>: a loop with an acceptance criterion
 
 The technique behind this has been circulating since mid-2025 as the Ralph
 loop, Geoffrey Huntley's name for the smallest version of it:
@@ -208,12 +208,12 @@ that nothing inside it decides when to stop. You watch it, and at some point it
 becomes "a matter of taste" whether to reset and start it
 again<sup>[7]</sup>.
 
-Some people go looking for it under `/loop`, so it is worth saying plainly: the
-command that carries the Ralph loop into Claude Code is `/goal`. `/loop` is a
+Some people go looking for it under <code class="cmd">/loop</code>, so it is worth saying plainly: the
+command that carries the Ralph loop into Claude Code is <code class="cmd">/goal</code>. <code class="cmd">/loop</code> is a
 scheduler, for polling a deployment or babysitting a PR on a time
 interval<sup>[8]</sup>.
 
-Claude Code and Codex both shipped it as `/goal`: the same loop with a
+Claude Code and Codex both shipped it as <code class="cmd">/goal</code>: the same loop with a
 definition of done attached, named after the definition rather than after the
 repetition. You state an acceptance criterion in plain language, and the agent
 keeps working until it is met.
@@ -222,7 +222,7 @@ They differ on who gets to say it is met, and Claude Code's docs state the
 design intent outright: completion is **"decided by a fresh model rather than
 the one doing the work."**
 
-> `/goal` is a wrapper around a session-scoped prompt-based Stop hook. Each
+> <code class="cmd">/goal</code> is a wrapper around a session-scoped prompt-based Stop hook. Each
 > time Claude finishes a turn, **Claude Code sends the condition and the
 > conversation so far to your configured small fast model**, which defaults to
 > Haiku on the Claude API; on a third-party provider, check your provider page
@@ -342,7 +342,7 @@ Independent verification is the one part of the graph engineering discourse I th
 
 This is worth stating plainly: verification is evaluation, and evaluation is the actual mechanism for keeping a model's output aligned with what you asked for. A model running with no independent check on its work is unsupervised, whatever else the pipeline around it does. Adversarial review, the last stage of the Engineer Development Lifecycle pipeline above, is that check given a name and a fixed place in the pipeline.
 
-Claude Code's built-in `/deep-research` workflow is a concrete implementation of this: several independent agents cross-check each other's findings, verifier agents vote on each claim, and any claim that doesn't survive cross-checking gets filtered out of the final report<sup>[2]</sup>.
+Claude Code's built-in <code class="cmd">/deep-research</code> workflow is a concrete implementation of this: several independent agents cross-check each other's findings, verifier agents vote on each claim, and any claim that doesn't survive cross-checking gets filtered out of the final report<sup>[2]</sup>.
 
 Common practice tends to fall into three patterns:
 
@@ -366,7 +366,7 @@ A cycle is a useful tool, but a cycle without a convergence condition is an infi
 
 For open-ended exploration, "keep searching until nothing new turns up," the common pattern is loop-until-dry: keep spawning new rounds of search until K consecutive rounds find nothing new. There's an easy mistake here. Dedupe against everything you've ever seen, including the findings a judge threw out. Dedupe against only the confirmed ones and a rejected finding comes back every round, so the loop never dries up.
 
-Claude Code's Workflow tool puts hard guardrails on this kind of risk: a single run caps concurrency at 16 agents and total agent count at 1,000, specifically to prevent runaway loops<sup>[2]</sup>. Past 25 agents, or a projected token total over 1.5 million, the `/workflows` view shows a "large workflow" warning. You can also set a size guideline through `/config` (small aims for under 5 agents, medium under 15, large under 50).
+Claude Code's Workflow tool puts hard guardrails on this kind of risk: a single run caps concurrency at 16 agents and total agent count at 1,000, specifically to prevent runaway loops<sup>[2]</sup>. Past 25 agents, or a projected token total over 1.5 million, the <code class="cmd">/workflows</code> view shows a "large workflow" warning. You can also set a size guideline through <code class="cmd">/config</code> (small aims for under 5 agents, medium under 15, large under 50).
 
 Model tiering across nodes follows the same logic, and it's the Engineer Development Lifecycle pipeline above in miniature: not every node needs the strongest model. A bounded, repetitive node, extracting a field, classifying a ticket, can run on a cheap model, which is why <span class="agent">code-investigator</span> and <span class="agent">release-manager</span> sit on Haiku there. A node that carries real judgment, weighing tradeoffs across competing plans, is where the expensive model earns its cost, which is why <span class="agent">plan-judge</span> alone runs on Opus. A Workflow script can route a given stage to a specific model<sup>[2]</sup>, lining up cost with where judgment actually happens instead of running every node at the same tier.
 
