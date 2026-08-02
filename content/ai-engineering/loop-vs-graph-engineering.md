@@ -366,9 +366,11 @@ Read-only is not the same as trustworthy. An agent with no write access can stil
 
 ### Failure isolation: one node going down shouldn't take down the whole graph
 
-In a chain, failure cascades: C fails, D never runs, the whole chain stalls. A graph should keep failure contained to the node it happened in, not let it spread.
+In a chain, one failure stops everything after it: C fails, so D never runs. In a graph, a broken node should cost you that node's result and nothing else.
 
-This is how `parallel()` actually handles it: a thunk that throws resolves to `null` instead of failing the whole call<sup>[2]</sup>. So eight healthy agents return their results normally, one broken agent drops out, and the batch as a whole doesn't fail; the caller filters out the `null`s with `.filter(Boolean)`. Every fan-in join point should be designed to tolerate incomplete input rather than assume it will always get the full set.
+Fan out to nine agents with `parallel()` and have one of them die, and you still get the other eight. The call that threw comes back as `null`, the rest come back normally<sup>[2]</sup>, and the caller drops the dead one with `.filter(Boolean)`.
+
+So write whatever collects a fan-out's results as if some of them will be missing. Sooner or later some of them will be.
 
 ### Convergence and cost control
 
