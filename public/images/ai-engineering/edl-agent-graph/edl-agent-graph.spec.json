@@ -1,102 +1,949 @@
 {
-  "canvas": { "width": 2010, "height": 1560, "fps": 12, "frames": 72 },
+  "canvas": {
+    "width": 2010,
+    "height": 1560,
+    "fps": 12,
+    "frames": 72
+  },
   "header": {
     "title": "Engineer Development Lifecycle: the ten agents",
     "caption": "No agent calls another agent. Every arrow below passes through the orchestrating script, workflow.v2.js."
   },
   "blocks": [
-    { "id": "legend-agent-swatch", "kind": "card", "title": "", "x": 560, "y": 150, "w": 26, "h": 22, "role": "teal" },
-    { "id": "legend-agent-text", "kind": "tag", "title": "Agent  ·  own context, own tool list, own model tier", "x": 598, "y": 152, "w": 460, "h": 22, "size": 14, "bold": false },
-    { "id": "legend-script-swatch", "kind": "card", "title": "", "x": 1090, "y": 150, "w": 26, "h": 22, "role": "amber" },
-    { "id": "legend-script-text", "kind": "tag", "title": "Orchestrating script  ·  plain functions, no model", "x": 1128, "y": 152, "w": 440, "h": 22, "size": 14, "bold": false },
-
-    { "id": "panel1", "kind": "card", "title": "", "x": 30, "y": 210, "w": 900, "h": 350, "role": "muted", "layer": "backdrop" },
-    { "id": "panel2", "kind": "card", "title": "", "x": 30, "y": 680, "w": 900, "h": 350, "role": "muted", "layer": "backdrop" },
-    { "id": "panel3", "kind": "card", "title": "", "x": 30, "y": 1150, "w": 900, "h": 350, "role": "muted", "layer": "backdrop" },
-    { "id": "panel4", "kind": "card", "title": "", "x": 1080, "y": 210, "w": 900, "h": 350, "role": "muted", "layer": "backdrop" },
-    { "id": "panel5", "kind": "card", "title": "", "x": 1080, "y": 680, "w": 900, "h": 350, "role": "muted", "layer": "backdrop" },
-    { "id": "panel6", "kind": "card", "title": "", "x": 1080, "y": 1150, "w": 900, "h": 350, "role": "muted", "layer": "backdrop" },
-
-    { "id": "tag1", "kind": "tag", "title": "Intake", "x": 50, "y": 245, "w": 240, "h": 26, "size": 17, "role": "amber", "layer": "backdrop", "badge_number": 1, "badge_color": "#ea580c" },
-    { "id": "tag2", "kind": "tag", "title": "Discovery", "x": 50, "y": 715, "w": 240, "h": 26, "size": 17, "role": "amber", "layer": "backdrop", "badge_number": 2, "badge_color": "#ea580c" },
-    { "id": "tag3", "kind": "tag", "title": "Planning", "x": 50, "y": 1185, "w": 240, "h": 26, "size": 17, "role": "amber", "layer": "backdrop", "badge_number": 3, "badge_color": "#ea580c" },
-    { "id": "tag4", "kind": "tag", "title": "Build", "x": 1100, "y": 245, "w": 240, "h": 26, "size": 17, "role": "amber", "layer": "backdrop", "badge_number": 4, "badge_color": "#ea580c" },
-    { "id": "tag5", "kind": "tag", "title": "Verify", "x": 1100, "y": 715, "w": 240, "h": 26, "size": 17, "role": "amber", "layer": "backdrop", "badge_number": 5, "badge_color": "#ea580c" },
-    { "id": "tag6", "kind": "tag", "title": "Release", "x": 1100, "y": 1185, "w": 240, "h": 26, "size": 17, "role": "amber", "layer": "backdrop", "badge_number": 6, "badge_color": "#ea580c" },
-
-    { "id": "classifier", "kind": "card", "title": "ticket-classifier", "detail": "sonnet\nwork brief,\nAC-# ids", "x": 70, "y": 305, "w": 240, "h": 175, "role": "teal", "title_size": 17, "detail_size": 14 },
-    { "id": "riskrouter", "kind": "card", "title": "risk-router", "detail": "haiku\nblast radius, hazards\nfacts only, no verdict", "x": 360, "y": 305, "w": 240, "h": 175, "role": "teal", "title_size": 17, "detail_size": 14 },
-    { "id": "riskscore", "kind": "card", "title": "computeRiskScore()", "detail": "risk score 0-6\nsets every fan-out\nwidth below", "x": 650, "y": 305, "w": 240, "h": 175, "role": "amber", "title_size": 16, "detail_size": 14 },
-
-    { "id": "angles", "kind": "card", "title": "discoveryAngles()", "detail": "picks 2-5 angles\nfrom the score", "x": 70, "y": 775, "w": 240, "h": 175, "role": "amber", "title_size": 16, "detail_size": 14 },
-    { "id": "investigator", "kind": "card", "title": "code-investigator", "detail": "haiku  x2-5\nparallel,\none per angle", "x": 360, "y": 775, "w": 240, "h": 175, "role": "teal", "title_size": 17, "detail_size": 14 },
-    { "id": "synthesizer", "kind": "card", "title": "report-synthesizer", "detail": "sonnet\nmerges reports into\nrepo context", "x": 650, "y": 775, "w": 240, "h": 175, "role": "teal", "title_size": 16, "detail_size": 14 },
-
-    { "id": "strategies", "kind": "card", "title": "planningStrategies()", "detail": "picks 2-3\nstrategies", "x": 70, "y": 1245, "w": 180, "h": 175, "role": "amber", "title_size": 14, "detail_size": 13 },
-    { "id": "strategist", "kind": "card", "title": "plan-strategist", "detail": "sonnet  x2-3\nparallel,\none plan each", "x": 283, "y": 1245, "w": 180, "h": 175, "role": "teal", "title_size": 15, "detail_size": 13 },
-    { "id": "eligibility", "kind": "card", "title": "hardEligibility\nCheck()", "detail": "rejects on AC\ncoverage, test\ncmds, file scope", "x": 496, "y": 1245, "w": 180, "h": 175, "role": "amber", "title_size": 14, "detail_size": 13 },
-    { "id": "judge", "kind": "card", "title": "plan-judge", "detail": "opus  x2\nrubric > 2 finalists\npairwise > 1 winner", "x": 709, "y": 1245, "w": 180, "h": 175, "role": "teal", "title_size": 15, "detail_size": 13 },
-
-    { "id": "implementer", "kind": "card", "title": "code-implementer", "detail": "sonnet\nthe only agent\nthat can write a file", "x": 1120, "y": 305, "w": 240, "h": 175, "role": "teal", "title_size": 16, "detail_size": 14 },
-    { "id": "evidence1", "kind": "card", "title": "evidence-runner", "detail": "haiku\nruns one exact command\nreports raw exit code", "x": 1410, "y": 305, "w": 240, "h": 175, "role": "teal", "title_size": 16, "detail_size": 13 },
-    { "id": "exitgate", "kind": "card", "title": "passed =\nexitCode === 0", "detail": "self-report never\ngates a piece", "x": 1700, "y": 305, "w": 240, "h": 175, "role": "amber", "title_size": 15, "detail_size": 14 },
-
-    { "id": "lenses", "kind": "card", "title": "verifyLenses()", "detail": "picks 2-6 lenses\nfrom the score", "x": 1120, "y": 775, "w": 240, "h": 175, "role": "amber", "title_size": 16, "detail_size": 14 },
-    { "id": "reviewer", "kind": "card", "title": "adversarial-reviewer", "detail": "sonnet, opus for security\nparallel, one per lens", "x": 1410, "y": 775, "w": 240, "h": 175, "role": "teal", "title_size": 15, "detail_size": 13 },
-    { "id": "ledger", "kind": "card", "title": "finding ledger", "detail": "one persistent state\nper finding, survives\nevery round", "x": 1700, "y": 775, "w": 240, "h": 175, "role": "amber", "title_size": 16, "detail_size": 13 },
-
-    { "id": "evidence2", "kind": "card", "title": "evidence-runner", "detail": "haiku\nrequired release checks\nraw exit codes", "x": 1120, "y": 1245, "w": 240, "h": 175, "role": "teal", "title_size": 16, "detail_size": 13 },
-    { "id": "gate", "kind": "card", "title": "release gate", "detail": "ledger state + exit codes\nno agent decides this", "x": 1410, "y": 1245, "w": 240, "h": 175, "role": "amber", "title_size": 16, "detail_size": 13 },
-    { "id": "releasemgr", "kind": "card", "title": "release-manager", "detail": "haiku\nexecutes only what\nthe gate already decided", "x": 1700, "y": 1245, "w": 240, "h": 175, "role": "teal", "title_size": 16, "detail_size": 13 },
-
-    { "id": "loopbuild", "kind": "tag", "title": "fail  ·  max 3 attempts", "x": 1300, "y": 494, "w": 320, "h": 22, "size": 14, "bold": false, "color": "#dc2626" },
-    { "id": "loopverify", "kind": "tag", "title": "open findings become fix pieces  ·  max 4 rounds", "x": 1300, "y": 656, "w": 500, "h": 22, "size": 14, "bold": false, "color": "#dc2626" }
+    {
+      "id": "legend-agent-swatch",
+      "kind": "card",
+      "title": "",
+      "x": 560,
+      "y": 150,
+      "w": 26,
+      "h": 22,
+      "role": "teal"
+    },
+    {
+      "id": "legend-agent-text",
+      "kind": "tag",
+      "title": "Agent  \u00b7  own context, own tool list, own model tier",
+      "x": 598,
+      "y": 152,
+      "w": 460,
+      "h": 22,
+      "size": 14,
+      "bold": false
+    },
+    {
+      "id": "legend-script-swatch",
+      "kind": "card",
+      "title": "",
+      "x": 1090,
+      "y": 150,
+      "w": 26,
+      "h": 22,
+      "role": "amber"
+    },
+    {
+      "id": "legend-script-text",
+      "kind": "tag",
+      "title": "Orchestrating script  \u00b7  plain functions, no model",
+      "x": 1128,
+      "y": 152,
+      "w": 440,
+      "h": 22,
+      "size": 14,
+      "bold": false
+    },
+    {
+      "id": "panel1",
+      "kind": "card",
+      "title": "",
+      "x": 30,
+      "y": 210,
+      "w": 900,
+      "h": 350,
+      "role": "muted",
+      "layer": "backdrop"
+    },
+    {
+      "id": "panel2",
+      "kind": "card",
+      "title": "",
+      "x": 30,
+      "y": 680,
+      "w": 900,
+      "h": 350,
+      "role": "muted",
+      "layer": "backdrop"
+    },
+    {
+      "id": "panel3",
+      "kind": "card",
+      "title": "",
+      "x": 30,
+      "y": 1150,
+      "w": 900,
+      "h": 350,
+      "role": "muted",
+      "layer": "backdrop"
+    },
+    {
+      "id": "panel4",
+      "kind": "card",
+      "title": "",
+      "x": 1080,
+      "y": 210,
+      "w": 900,
+      "h": 350,
+      "role": "muted",
+      "layer": "backdrop"
+    },
+    {
+      "id": "panel5",
+      "kind": "card",
+      "title": "",
+      "x": 1080,
+      "y": 680,
+      "w": 900,
+      "h": 350,
+      "role": "muted",
+      "layer": "backdrop"
+    },
+    {
+      "id": "panel6",
+      "kind": "card",
+      "title": "",
+      "x": 1080,
+      "y": 1150,
+      "w": 900,
+      "h": 350,
+      "role": "muted",
+      "layer": "backdrop"
+    },
+    {
+      "id": "tag1",
+      "kind": "tag",
+      "title": "Intake",
+      "x": 50,
+      "y": 245,
+      "w": 240,
+      "h": 26,
+      "size": 17,
+      "role": "amber",
+      "layer": "backdrop",
+      "badge_number": 1,
+      "badge_color": "#ea580c"
+    },
+    {
+      "id": "tag2",
+      "kind": "tag",
+      "title": "Discovery",
+      "x": 50,
+      "y": 715,
+      "w": 240,
+      "h": 26,
+      "size": 17,
+      "role": "amber",
+      "layer": "backdrop",
+      "badge_number": 2,
+      "badge_color": "#ea580c"
+    },
+    {
+      "id": "tag3",
+      "kind": "tag",
+      "title": "Planning",
+      "x": 50,
+      "y": 1185,
+      "w": 240,
+      "h": 26,
+      "size": 17,
+      "role": "amber",
+      "layer": "backdrop",
+      "badge_number": 3,
+      "badge_color": "#ea580c"
+    },
+    {
+      "id": "tag4",
+      "kind": "tag",
+      "title": "Build",
+      "x": 1100,
+      "y": 245,
+      "w": 240,
+      "h": 26,
+      "size": 17,
+      "role": "amber",
+      "layer": "backdrop",
+      "badge_number": 4,
+      "badge_color": "#ea580c"
+    },
+    {
+      "id": "tag5",
+      "kind": "tag",
+      "title": "Verify",
+      "x": 1100,
+      "y": 715,
+      "w": 240,
+      "h": 26,
+      "size": 17,
+      "role": "amber",
+      "layer": "backdrop",
+      "badge_number": 5,
+      "badge_color": "#ea580c"
+    },
+    {
+      "id": "tag6",
+      "kind": "tag",
+      "title": "Release",
+      "x": 1100,
+      "y": 1185,
+      "w": 240,
+      "h": 26,
+      "size": 17,
+      "role": "amber",
+      "layer": "backdrop",
+      "badge_number": 6,
+      "badge_color": "#ea580c"
+    },
+    {
+      "id": "classifier",
+      "kind": "card",
+      "title": "ticket-classifier",
+      "detail": "sonnet\nwork brief,\nAC-# ids",
+      "x": 70,
+      "y": 305,
+      "w": 240,
+      "h": 175,
+      "role": "teal",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "riskrouter",
+      "kind": "card",
+      "title": "risk-router",
+      "detail": "haiku\nblast radius, hazards\nfacts only, no verdict",
+      "x": 360,
+      "y": 305,
+      "w": 240,
+      "h": 175,
+      "role": "teal",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "riskscore",
+      "kind": "card",
+      "title": "computeRiskScore()",
+      "detail": "risk score 0-6\nsets every fan-out\nwidth below",
+      "x": 650,
+      "y": 305,
+      "w": 240,
+      "h": 175,
+      "role": "amber",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "angles",
+      "kind": "card",
+      "title": "discoveryAngles()",
+      "detail": "picks 2-5 angles\nfrom the score",
+      "x": 70,
+      "y": 775,
+      "w": 240,
+      "h": 175,
+      "role": "amber",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "investigator",
+      "kind": "card",
+      "title": "code-investigator",
+      "detail": "haiku  x2-5\nparallel,\none per angle",
+      "x": 360,
+      "y": 775,
+      "w": 240,
+      "h": 175,
+      "role": "teal",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "synthesizer",
+      "kind": "card",
+      "title": "report-synthesizer",
+      "detail": "sonnet\nmerges reports into\nrepo context",
+      "x": 650,
+      "y": 775,
+      "w": 240,
+      "h": 175,
+      "role": "teal",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "strategies",
+      "kind": "card",
+      "title": "planningStrategies()",
+      "detail": "picks 2-3\nstrategies",
+      "x": 70,
+      "y": 1245,
+      "w": 180,
+      "h": 175,
+      "role": "amber",
+      "title_size": 15,
+      "detail_size": 14
+    },
+    {
+      "id": "strategist",
+      "kind": "card",
+      "title": "plan-strategist",
+      "detail": "sonnet  x2-3\nparallel,\none plan each",
+      "x": 283,
+      "y": 1245,
+      "w": 180,
+      "h": 175,
+      "role": "teal",
+      "title_size": 15,
+      "detail_size": 14
+    },
+    {
+      "id": "eligibility",
+      "kind": "card",
+      "title": "hardEligibility\nCheck()",
+      "detail": "rejects on AC\ncoverage, test\ncmds, file scope",
+      "x": 496,
+      "y": 1245,
+      "w": 180,
+      "h": 175,
+      "role": "amber",
+      "title_size": 15,
+      "detail_size": 14
+    },
+    {
+      "id": "judge",
+      "kind": "card",
+      "title": "plan-judge",
+      "detail": "opus  x2\nrubric > 2 finalists\npairwise > 1 winner",
+      "x": 709,
+      "y": 1245,
+      "w": 180,
+      "h": 175,
+      "role": "teal",
+      "title_size": 15,
+      "detail_size": 14
+    },
+    {
+      "id": "implementer",
+      "kind": "card",
+      "title": "code-implementer",
+      "detail": "sonnet\nthe only agent\nthat can write a file",
+      "x": 1120,
+      "y": 305,
+      "w": 240,
+      "h": 175,
+      "role": "teal",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "evidence1",
+      "kind": "card",
+      "title": "evidence-runner",
+      "detail": "haiku\nruns one exact command\nreports raw exit code",
+      "x": 1410,
+      "y": 305,
+      "w": 240,
+      "h": 175,
+      "role": "teal",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "exitgate",
+      "kind": "card",
+      "title": "passed =\nexitCode === 0",
+      "detail": "self-report never\ngates a piece",
+      "x": 1700,
+      "y": 305,
+      "w": 240,
+      "h": 175,
+      "role": "amber",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "lenses",
+      "kind": "card",
+      "title": "verifyLenses()",
+      "detail": "picks 2-6 lenses\nfrom the score",
+      "x": 1120,
+      "y": 775,
+      "w": 240,
+      "h": 175,
+      "role": "amber",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "reviewer",
+      "kind": "card",
+      "title": "adversarial-reviewer",
+      "detail": "sonnet, opus for security\nparallel, one per lens",
+      "x": 1410,
+      "y": 775,
+      "w": 240,
+      "h": 175,
+      "role": "teal",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "ledger",
+      "kind": "card",
+      "title": "finding ledger",
+      "detail": "one persistent state\nper finding, survives\nevery round",
+      "x": 1700,
+      "y": 775,
+      "w": 240,
+      "h": 175,
+      "role": "amber",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "evidence2",
+      "kind": "card",
+      "title": "evidence-runner",
+      "detail": "haiku\nrequired release checks\nraw exit codes",
+      "x": 1120,
+      "y": 1245,
+      "w": 240,
+      "h": 175,
+      "role": "teal",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "gate",
+      "kind": "card",
+      "title": "release gate",
+      "detail": "ledger state + exit codes\nno agent decides this",
+      "x": 1410,
+      "y": 1245,
+      "w": 240,
+      "h": 175,
+      "role": "amber",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "releasemgr",
+      "kind": "card",
+      "title": "release-manager",
+      "detail": "haiku\nexecutes only what\nthe gate already decided",
+      "x": 1700,
+      "y": 1245,
+      "w": 240,
+      "h": 175,
+      "role": "teal",
+      "title_size": 18,
+      "detail_size": 15
+    },
+    {
+      "id": "loopbuild",
+      "kind": "tag",
+      "title": "fail  \u00b7  max 3 attempts",
+      "x": 1300,
+      "y": 494,
+      "w": 320,
+      "h": 22,
+      "size": 14,
+      "bold": false,
+      "color": "#dc2626"
+    },
+    {
+      "id": "loopverify",
+      "kind": "tag",
+      "title": "open findings become fix pieces  \u00b7  max 4 rounds",
+      "x": 1300,
+      "y": 656,
+      "w": 500,
+      "h": 22,
+      "size": 14,
+      "bold": false,
+      "color": "#dc2626"
+    }
   ],
   "links": [
-    { "src": "classifier", "dst": "riskrouter" },
-    { "src": "riskrouter", "dst": "riskscore" },
-    { "route": [[770, 480], [770, 620], [190, 620], [190, 775]] },
-    { "src": "angles", "dst": "investigator" },
-    { "src": "investigator", "dst": "synthesizer" },
-    { "route": [[770, 950], [770, 1090], [160, 1090], [160, 1245]] },
-    { "src": "strategies", "dst": "strategist" },
-    { "src": "strategist", "dst": "eligibility" },
-    { "src": "eligibility", "dst": "judge" },
-    { "route": [[889, 1332], [1000, 1332], [1000, 392], [1120, 392]] },
-    { "src": "implementer", "dst": "evidence1" },
-    { "src": "evidence1", "dst": "exitgate" },
-    { "route": [[1760, 480], [1760, 520], [1100, 520], [1100, 440], [1120, 440]] },
-    { "route": [[1880, 480], [1880, 600], [1240, 600], [1240, 775]] },
-    { "src": "lenses", "dst": "reviewer" },
-    { "src": "reviewer", "dst": "ledger" },
-    { "route": [[1820, 775], [1820, 650], [1040, 650], [1040, 460], [1120, 460]] },
-    { "route": [[1820, 950], [1820, 1090], [1240, 1090], [1240, 1245]] },
-    { "src": "evidence2", "dst": "gate" },
-    { "src": "gate", "dst": "releasemgr" }
+    {
+      "src": "classifier",
+      "dst": "riskrouter"
+    },
+    {
+      "src": "riskrouter",
+      "dst": "riskscore"
+    },
+    {
+      "route": [
+        [
+          770,
+          480
+        ],
+        [
+          770,
+          620
+        ],
+        [
+          190,
+          620
+        ],
+        [
+          190,
+          775
+        ]
+      ]
+    },
+    {
+      "src": "angles",
+      "dst": "investigator"
+    },
+    {
+      "src": "investigator",
+      "dst": "synthesizer"
+    },
+    {
+      "route": [
+        [
+          770,
+          950
+        ],
+        [
+          770,
+          1090
+        ],
+        [
+          160,
+          1090
+        ],
+        [
+          160,
+          1245
+        ]
+      ]
+    },
+    {
+      "src": "strategies",
+      "dst": "strategist"
+    },
+    {
+      "src": "strategist",
+      "dst": "eligibility"
+    },
+    {
+      "src": "eligibility",
+      "dst": "judge"
+    },
+    {
+      "route": [
+        [
+          889,
+          1332
+        ],
+        [
+          1000,
+          1332
+        ],
+        [
+          1000,
+          392
+        ],
+        [
+          1120,
+          392
+        ]
+      ]
+    },
+    {
+      "src": "implementer",
+      "dst": "evidence1"
+    },
+    {
+      "src": "evidence1",
+      "dst": "exitgate"
+    },
+    {
+      "route": [
+        [
+          1760,
+          480
+        ],
+        [
+          1760,
+          520
+        ],
+        [
+          1100,
+          520
+        ],
+        [
+          1100,
+          440
+        ],
+        [
+          1120,
+          440
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1880,
+          480
+        ],
+        [
+          1880,
+          600
+        ],
+        [
+          1240,
+          600
+        ],
+        [
+          1240,
+          775
+        ]
+      ]
+    },
+    {
+      "src": "lenses",
+      "dst": "reviewer"
+    },
+    {
+      "src": "reviewer",
+      "dst": "ledger"
+    },
+    {
+      "route": [
+        [
+          1820,
+          775
+        ],
+        [
+          1820,
+          650
+        ],
+        [
+          1040,
+          650
+        ],
+        [
+          1040,
+          460
+        ],
+        [
+          1120,
+          460
+        ]
+      ]
+    },
+    {
+      "route": [
+        [
+          1820,
+          950
+        ],
+        [
+          1820,
+          1090
+        ],
+        [
+          1240,
+          1090
+        ],
+        [
+          1240,
+          1245
+        ]
+      ]
+    },
+    {
+      "src": "evidence2",
+      "dst": "gate"
+    },
+    {
+      "src": "gate",
+      "dst": "releasemgr"
+    }
   ],
   "motion": {
     "ink_color": "#ea580c",
     "easing": "in_out_cubic",
     "routes": [
-      { "route": [[310, 392], [360, 392]] },
-      { "route": [[600, 392], [650, 392]] },
-      { "route": [[770, 480], [770, 620], [190, 620], [190, 775]] },
-      { "route": [[310, 862], [360, 862]] },
-      { "route": [[600, 862], [650, 862]] },
-      { "route": [[770, 950], [770, 1090], [160, 1090], [160, 1245]] },
-      { "route": [[250, 1332], [283, 1332]] },
-      { "route": [[463, 1332], [496, 1332]] },
-      { "route": [[676, 1332], [709, 1332]] },
-      { "route": [[889, 1332], [1000, 1332], [1000, 392], [1120, 392]] },
-      { "route": [[1360, 392], [1410, 392]] },
-      { "route": [[1650, 392], [1700, 392]] },
-      { "route": [[1880, 480], [1880, 600], [1240, 600], [1240, 775]] },
-      { "route": [[1360, 862], [1410, 862]] },
-      { "route": [[1650, 862], [1700, 862]] },
-      { "route": [[1820, 950], [1820, 1090], [1240, 1090], [1240, 1245]] },
-      { "route": [[1360, 1332], [1410, 1332]] },
-      { "route": [[1650, 1332], [1700, 1332]] }
+      {
+        "route": [
+          [
+            310,
+            392
+          ],
+          [
+            360,
+            392
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            600,
+            392
+          ],
+          [
+            650,
+            392
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            770,
+            480
+          ],
+          [
+            770,
+            620
+          ],
+          [
+            190,
+            620
+          ],
+          [
+            190,
+            775
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            310,
+            862
+          ],
+          [
+            360,
+            862
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            600,
+            862
+          ],
+          [
+            650,
+            862
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            770,
+            950
+          ],
+          [
+            770,
+            1090
+          ],
+          [
+            160,
+            1090
+          ],
+          [
+            160,
+            1245
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            250,
+            1332
+          ],
+          [
+            283,
+            1332
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            463,
+            1332
+          ],
+          [
+            496,
+            1332
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            676,
+            1332
+          ],
+          [
+            709,
+            1332
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            889,
+            1332
+          ],
+          [
+            1000,
+            1332
+          ],
+          [
+            1000,
+            392
+          ],
+          [
+            1120,
+            392
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            1360,
+            392
+          ],
+          [
+            1410,
+            392
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            1650,
+            392
+          ],
+          [
+            1700,
+            392
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            1880,
+            480
+          ],
+          [
+            1880,
+            600
+          ],
+          [
+            1240,
+            600
+          ],
+          [
+            1240,
+            775
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            1360,
+            862
+          ],
+          [
+            1410,
+            862
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            1650,
+            862
+          ],
+          [
+            1700,
+            862
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            1820,
+            950
+          ],
+          [
+            1820,
+            1090
+          ],
+          [
+            1240,
+            1090
+          ],
+          [
+            1240,
+            1245
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            1360,
+            1332
+          ],
+          [
+            1410,
+            1332
+          ]
+        ]
+      },
+      {
+        "route": [
+          [
+            1650,
+            1332
+          ],
+          [
+            1700,
+            1332
+          ]
+        ]
+      }
     ],
-    "emphasize": ["panel1", "panel2", "panel3", "panel4", "panel5", "panel6"]
+    "emphasize": [
+      "panel1",
+      "panel2",
+      "panel3",
+      "panel4",
+      "panel5",
+      "panel6"
+    ]
   }
 }
