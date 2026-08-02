@@ -255,15 +255,16 @@ shape of one that holds up across many turns:
 > Quoted from Claude Code's documentation, [Write an effective
 > condition](https://code.claude.com/docs/en/goal#write-an-effective-condition)<sup>[5]</sup>.
 
-The validation batch in the linked experiment ran under Claude Code's. The
-criterion was "run all of these to completion, then tell me the results," and
-three attempts to stop early were turned down, the last of them naming the four
-tickets that had still not been started. A full multi-agent pipeline per
-ticket, held in place by one sentence.
+I ran the validation batch in the linked experiment under <code class="cmd">/goal</code>. The
+criterion was one sentence: "run all of these to completion, then tell me the
+results." Three times Claude finished a turn and tried to stop. Three times the
+evaluator said no and sent it back to work, the last refusal listing the four
+tickets still not started. One sentence kept a full multi-agent pipeline
+running per ticket, with nothing from me in between.
 
-That is the whole shape of loop engineering in one command: a trigger, work,
-a check on whether the work satisfies a stated criterion, and a decision to go
-around again or stop.
+That is loop engineering in one command. Something starts the work, the work
+happens, something checks it against a stated criterion, and something decides
+whether to go around again.
 
 ## 2. Graph engineering: what it buys you
 
