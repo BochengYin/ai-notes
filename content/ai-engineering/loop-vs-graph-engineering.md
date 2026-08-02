@@ -405,7 +405,7 @@ Pulling the sections above together, here's a sequence of questions worth asking
 
 **Is the task decomposition known and fixed up front, with no branching?** If so, a straight sequence is enough.
 
-**Does it stay sequential, with a shape you can't know in advance?** Run it inside a single agent's context with an outer loop, but set a hard turn/token cap and an explicit stop condition. A loop with no stop condition is the most common way this pattern fails.
+**Does it stay sequential, with a shape you can't know in advance?** You cannot script steps you cannot enumerate, so the model has to pick each one as it goes. That means running it inside a single agent's context, since the context is what carries what it learned in step three into step four, with an outer loop handing control back for as long as there is work left. Then cap the turns or the tokens and write an explicit stop condition, because a loop with nothing to stop it is the most common way this pattern fails.
 
 **Are the steps independent of each other, order doesn't matter, no shared dependencies?** If so, branch and run them in parallel. Then ask: does the next step need every branch's result before it can proceed? If so, that's a barrier. If each item can flow through independently with no such gate, that's a streaming pipeline; don't force a barrier onto a case that doesn't need one, since that's pure wasted latency.
 
@@ -415,7 +415,7 @@ Pulling the sections above together, here's a sequence of questions worth asking
 
 **Is the "verifier" the same agent reviewing its own work?** If so, that's self-review, and it's weaker evidence. A separate, independent verifier node is the one piece of the graph engineering discourse I think earns its keep.
 
-**On the loop-versus-graph framing itself**: mathematically, a loop is just a graph with a self-loop edge, so the two nest inside each other. Start by asking whether the task needs parallelism or multiple roles. If not, a well-designed loop is enough, and simpler. If so, whatever you call it, you're already doing some form of graph orchestration. "Dynamic workflow," the term Claude Code's own docs use for scripts built on `agent()`/`pipeline()`/`parallel()`<sup>[2]</sup>, is what graph engineering looks like once the topology is expressed as code that branches, forks, and joins at runtime instead of as a diagram.
+**On the loop-versus-graph framing itself**: I don't think there is a firm line between the two, and I would not spend much effort deciding which side a given system falls on. Mathematically a loop is a graph with a self-loop edge, so one already contains the other. The question worth asking is whether the task needs parallelism or multiple roles. If not, a well-designed loop is enough, and simpler. If so, whatever you call it, you're already doing some form of graph orchestration. "Dynamic workflow," the term Claude Code's own docs use for scripts built on `agent()`/`pipeline()`/`parallel()`<sup>[2]</sup>, is what graph engineering looks like once the topology is expressed as code that branches, forks, and joins at runtime instead of as a diagram.
 
 ## Summary
 
