@@ -183,12 +183,15 @@ gate.
 The Engineer Development Lifecycle experiment below carries two things worth
 reading before you design a state model of your own.
 
-- **A worked version.** A ledger of review findings that survives across
-  rounds, where each entry's state decides whether it generates a fix, blocks
-  the release gate, or counts as finished.
-- **A failure worth knowing about.** One of those states turned out to have no
-  exit, so a single failed fix in round one made the entire run unpassable
-  while the loop kept going around.
+- **The implementation.** A ledger of review findings that survives across
+  rounds, where each entry's state decides what happens next: only `open`
+  entries generate fix tasks, and the release gate refuses to proceed while
+  anything actionable sits in a non-terminal state.
+- **A bug we hit because one state was underspecified.** We defined what
+  `fixing` meant and never defined how an entry leaves it. Nothing could: a fix
+  that blocked in round one stranded its findings there, nothing regenerated a
+  fix task for them, and the gate counts `fixing` as non-terminal, so the run
+  could never pass. Rounds two through four ran to no effect.
 
 Both are in [Engineer Development
 Lifecycle](../../experiments/engineer-development-lifecycle/).
