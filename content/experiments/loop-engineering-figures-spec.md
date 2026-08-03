@@ -1,7 +1,32 @@
 # Figure specs: loop engineering section
 
-Three figures for `content/ai-engineering/loop-vs-graph-engineering.md`, Section 1.
+Three figures for `content/ai-engineering/loop-and-graph-engineering.md`, Section 1.
 Written to be handed to a diagramming tool or drawn by hand.
+
+## Status
+
+| Figure | Built? | Where it ended up |
+| --- | --- | --- |
+| 1. Three trigger shapes | Replaced | Split into three separate diagrams, one per trigger: `scheduled-trigger/`, `event-driven-trigger/`, `daemon-trigger/`. The single shared-time-axis version below was never drawn |
+| 2. Finding ledger state machine | Built, with corrections | `finding-ledger/`, embedded in `content/experiments/engineer-development-lifecycle.md` rather than here, since the State section now points at that page instead of carrying the detail |
+| 3. One turn of a loop | Not built | Still optional, still lowest priority |
+
+Two edges in the Figure 2 spec below turned out to be wrong when checked
+against `dev-lifecycle/workflow.v2.js`, and the built version does not have
+them:
+
+- **`open` → `waived`, "consciously set aside"** does not exist. Nothing in the
+  script ever assigns `waived`. The gate still counts it as terminal, so the
+  built diagram draws it as a state with no inbound edge at all, which is the
+  more interesting fact anyway.
+- **`fixing` → `ready_for_retest` as the only exit** is right for the bug but
+  incomplete for the fix. The transition that was added is `fixing` → `open` on
+  a blocked piece, so the built diagram draws that edge in amber and labels it
+  as the one that was missing, instead of crossing out the exit that existed.
+
+`open` → `resolved_pending_check` is also missing from the spec below and is in
+the built version: a reviewer that stops reporting a still-`open` finding moves
+it there directly, without it ever passing through `fixing`.
 
 ## Shared conventions
 
