@@ -6,7 +6,7 @@ interface Props {
   description?: string;
 }
 
-const { title, description = "Public AI Field Notes by Bocheng Yin." } = Astro.props;
+const { title, description = "Public AI Notes by Bocheng Yin." } = Astro.props;
 const pageTitle = title === "AI Notes" ? title : `${title} | AI Notes`;
 const base = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL

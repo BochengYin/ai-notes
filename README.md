@@ -1,10 +1,10 @@
 # AI Notes
 
-Public AI Field Notes by Bocheng Yin.
+Public AI Notes by Bocheng Yin.
 
 **Live site:** [bochengyin.github.io/ai-notes](https://bochengyin.github.io/ai-notes/)
 
-This repository is a public notebook for practical AI building workflows, reusable agent components, and small experiments. It is intentionally not a raw source archive. Content here should be English, digested, publish-ready, and free of private local references.
+This repository is a public notebook for practical AI building workflows, reusable agent components, and small experiments.
 
 ## Structure
 
