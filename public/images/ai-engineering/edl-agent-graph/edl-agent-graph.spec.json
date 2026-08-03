@@ -232,7 +232,7 @@
       "id": "riskscore",
       "kind": "card",
       "title": "computeRiskScore()",
-      "detail": "risk score 0-6\nsets every fan-out\nwidth below",
+      "detail": "risk score 0-11\nsets every fan-out\nwidth below",
       "x": 650,
       "y": 305,
       "w": 240,
