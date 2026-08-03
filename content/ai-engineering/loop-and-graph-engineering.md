@@ -87,8 +87,8 @@ something external says "there is something to do" the moment it happens. A
 webhook is the usual shape: an outside system posts to an endpoint, and the
 arrival of that request is the trigger.
 
-Claude Tag, Anthropic's @Claude in Slack, is a working example of exactly
-this<sup>[1]</sup>. The trigger is a mention. Its documented session flow reads:
+Claude Tag, Anthropic's @Claude in Slack, is a working example of an
+event-driven trigger<sup>[1]</sup>. The trigger is a mention. Its documented session flow reads:
 
 1. You @mention Claude with a coding request.
 2. Claude analyzes the message and detects coding intent.
@@ -130,7 +130,7 @@ holds state between events.
 The three are not exclusive. A daemon can host the scheduler that fires the
 cron jobs, and can also be what receives the webhook.
 
-Which of these you get out of the box decides what you can build today. The
+Which of these Claude Code already provides decides what you can build today. The
 scheduled shape is the one Claude Code hands you directly: <code class="cmd">/schedule</code> runs a
 prompt as a cloud agent on a recurring schedule, without your machine needing to
 be awake for it. For a webhook you
@@ -261,7 +261,7 @@ decides whether to go around again.
 
 ## 2. Graph engineering: what it buys you
 
-A year ago, most people packaged workflow and orchestration logic as skills: a fixed prompt template, run by a single model at a single effort level, invoked one call at a time. That has a real ceiling:
+A year ago, most people packaged workflow and orchestration logic as skills: a fixed prompt template, run by a single model at a single effort level, invoked one call at a time. That has real limits:
 
 - **No multi-agent coordination.** A skill can't split a task across specialists or have one agent check another's output, it's one model, one pass.
 - **No model tiering.** One model at one tier means most people default to running everything on the strongest available model, Opus at max effort, whether the step needs it or not.
@@ -275,7 +275,17 @@ A year ago, most people packaged workflow and orchestration logic as skills: a f
 
 Three of those are the same shape: one model, one context, one tool list, for the whole procedure. What a graph adds is that each piece of work gets its own model, context and tool list, and that several pieces can run at once.
 
-### The Engineer Development Lifecycle as a worked instance
+That points at what a graph actually is:
+
+- **A loop** is what most people mean by that word, including the Cherny and Steinberger posts that started this piece: a simple workflow, one agent, one context, repeating a reason-act-observe cycle until the task is done.
+- **A graph** is what you get when one loop is not enough, when the task needs more than one of those running together, each with its own model, its own context, and its own permissions.
+
+A graph is not a different kind of thing from a loop. It is several loops orchestrated into one system, and that orchestration takes one of two forms:
+
+- **Codified.** A script holds each agent's spec and the order they run in. The script enforces the coordination, not just describes it, which is where the guaranteed execution from earlier in this section comes from.
+- **Specified.** A single markdown file names several agents and how they should hand off to each other, read and interpreted by a model at runtime. This gets you multiple roles without the guarantee: nothing outside the model enforces that a step happens the way the file says it should, so it inherits the same probabilistic weakness as a skill.
+
+### The Engineer Development Lifecycle as a worked codified orchestration instance
 
 This example is here to show that an agentic workflow can be orchestrated this way. It makes no claim to be the best development workflow. I expect much of what this pipeline does to end up built into the models themselves. **The structural thinking is still worth understanding.**
 
@@ -292,7 +302,7 @@ That diagram above names the stages. This one names the agents:
 
 <figure>
   <a href="../../images/ai-engineering/edl-agent-graph/edl-agent-graph.png" target="_blank" rel="noopener">
-    <img src="../../images/ai-engineering/edl-agent-graph/edl-agent-graph-inline.gif" alt="The ten agents of the Engineer Development Lifecycle, drawn as six stage panels in two columns. Agents are blue, orchestrating-script steps are orange, and every connection between two agents passes through an orange step. Down the left column: Intake runs ticket-classifier (sonnet) into risk-router (haiku, reporting blast radius and hazards as facts only), into computeRiskScore(), which produces a risk score from 0 to 6 that sets every fan-out width below. Discovery runs discoveryAngles(), which picks 2 to 5 angles, into code-investigator (haiku, one parallel call per angle), into report-synthesizer (sonnet), which merges the reports into a repository context. Planning runs planningStrategies(), which picks 2 to 3 strategies, into plan-strategist (sonnet, one parallel plan each), into hardEligibilityCheck(), which rejects plans on acceptance-criteria coverage, test commands and file scope, into plan-judge (opus, called twice: a rubric picks two finalists, then a pairwise comparison picks one winner). The selected plan crosses to the right column. Down the right column: Build runs code-implementer (sonnet, the only agent that can write a file) into evidence-runner (haiku, which runs one exact command and reports its raw exit code) into a script step computing passed = exitCode === 0, with a loop back to code-implementer on failure, capped at 3 attempts. Verify runs verifyLenses(), which picks 2 to 6 lenses, into adversarial-reviewer (sonnet, opus for security, one parallel call per lens), into a finding ledger holding one persistent state per finding across every round, with a loop back to code-implementer turning open findings into fix pieces, capped at 4 rounds. Release runs evidence-runner (haiku) on the required release checks, into a release gate computed from ledger state and exit codes with no agent deciding it, into release-manager (haiku), which executes only what the gate already decided." />
+    <img src="../../images/ai-engineering/edl-agent-graph/edl-agent-graph-inline.gif" alt="The ten agents of the Engineer Development Lifecycle, drawn as six stage panels in two columns. Agents are blue, orchestrating-script steps are orange, and every connection between two agents passes through an orange step. Down the left column: Intake runs ticket-classifier (sonnet) into risk-router (haiku, reporting blast radius and hazards as facts only), into computeRiskScore(), which produces a risk score from 0 to 11 that sets every fan-out width below. Discovery runs discoveryAngles(), which picks 2 to 5 angles, into code-investigator (haiku, one parallel call per angle), into report-synthesizer (sonnet), which merges the reports into a repository context. Planning runs planningStrategies(), which picks 2 to 3 strategies, into plan-strategist (sonnet, one parallel plan each), into hardEligibilityCheck(), which rejects plans on acceptance-criteria coverage, test commands and file scope, into plan-judge (opus, called twice: a rubric picks two finalists, then a pairwise comparison picks one winner). The selected plan crosses to the right column. Down the right column: Build runs code-implementer (sonnet, the only agent that can write a file) into evidence-runner (haiku, which runs one exact command and reports its raw exit code) into a script step computing passed = exitCode === 0, with a loop back to code-implementer on failure, capped at 3 attempts. Verify runs verifyLenses(), which picks 2 to 6 lenses, into adversarial-reviewer (sonnet, opus for security, one parallel call per lens), into a finding ledger holding one persistent state per finding across every round, with a loop back to code-implementer turning open findings into fix pieces, capped at 4 rounds. Release runs evidence-runner (haiku) on the required release checks, into a release gate computed from ledger state and exit codes with no agent deciding it, into release-manager (haiku), which executes only what the gate already decided." />
   </a>
   <figcaption>Click to open the static version. The orange steps are plain functions in the orchestrating script. No agent definition carries a tool that can call another agent, so every arrow here is the script passing a result along.</figcaption>
 </figure>
@@ -352,7 +362,7 @@ Reach for a barrier only when a stage genuinely needs every prior result at once
 
 Independent verification is the one part of the graph engineering argument I think carries real technical substance. What matters is whether the agent reviewing a piece of work is the one that produced it. If it is, that's self-review, and it's weaker evidence. A separate read-only verifier is what actually counts as an outside check.
 
-Verification is evaluation, and evaluation is the actual mechanism for keeping a model's output aligned with what you asked for. A model running with no independent check on its work is unsupervised, whatever else the pipeline around it does. Adversarial review, the last stage of the Engineer Development Lifecycle pipeline above, is that check given a name and a fixed place in the run.
+Verification is evaluation, and evaluation is the actual mechanism for keeping a model's output aligned with what you asked for. No other part of a pipeline substitutes for it: a model running with no independent check on its work is unsupervised, regardless of what other safeguards surround it. Adversarial review, the last stage of the Engineer Development Lifecycle pipeline above, is that check given a name and a fixed place in the run.
 
 Claude Code's built-in <code class="cmd">/deep-research</code> workflow is a concrete implementation of this: several independent agents cross-check each other's findings, verifier agents vote on each claim, and any claim that doesn't survive cross-checking gets filtered out of the final report<sup>[2]</sup>.
 
@@ -407,19 +417,19 @@ Pulling the sections above together, here's a sequence of questions worth asking
 
 **Does it stay sequential, with a shape you can't know in advance?** You cannot script steps you cannot enumerate, so the model has to pick each one as it goes. That means running it inside a single agent's context, because the context is what carries step three's findings into step four. An outer loop hands control back for as long as there is work left. Then cap the turns or the tokens and write an explicit stop condition, because a loop with nothing to stop it is the most common way this pattern fails.
 
-**Are the steps independent of each other, order doesn't matter, no shared dependencies?** If so, branch and run them in parallel. Then ask: does the next step need every branch's result before it can proceed? If so, that's a barrier. If each item can flow through independently with no such gate, that's a streaming pipeline; don't force a barrier onto a case that doesn't need one, since that's pure wasted latency.
+**Are the steps independent of each other?** No fixed order, no step depending on another step's output. If so, branch and run them in parallel. Then ask: does the next step need every branch's result before it can proceed? If so, that's a barrier. If each item can flow through independently with no such gate, that's a streaming pipeline. Don't force a barrier onto a case that doesn't need one. That's wasted time for no reason.
 
 **Does the workflow ever need to go backward, a check fails and work has to return to an earlier stage?** That's a cycle, and it moves the design from a graph that only branches to one that also loops back. Never add a cycle without an explicit, bounded convergence condition: a max iteration count, a token budget, a termination check.
 
 **Does every possible execution path need to be enumerable and auditable?** Compliance or regulated contexts usually require this. If so, favor explicit, declared transitions over letting the model decide the loop implicitly, even if that means more upfront design work.
 
-**Is the "verifier" the same agent reviewing its own work?** If so, that's self-review, and it's weaker evidence. A separate, independent verifier node is the one piece of the graph engineering discourse I think earns its keep.
+**Is the "verifier" the same agent reviewing its own work?** If so, that's self-review, and it's weaker evidence. A separate, independent verifier node is the one piece of the graph engineering discourse I think is genuinely worth the extra design work.
 
-**On the loop-versus-graph framing itself**: I don't think there is a firm line between the two, and I would not spend much effort deciding which side a given system falls on. Mathematically a loop is a graph with a self-loop edge, so one already contains the other. The question worth asking is whether the task needs parallelism or multiple roles. If not, a well-designed loop is enough, and simpler. If so, whatever you call it, you're already doing some form of graph orchestration. "Dynamic workflow," the term Claude Code's own docs use for scripts built on `agent()`/`pipeline()`/`parallel()`<sup>[2]</sup>, is what graph engineering looks like once the topology is expressed as code that branches, forks, and joins at runtime instead of as a diagram.
+**On the loop-versus-graph framing itself**: I would not spend much effort deciding which side a given system falls on, because a graph is not really a rival category to a loop, it is loops composed. A single loop, one agent, one context, is already the simplest possible graph: one node with an edge back to itself. The question worth asking is whether the task needs parallelism or multiple roles. If not, a single well-designed loop is enough, and simpler. If so, you need more than one loop working together, which is what a graph is, whether that coordination is codified in a script or just specified in a markdown file the model reads at runtime. "Dynamic workflow," the term Claude Code's own docs use for scripts built on `agent()`/`pipeline()`/`parallel()`<sup>[2]</sup>, is the codified form: the topology expressed as code that branches, forks, and joins at runtime instead of as a diagram, with the guarantees that only codified coordination gives you.
 
 ## Summary
 
-A graph contains a loop: a graph with a self-loop edge is a loop. Underneath the term are four mechanics: branching, parallel fan-out, cycles, and independent verification. Claude Code's dynamic workflows already run all four. Graph engineering reads as a tidier description of them rather than a new technology.
+A graph is loops composed: a single loop is the simplest graph there is, one node with an edge back to itself, and a large system is several of those loops working together. Underneath the term are four mechanics: branching, parallel fan-out, cycles, and independent verification. Claude Code's dynamic workflows already run all four. Graph engineering reads as a tidier description of that composition rather than a new technology, but the composition itself is what unlocks multi-agent coordination and model tiering that a single loop cannot give you on its own. Guaranteed execution is not automatic: it comes from codifying the graph as a script, not from adding more agents. A graph specified in a markdown file for a model to interpret gets the multiple roles without that guarantee.
 
 From Cherny's and Steinberger's original posts in early June to the "is dead" framing on July 18 to 19, the whole arc spans about six weeks. It's a live, unsettled discussion. As of writing, July 2026, the argument is still going.
 
