@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import GraphEngineering, { frontmatter } from "../../../../content/ai-engineering/graph-engineering.md";
+const updated = String(frontmatter.updated).slice(0, 10);
+---
+
+<BaseLayout title={frontmatter.title} description={frontmatter.summary}>
+  <article class="article">
+    <header class="article-header">
+      <div class="badge-row">
+        <span class="badge blue">Note</span>
+        <span class="badge">{frontmatter.status}</span>
+        <span class="badge">{updated}</span>
+      </div>
+    </header>
+    <GraphEngineering />
+  </article>
+</BaseLayout>

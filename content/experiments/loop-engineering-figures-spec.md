@@ -1,6 +1,6 @@
 # Figure specs: loop engineering section
 
-Three figures for `content/ai-engineering/loop-and-graph-engineering.md`, Section 1.
+Three figures for `content/ai-engineering/loop-engineering.md`, Section 2.
 Written to be handed to a diagramming tool or drawn by hand.
 
 ## Status
@@ -204,7 +204,7 @@ here. And the release gate counts it as unresolved."
 
 ## Figure 3: One turn of a loop (optional)
 
-**Placement**: end of the `/goal` subsection, closing Section 1.
+**Placement**: end of the `/goal` section, closing Section 5.
 
 **Priority**: lowest of the three. The prose already carries this and the figure
 is reinforcement rather than explanation. Build figures 1 and 2 first.

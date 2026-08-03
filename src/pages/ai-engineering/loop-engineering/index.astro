@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import LoopAndGraph, { frontmatter } from "../../../../content/ai-engineering/loop-and-graph-engineering.md";
+import LoopEngineering, { frontmatter } from "../../../../content/ai-engineering/loop-engineering.md";
 const updated = String(frontmatter.updated).slice(0, 10);
 ---
 
@@ -13,6 +13,6 @@ const updated = String(frontmatter.updated).slice(0, 10);
         <span class="badge">{updated}</span>
       </div>
     </header>
-    <LoopAndGraph />
+    <LoopEngineering />
   </article>
 </BaseLayout>

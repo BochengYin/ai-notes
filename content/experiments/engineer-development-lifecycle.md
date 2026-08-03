@@ -34,9 +34,9 @@ definitions, ten of which the script calls. It never calls
 <span class="agent">discovery-router</span>, because v2 replaced that judgment call with a plain
 function.
 
-[Loop Engineering and Graph Engineering](../../ai-engineering/loop-and-graph/)
-makes the case for a script over a markdown file naming the same ten agents.
-This page is what happened when the script met real code.
+[Graph Engineering](../../ai-engineering/graph-engineering/) makes the case for
+a script over a markdown file naming the same ten agents. This page is what
+happened when the script met real code.
 
 ## The design
 
