@@ -1,0 +1,101 @@
+{
+  "canvas": {
+    "width": 640,
+    "height": 280,
+    "fps": 12,
+    "frames": 52
+  },
+  "header": {
+    "title": "FSM Multi-Agent"
+  },
+  "blocks": [
+    {
+      "id": "execute",
+      "kind": "card",
+      "title": "Execute",
+      "x": 30,
+      "y": 100,
+      "w": 120,
+      "h": 60,
+      "title_size": 13,
+      "role": "teal"
+    },
+    {
+      "id": "verify",
+      "kind": "decision",
+      "title": "Pass?",
+      "x": 250,
+      "y": 70,
+      "w": 110,
+      "h": 110,
+      "role": "amber"
+    },
+    {
+      "id": "done",
+      "kind": "card",
+      "title": "Done",
+      "x": 480,
+      "y": 100,
+      "w": 120,
+      "h": 60,
+      "title_size": 13,
+      "role": "clay"
+    }
+  ],
+  "links": [
+    {
+      "src": "execute",
+      "dst": "verify"
+    },
+    {
+      "route": [
+        [
+          360,
+          125
+        ],
+        [
+          480,
+          125
+        ]
+      ],
+      "tag": "pass"
+    },
+    {
+      "route": [
+        [
+          305,
+          180
+        ],
+        [
+          305,
+          230
+        ],
+        [
+          90,
+          230
+        ],
+        [
+          90,
+          160
+        ]
+      ],
+      "tag": "fail",
+      "dashed": true,
+      "stroke": "#8a8072"
+    }
+  ],
+  "motion": {
+    "easing": "in_out_cubic",
+    "routes": [
+      {
+        "link": 0
+      },
+      {
+        "link": 1
+      },
+      {
+        "link": 2
+      }
+    ]
+  }
+}

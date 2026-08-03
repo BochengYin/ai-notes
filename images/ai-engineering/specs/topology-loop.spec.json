@@ -1,0 +1,80 @@
+{
+  "canvas": {
+    "width": 420,
+    "height": 300,
+    "fps": 10,
+    "frames": 48
+  },
+  "header": {
+    "title": "Single-Agent Loop"
+  },
+  "blocks": [
+    {
+      "id": "agent",
+      "kind": "card",
+      "title": "Agent",
+      "x": 150,
+      "y": 110,
+      "w": 130,
+      "h": 70,
+      "title_size": 15,
+      "role": "amber"
+    }
+  ],
+  "links": [
+    {
+      "route": [
+        [
+          280,
+          125
+        ],
+        [
+          360,
+          125
+        ],
+        [
+          360,
+          240
+        ],
+        [
+          150,
+          240
+        ],
+        [
+          150,
+          180
+        ]
+      ],
+      "tag": "loop"
+    }
+  ],
+  "motion": {
+    "easing": "in_out_cubic",
+    "routes": [
+      {
+        "route": [
+          [
+            280,
+            125
+          ],
+          [
+            360,
+            125
+          ],
+          [
+            360,
+            240
+          ],
+          [
+            150,
+            240
+          ],
+          [
+            150,
+            180
+          ]
+        ]
+      }
+    ]
+  }
+}

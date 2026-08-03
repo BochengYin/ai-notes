@@ -1,0 +1,222 @@
+{
+  "style": "flat",
+  "canvas": {
+    "width": 1620,
+    "height": 1020,
+    "fps": 12,
+    "frames": 48
+  },
+  "header": {
+    "title": "The finding ledger",
+    "badge": "STAGE 5",
+    "caption": "A blocked fix piece put findings into fixing, and nothing took them out again."
+  },
+  "blocks": [
+    {
+      "id": "open",
+      "kind": "card",
+      "title": "open",
+      "detail": "reported\nnot yet fixed",
+      "x": 90,
+      "y": 330,
+      "w": 200,
+      "h": 125,
+      "role": "teal",
+      "title_size": 20,
+      "detail_size": 14
+    },
+    {
+      "id": "fixing",
+      "kind": "card",
+      "title": "fixing",
+      "detail": "a fix piece is\nrunning for it",
+      "x": 450,
+      "y": 330,
+      "w": 200,
+      "h": 125,
+      "role": "clay",
+      "title_size": 20,
+      "detail_size": 14
+    },
+    {
+      "id": "retest",
+      "kind": "card",
+      "title": "ready_for_retest",
+      "detail": "fix landed, closure check\npassed by exit code",
+      "x": 810,
+      "y": 330,
+      "w": 270,
+      "h": 125,
+      "role": "teal",
+      "title_size": 18,
+      "detail_size": 14
+    },
+    {
+      "id": "pending",
+      "kind": "card",
+      "title": "resolved_pending_check",
+      "detail": "no reviewer reproduced it\nclosure check not run yet",
+      "x": 1240,
+      "y": 330,
+      "w": 300,
+      "h": 125,
+      "role": "teal",
+      "title_size": 17,
+      "detail_size": 14
+    },
+    {
+      "id": "resolved",
+      "kind": "card",
+      "title": "resolved",
+      "detail": "closure check\npassed. done",
+      "x": 1290,
+      "y": 670,
+      "w": 200,
+      "h": 125,
+      "role": "plum",
+      "title_size": 20,
+      "detail_size": 14
+    },
+    {
+      "id": "waived",
+      "kind": "card",
+      "title": "waived",
+      "detail": "set aside, with a reason\nthe gate accepts it as\nterminal. nothing sets it",
+      "x": 900,
+      "y": 670,
+      "w": 230,
+      "h": 125,
+      "role": "muted",
+      "title_size": 20,
+      "detail_size": 13
+    },
+    {
+      "id": "deadend",
+      "kind": "card",
+      "title": "Dead end",
+      "detail": "A blocked fix piece left its findings\nhere. New fix pieces are generated\nonly from open. A reappearing finding\nis not reset out of fixing. And the gate\ncounts fixing as unresolved. One\nblocked piece in round 1 made the\nwhole run unpassable.",
+      "x": 370,
+      "y": 640,
+      "w": 430,
+      "h": 230,
+      "role": "clay",
+      "title_size": 19,
+      "detail_size": 14
+    },
+    {
+      "id": "t_fix",
+      "kind": "tag",
+      "title": "the transition that was missing",
+      "x": 210,
+      "y": 572,
+      "w": 320,
+      "h": 20,
+      "size": 14,
+      "bold": true,
+      "align": "left",
+      "color": "#ea580c"
+    },
+    {
+      "id": "t_regression",
+      "kind": "tag",
+      "title": "regression: a later round reproduces it, even from resolved",
+      "x": 470,
+      "y": 908,
+      "w": 620,
+      "h": 22,
+      "size": 15,
+      "bold": false,
+      "align": "left",
+      "color": "#6b7280"
+    },
+    {
+      "id": "t_exit",
+      "kind": "tag",
+      "title": "exit code 0",
+      "x": 1412,
+      "y": 545,
+      "w": 150,
+      "h": 20,
+      "size": 13,
+      "bold": false,
+      "align": "left",
+      "color": "#6b7280"
+    }
+  ],
+  "links": [
+    {
+      "src": "open",
+      "dst": "fixing",
+      "tag": "fix piece created"
+    },
+    {
+      "src": "fixing",
+      "dst": "retest",
+      "tag": "piece completed"
+    },
+    {
+      "src": "retest",
+      "dst": "pending",
+      "tag": "not reproduced"
+    },
+    {
+      "route": [
+        [1390, 455],
+        [1390, 670]
+      ]
+    },
+    {
+      "route": [
+        [190, 330],
+        [190, 262],
+        [1390, 262],
+        [1390, 330]
+      ],
+      "tag": "not reproduced"
+    },
+    {
+      "route": [
+        [490, 455],
+        [490, 545],
+        [190, 545],
+        [190, 455]
+      ],
+      "tag": "piece blocked",
+      "dashed": true,
+      "stroke": "#ea580c",
+      "weight": 3
+    },
+    {
+      "route": [
+        [1390, 795],
+        [1390, 940],
+        [40, 940],
+        [40, 392],
+        [90, 392]
+      ]
+    },
+    {
+      "route": [
+        [615, 640],
+        [615, 462]
+      ],
+      "arrow": false,
+      "dashed": true,
+      "stroke": "#f0a8a8",
+      "weight": 2
+    }
+  ],
+  "motion": {
+    "ink_color": "#2f5f8f",
+    "easing": "in_out_cubic",
+    "routes": [
+      { "link": 0 },
+      { "link": 5 },
+      { "link": 1 },
+      { "link": 2 },
+      { "link": 4 },
+      { "link": 3 },
+      { "link": 6 }
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "canvas": {
+    "width": 640,
+    "height": 330,
+    "fps": 10,
+    "frames": 48
+  },
+  "header": {
+    "title": "DAG Multi-Agent"
+  },
+  "blocks": [
+    {
+      "id": "planner",
+      "kind": "card",
+      "title": "Planner",
+      "x": 30,
+      "y": 150,
+      "w": 110,
+      "h": 60,
+      "title_size": 13,
+      "role": "teal"
+    },
+    {
+      "id": "w1",
+      "kind": "card",
+      "title": "W1",
+      "x": 260,
+      "y": 80,
+      "w": 90,
+      "h": 55,
+      "title_size": 13,
+      "role": "amber"
+    },
+    {
+      "id": "w2",
+      "kind": "card",
+      "title": "W2",
+      "x": 260,
+      "y": 150,
+      "w": 90,
+      "h": 55,
+      "title_size": 13,
+      "role": "amber"
+    },
+    {
+      "id": "w3",
+      "kind": "card",
+      "title": "W3",
+      "x": 260,
+      "y": 220,
+      "w": 90,
+      "h": 55,
+      "title_size": 13,
+      "role": "amber"
+    },
+    {
+      "id": "join",
+      "kind": "card",
+      "title": "Join",
+      "x": 500,
+      "y": 150,
+      "w": 110,
+      "h": 60,
+      "title_size": 13,
+      "role": "clay"
+    }
+  ],
+  "links": [
+    {
+      "src": "planner",
+      "dst": "w1"
+    },
+    {
+      "src": "planner",
+      "dst": "w2"
+    },
+    {
+      "src": "planner",
+      "dst": "w3"
+    },
+    {
+      "src": "w1",
+      "dst": "join"
+    },
+    {
+      "src": "w2",
+      "dst": "join"
+    },
+    {
+      "src": "w3",
+      "dst": "join"
+    }
+  ],
+  "motion": {
+    "easing": "in_out_cubic",
+    "routes": [
+      {
+        "link": 0
+      },
+      {
+        "link": 1
+      },
+      {
+        "link": 2
+      },
+      {
+        "link": 3
+      },
+      {
+        "link": 4
+      },
+      {
+        "link": 5
+      }
+    ]
+  }
+}

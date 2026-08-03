@@ -1,0 +1,373 @@
+{
+  "canvas": {
+    "width": 1260,
+    "height": 380,
+    "fps": 10,
+    "frames": 60
+  },
+  "header": {
+    "title": "Build Each Task Piece"
+  },
+  "blocks": [
+    {
+      "id": "take-next",
+      "kind": "card",
+      "title": "Take\nnext task",
+      "x": 20,
+      "y": 196,
+      "w": 110,
+      "h": 90,
+      "title_size": 11,
+      "role": "teal"
+    },
+    {
+      "id": "write-code",
+      "kind": "card",
+      "title": "Write\ncode",
+      "x": 170,
+      "y": 196,
+      "w": 110,
+      "h": 90,
+      "title_size": 11,
+      "role": "teal"
+    },
+    {
+      "id": "unit-tests",
+      "kind": "card",
+      "title": "Targeted\nunit tests",
+      "x": 350,
+      "y": 118,
+      "w": 130,
+      "h": 55,
+      "title_size": 10,
+      "role": "amber"
+    },
+    {
+      "id": "lint-checks",
+      "kind": "card",
+      "title": "Lint +\ntype checks",
+      "x": 350,
+      "y": 196,
+      "w": 130,
+      "h": 55,
+      "title_size": 10,
+      "role": "amber"
+    },
+    {
+      "id": "regression",
+      "kind": "card",
+      "title": "Regression\ntests",
+      "x": 350,
+      "y": 274,
+      "w": 130,
+      "h": 55,
+      "title_size": 10,
+      "role": "amber"
+    },
+    {
+      "id": "checks-pass",
+      "kind": "decision",
+      "title": "Piece\nchecks pass?",
+      "x": 545,
+      "y": 173,
+      "w": 120,
+      "h": 105,
+      "role": "amber"
+    },
+    {
+      "id": "mark-complete",
+      "kind": "card",
+      "title": "Mark piece\ncomplete",
+      "x": 730,
+      "y": 196,
+      "w": 130,
+      "h": 70,
+      "title_size": 10,
+      "role": "teal"
+    },
+    {
+      "id": "more-pieces",
+      "kind": "decision",
+      "title": "More task\npieces?",
+      "x": 925,
+      "y": 165,
+      "w": 110,
+      "h": 120,
+      "role": "clay"
+    },
+    {
+      "id": "completed-set",
+      "kind": "card",
+      "title": "Completed\nchange set",
+      "x": 1090,
+      "y": 196,
+      "w": 130,
+      "h": 70,
+      "title_size": 10,
+      "role": "clay"
+    },
+    {
+      "id": "lbl_8",
+      "kind": "tag",
+      "title": "no - fix",
+      "x": 382.5,
+      "y": 103.0,
+      "w": 42,
+      "h": 14,
+      "size": 12,
+      "bold": false,
+      "align": "center",
+      "color": "#6b7280"
+    }
+  ],
+  "links": [
+    {
+      "src": "take-next",
+      "dst": "write-code"
+    },
+    {
+      "src": "write-code",
+      "dst": "unit-tests"
+    },
+    {
+      "src": "write-code",
+      "dst": "lint-checks"
+    },
+    {
+      "src": "write-code",
+      "dst": "regression"
+    },
+    {
+      "src": "unit-tests",
+      "dst": "checks-pass"
+    },
+    {
+      "src": "lint-checks",
+      "dst": "checks-pass"
+    },
+    {
+      "src": "regression",
+      "dst": "checks-pass"
+    },
+    {
+      "route": [
+        [
+          665,
+          221
+        ],
+        [
+          730,
+          226
+        ]
+      ],
+      "tag": "yes"
+    },
+    {
+      "route": [
+        [
+          605,
+          173
+        ],
+        [
+          605,
+          143
+        ],
+        [
+          225,
+          143
+        ],
+        [
+          225,
+          196
+        ]
+      ],
+      "dashed": true,
+      "stroke": "#8a8072"
+    },
+    {
+      "src": "mark-complete",
+      "dst": "more-pieces"
+    },
+    {
+      "route": [
+        [
+          980,
+          165
+        ],
+        [
+          980,
+          90
+        ],
+        [
+          75,
+          90
+        ],
+        [
+          75,
+          196
+        ]
+      ],
+      "tag": "yes - next piece"
+    },
+    {
+      "route": [
+        [
+          1035,
+          225
+        ],
+        [
+          1090,
+          226
+        ]
+      ],
+      "tag": "no"
+    }
+  ],
+  "motion": {
+    "easing": "in_out_cubic",
+    "routes": [
+      {
+        "route": [
+          [
+            75,
+            241
+          ],
+          [
+            225,
+            241
+          ]
+        ],
+        "fork": "split1",
+        "phase": "trunk"
+      },
+      {
+        "route": [
+          [
+            280,
+            241
+          ],
+          [
+            350,
+            180
+          ],
+          [
+            415,
+            145
+          ]
+        ],
+        "fork": "split1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            280,
+            241
+          ],
+          [
+            350,
+            223
+          ],
+          [
+            415,
+            223
+          ]
+        ],
+        "fork": "split1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            280,
+            241
+          ],
+          [
+            350,
+            280
+          ],
+          [
+            415,
+            301
+          ]
+        ],
+        "fork": "split1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            415,
+            145
+          ],
+          [
+            480,
+            160
+          ],
+          [
+            545,
+            205
+          ]
+        ],
+        "fork": "merge1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            480,
+            223
+          ],
+          [
+            545,
+            225
+          ]
+        ],
+        "fork": "merge1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            415,
+            301
+          ],
+          [
+            480,
+            280
+          ],
+          [
+            545,
+            245
+          ]
+        ],
+        "fork": "merge1",
+        "phase": "branch"
+      },
+      {
+        "route": [
+          [
+            665,
+            221
+          ],
+          [
+            730,
+            226
+          ]
+        ],
+        "fork": "merge1",
+        "phase": "trunk"
+      }
+    ],
+    "forks": {
+      "split1": {
+        "at_progress": 0.25,
+        "mode": "split"
+      },
+      "merge1": {
+        "at_progress": 0.75,
+        "mode": "merge"
+      }
+    }
+  }
+}
