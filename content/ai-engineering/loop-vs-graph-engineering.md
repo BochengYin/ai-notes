@@ -326,17 +326,6 @@ I plan to open-source the Engineer Development Lifecycle, along with the synthet
 - Four of five tickets satisfied every acceptance criterion in round one, then spent three more rounds fixing code the fix loop had itself introduced.
 - Correcting that cut token spend on one ticket by 80 percent and took it from blocked to passing.
 
-**Software is becoming a commodity. The real product is the workflow.**
-
-Being able to write working code will stop being what makes one engineer better than another, because almost everyone directs a model to write it now. The output still differs: an experienced engineer gets better code out of the same model, because the person is the one accountable for what ships. That experience can go into the workflow itself.
-
-- Taste about code.
-- A view on how the system should fit together.
-- An understanding of what the business actually needs.
-- Guardrails around the mistakes models keep making.
-
-I think that is where an engineer's value will sit. Checking whether the workflow actually works, and improving it, will become a core part of the job, at least until AGI arrives and models can improve themselves.
-
 The full account is in [Engineer Development Lifecycle](../../experiments/engineer-development-lifecycle/).
 
 A graph forces four decisions that a loop does not. The rest of this section is those four.
@@ -428,6 +417,19 @@ Pulling the sections above together, here's a sequence of questions worth asking
 A graph contains a loop: a graph with a self-loop edge is a loop. Underneath the term are four mechanics: branching, parallel fan-out, cycles, and independent verification. Claude Code's dynamic workflows already run all four. Graph engineering reads as a tidier description of them rather than a new technology.
 
 From Cherny's and Steinberger's original posts in early June to the "is dead" framing on July 18 to 19, the whole arc spans about six weeks. It's a live, unsettled discussion. As of writing, July 2026, the argument is still going.
+
+Building the Engineer Development Lifecycle changed what I thought the hard part was. Getting working code out of a model took almost no effort. Getting a system I could trust to run without me was the whole job.
+
+**Software is becoming a commodity. The real product is the workflow.**
+
+Being able to write working code will stop being what makes one engineer better than another, because almost everyone directs a model to write it now. The output still differs: an experienced engineer gets better code out of the same model, because the person is the one accountable for what ships. That experience can go into the workflow itself.
+
+- Taste about code.
+- A view on how the system should fit together.
+- An understanding of what the business actually needs.
+- Guardrails around the mistakes models keep making.
+
+I think that is where an engineer's value will sit. Checking whether the workflow actually works, and improving it, will become a core part of the job, at least until AGI arrives and models can improve themselves.
 
 ## One caveat
 
