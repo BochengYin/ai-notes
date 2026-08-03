@@ -1,7 +1,7 @@
 # Daemonized trigger
 
 A resident agent process, rendered by the `flowchart-gif-maker` skill. Used in
-`content/ai-engineering/loop-and-graph-engineering.md`, Section 1, as the third
+`content/ai-engineering/loop-engineering.md`, Section 2, as the third
 of three trigger shapes alongside `../scheduled-trigger/` and
 `../event-driven-trigger/`.
 

@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="What has to sit around a model for a loop to run unattended. The three trigger shapes, state that outlives the run, verification whose evidence comes from outside the producer, and a stop rule that covers getting stuck as well as getting done."><link rel="icon" type="image/svg+xml" href="/ai-notes/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/ai-notes/favicon-32.png"><link rel="apple-touch-icon" href="/ai-notes/apple-touch-icon.png"><title>Loop Engineering | AI Notes</title><link rel="stylesheet" href="/ai-notes/_astro/index.BPjPLcRH.css"></head> <body> <div class="site-shell"> <header class="site-header"> <a class="brand" href="/ai-notes/"> <span class="brand-mark">AI</span> <span> <strong>AI Notes</strong> <small>Notes for practical AI builders</small> </span> </a> <nav class="site-nav" aria-label="Main navigation"> <a href="/ai-notes/agentic-coding/">Agentic Coding</a> <a href="/ai-notes/ai-engineering/">AI Engineering</a> <a href="/ai-notes/experiments/">Experiments</a> </nav> </header> <main>  <article class="article"> <header class="article-header"> <div class="badge-row"> <span class="badge blue">Note</span> <span class="badge">active</span> <span class="badge">2026-08-03</span> </div> </header> <h1 id="loop-engineering">Loop Engineering</h1>
+<h2 id="background-where-the-term-came-from">Background: where the term came from</h2>
+<p>It started with a clip of Claude Code lead Boris Cherny, from a talk that circulated on X<sup>[1]</sup>:</p>
+<figure>
+  <img src="../../images/ai-engineering/cherny-loops-clip.jpg" alt="Video still of Boris Cherny speaking on stage, mid-gesture, with the on-screen caption reading &#x27;anymore. I have loops&#x27; behind him.">
+</figure>
+<blockquote>
+<p>I don’t prompt Claude anymore. I have loops prompting Claude and figuring what to do.</p>
+</blockquote>
+<p>The wording is secondhand, transcribed from the clip’s on-screen captions; I have not found a primary dated source for the talk itself.</p>
+<p>Then on June 8, OpenClaw creator Peter Steinberger posted:</p>
+<figure>
+  <img src="../../images/ai-engineering/steinberger-loops-tweet.jpg" alt="Peter Steinberger (@steipete) tweet from June 8: &#x27;Here&#x27;s your monthly reminder that you shouldn&#x27;t be prompting coding agents anymore. You should be designing loops that prompt your agents.&#x27; 1.8K replies, 2.8K reposts, 19K likes, 8.4M views.">
+</figure>
+<p>Cherny’s and Steinberger’s lines together are the source of the term “Loop Engineering.”</p>
+<figure>
+  <img src="../../images/ai-engineering/evolution-of-ai-engineering.jpg" alt="The evolution of AI engineering, drawn as five stacked layers under the subtitle &#x27;From instructing models to orchestrating complex systems&#x27;. 01 Prompt Engineering: design instructions, constraints, and output format; solves task specification. 02 Context Engineering: curate the information available at each model call; solves relevant grounding. 03 Harness Engineering: build the runtime for tools, state, permissions, and recovery; solves safe action and state. 04 Loop Engineering: design feedback, verification, retries, and stopping rules; solves reliable completion. 05 Graph Engineering: make routing, branches, joins, and parallel execution explicit; solves coordination and control. Below the stack, an arrow points down to a question mark, where a sixth layer would go.">
+</figure>
+<p>AI terminology keeps turning over because each new term picks up where the last one left off and tackles a slightly harder problem. The older term still works. Each layer extends the one below it.</p>
+<p>Loop engineering is layer 04. Layer 05, and the naming fight that produced it a month later, is a separate note: <a href="../graph-engineering/">Graph Engineering</a>.</p>
+<h3 id="the-layers-keep-evolving-the-ask-stays-the-same">The layers keep evolving. The ask stays the same.</h3>
+<p>Implement these AI workflows in a more automated, more rigorous way, to free up more productivity.</p>
+<h2 id="1-what-a-loop-is-made-of">1. What a loop is made of</h2>
+<p>A loop that runs unattended has six parts:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>trigger → context → act → observe → state → check</span></span>
+<span class="line"><span>             ▲                                 │</span></span>
+<span class="line"><span>             └─────────────────────────────────┘</span></span>
+<span class="line"><span>                      still work to do</span></span></code></pre>
+<p>Context, act and observe are what a model already does on its own inside a
+single run. The other three have to be built around it, and they are the rest of
+this note: what fires the trigger, what state survives between runs, and what
+the check tests before it calls the loop done or stuck.</p>
+<h2 id="2-moving-the-trigger-outside-the-human">2. Moving the trigger outside the human</h2>
+<p>A single agent run already loops. It reasons, acts, reads what came back, and
+goes again until it decides the task is done. What the posts above are asking is
+who starts that run. While a person is the one typing, the loop moves at the
+speed of that person’s attention and stops when they walk away. Handing that job
+to something else takes three shapes.</p>
+<p><strong>Scheduled.</strong> A cron expression fires the same prompt on a clock. Every
+thirty minutes, check the repo’s open GitHub issues; if a new one arrived,
+hand it to an agent and let it attempt a fix. The agent does not need to know
+it is running on a schedule. It just receives a prompt, at 9am, or every half
+hour, or on weekdays only.</p>
+<figure>
+  <a href="../../images/ai-engineering/scheduled-trigger/scheduled-trigger.png" target="_blank" rel="noopener">
+    <img src="../../images/ai-engineering/scheduled-trigger/scheduled-trigger-inline.gif" alt="A scheduled agent loop with two decision points. Cron, labelled with the expression */30 * * * * and &#x27;fires on a clock&#x27;, connects to Check issues (&#x27;read open GitHub issues&#x27;) along an edge tagged &#x27;every 30 min&#x27;. Check issues leads to a diamond labelled &#x27;Eligible?&#x27;. Its &#x27;high risk&#x27; branch drops to a red card reading &#x27;Hand to a human, high risk, not auto-fixed&#x27;, ending that path. Its &#x27;low risk&#x27; branch continues to Execute (&#x27;agent attempts the fix&#x27;), then to a second diamond labelled &#x27;Meets AC?&#x27;. From that diamond, a &#x27;fail, try again&#x27; edge loops back along the top into Execute, and a &#x27;pass&#x27; edge drops to Done (&#x27;criteria met, open a PR&#x27;).">
+  </a>
+  <figcaption>Click to open the static version. Two things a scheduled loop needs beyond a trigger: a gate that decides whether this item should be touched at all, and a verification step whose failure path routes back into the work rather than forward to done.</figcaption>
+</figure>
+<p><strong>Event-driven.</strong> Instead of asking “is there anything to do” on a clock,
+something external says “there is something to do” the moment it happens. A
+webhook is the usual shape: an outside system posts to an endpoint, and the
+arrival of that request is the trigger.</p>
+<p>Claude Tag, Anthropic’s @Claude in Slack, is a working example of an
+event-driven trigger<sup>[2]</sup>. The trigger is a mention. Its documented session flow reads:</p>
+<ol>
+<li>You @mention Claude with a coding request.</li>
+<li>Claude analyzes the message and detects coding intent.</li>
+<li>A Claude Code session is created on the web.</li>
+<li>Claude posts progress updates back to the Slack thread as work proceeds.</li>
+<li>On completion it @mentions you with a summary and action buttons.</li>
+<li>You click through to the full transcript, or open a pull request.</li>
+</ol>
+<p>Nothing polls. A message lands in a channel, and that arrival is what starts
+the work. The bug report in Slack and the agent fixing it are the same event,
+seconds apart.</p>
+<figure>
+  <a href="../../images/ai-engineering/event-driven-trigger/event-driven-trigger.png" target="_blank" rel="noopener">
+    <img src="../../images/ai-engineering/event-driven-trigger/event-driven-trigger-inline.gif" alt="An event-driven agent run. A Slack thread, where a teammate reports a bug, leads along an edge tagged &#x27;someone types it&#x27; to an @Claude card labelled &#x27;the mention is the trigger&#x27;. That reaches a diamond labelled &#x27;Coding task?&#x27;. Its &#x27;no&#x27; branch drops to Chat reply (&#x27;answered in thread, no session opened&#x27;). Its &#x27;yes&#x27; branch continues to Session (&#x27;created on the web, reads thread for context&#x27;), then Work (&#x27;attempts the change&#x27;), then down to &#x27;@mentions you&#x27; (&#x27;summary and a PR button&#x27;). A return edge runs along the top of the diagram from Work all the way back to the Slack thread, tagged &#x27;progress updates&#x27;.">
+  </a>
+  <figcaption>Click to open the static version. Compare the entry point with the scheduled diagram above: the run starts outside the boundary and reports back to where it came from, which is something a clock has no equivalent for.</figcaption>
+</figure>
+<p><strong>Daemonized.</strong> A daemon is a program that runs continuously in the
+background, detached from any terminal session, with no user attached to it. On
+Unix systems the name is conventional, the trailing <code>d</code> in <code>sshd</code>, <code>crond</code>,
+<code>dockerd</code>. The defining properties are that it starts without anyone launching
+it by hand, it keeps running after you log out, and something supervises it so
+it comes back if it dies.</p>
+<p>A daemonized agent is the same idea: a long-lived process that stays resident,
+watches something, and acts when what it watches changes. The difference from
+cron is continuity. Cron starts a fresh run and exits; a daemon stays up and
+holds state between events.</p>
+<figure>
+  <a href="../../images/ai-engineering/daemon-trigger/daemon-trigger.png" target="_blank" rel="noopener">
+    <img src="../../images/ai-engineering/daemon-trigger/daemon-trigger-inline.gif" alt="A daemonized agent loop with no exit. A Supervisor card, labelled &#x27;systemd or launchd, brings it back&#x27;, connects along an edge tagged &#x27;starts at boot&#x27; to Daemon (&#x27;stays resident, no terminal attached&#x27;). Daemon leads to Watch (&#x27;a queue, a file tree, a build status&#x27;), which leads to a diamond labelled &#x27;Changed?&#x27;. From the diamond&#x27;s top, an edge tagged &#x27;nothing yet&#x27; loops back along the top of the diagram into Watch. The diamond&#x27;s &#x27;yes&#x27; branch continues to Act (&#x27;agent handles what changed&#x27;), which drops to State (&#x27;what it already saw, kept between events&#x27;), and from State an edge tagged &#x27;next event&#x27; runs left along the bottom and back up into Watch. Separately, an edge tagged &#x27;if it dies&#x27; drops from Daemon to a red card reading &#x27;Process dies, crash, OOM, reboot&#x27;, and from there an edge tagged &#x27;restarted&#x27; returns to Supervisor. No path in the diagram terminates.">
+  </a>
+  <figcaption>Click to open the static version. Compare the right-hand edge with the scheduled diagram: that one ends at Done, and this one has no Done at all. Every path returns to Watch, including the one where nothing happened, which is what staying resident looks like drawn out.</figcaption>
+</figure>
+<p>The three are not exclusive. A daemon can host the scheduler that fires the
+cron jobs, and can also be what receives the webhook.</p>
+<p>Which of these Claude Code already provides decides what you can build today. The
+scheduled shape is the one Claude Code hands you directly: <code class="cmd">/schedule</code> runs a
+prompt as a cloud agent on a recurring schedule, without your machine needing to
+be awake for it. For a webhook you
+supply the receiving end yourself, or use something like Claude Tag that
+already has one.</p>
+<h2 id="3-the-trigger-fires-now-what-stops-it-going-wrong">3. The trigger fires. Now what stops it going wrong?</h2>
+<p>A trigger on its own gives you an agent that starts. It gives you nothing that
+decides whether it should have started, what it is allowed to touch, or whether
+what it produced is any good. That is the orchestrator’s job, and it can live in
+several places: the agent harness, a Stop hook that fires after every turn, the
+scheduler that started the run, or, once the work spans many subagents, a
+workflow script<sup>[3]</sup>. That last one is the most explicit, so it is the
+one worth spelling out.</p>
+<p>A workflow is a script. The model still does the judgment inside each step, and
+the script decides three things that the model does not:</p>
+<ul>
+<li><strong>Constraints.</strong> Which agent runs, in what order, with which tools, at which
+model tier, with how many retries. A read-only reviewer that tries to patch
+the bug it just found gets a failed tool call, because its tool list has no
+<code>Write</code> in it, whatever its prompt says.</li>
+<li><strong>Whether to execute at all.</strong> A trigger firing does not mean work should
+happen. The script can look at the incoming <strong>state</strong> and decide this run
+has nothing to do, or that a precondition is unmet, and stop before
+spending anything.</li>
+<li><strong>Verification, which is evaluation under another name.</strong> Something has to
+decide whether the result is correct. A producer reviewing its own work is
+the weakest form of that, and a loop you can walk away from is one where the
+deciding evidence comes from somewhere else: another agent, or a command’s
+exit code.</li>
+</ul>
+<p>Verification is the reason a workflow beats a prompt that says “and then check
+your work.” A prompt asking a model to check itself is still one model, one
+pass, marking its own homework. <strong>A workflow can route the checking to a
+different agent with different tools, or to something that is not a model at
+all.</strong> Run a command, read the exit code, and let the script decide what that
+exit code means. No amount of confident prose from an agent changes an exit
+code.</p>
+<p>Splitting the work across several such agents, each with its own model, context
+and tool list, is where a loop turns into a graph, and that is the subject of
+the <a href="../graph-engineering/">Graph Engineering</a> note.</p>
+<h2 id="4-state-how-the-loop-knows-where-it-is">4. State: how the loop knows where it is</h2>
+<p>State is what turns a sequence of steps into something that can loop correctly:
+a recorded status for each unit of work that decides which stage it goes to
+next.</p>
+<p>Every loop already has state of some kind, held in the conversation history or
+in a variable that lives as long as the process. Both die with the run. Without
+a status written down somewhere that outlives it, a loop can repeat but cannot
+tell a unit of work that finished from one that was never attempted, so it has
+nothing to route on and nothing for a stop condition to test. With it, the loop
+reads each item’s status and routes on that: back for a fix, forward to done, or
+held at the gate.</p>
+<p>The Engineer Development Lifecycle experiment carries two things worth reading
+before you design a state model of your own.</p>
+<ul>
+<li><strong>The implementation.</strong> A ledger of review findings that survives across
+rounds, where each entry’s state decides what happens next: only <code>open</code>
+entries generate fix tasks, and the release gate refuses to proceed while
+anything actionable sits in a non-terminal state.</li>
+<li><strong>A bug we hit because one state was underspecified.</strong> A finding goes into
+<code>fixing</code> when a fix starts on it. We never wrote down how it gets out. So a
+fix that failed in round one left its findings sitting in <code>fixing</code>, and there
+they stayed. No new fix task ever picked them up, because fix tasks only come
+from <code>open</code>. And the run could never finish, because the gate waits on
+anything still sitting in <code>fixing</code>. The last three rounds ran and changed
+nothing.</li>
+</ul>
+<p>Both are in <a href="../../experiments/engineer-development-lifecycle/">Engineer Development
+Lifecycle</a>.</p>
+<h2 id="5-goal-a-loop-with-an-acceptance-criterion">5. <code class="cmd">/goal</code>: a loop with an acceptance criterion</h2>
+<p>The technique behind this has been circulating since mid-2025 as the Ralph
+loop, Geoffrey Huntley’s name for the smallest version of it:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F97583">while</span><span style="color:#79B8FF"> :</span><span style="color:#E1E4E8">; </span><span style="color:#F97583">do</span><span style="color:#B392F0"> cat</span><span style="color:#9ECBFF"> PROMPT.md</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> claude-code</span><span style="color:#E1E4E8"> ; </span><span style="color:#F97583">done</span></span></code></pre>
+<p>Re-run the same prompt forever and let the work converge. Huntley is explicit
+that nothing inside it decides when to stop. You watch it, and at some point it
+becomes “a matter of taste” whether to reset and start it
+again<sup>[4]</sup>.</p>
+<p>Some people go looking for it under <code class="cmd">/loop</code>, so it is worth saying plainly: the
+command that carries the Ralph loop into Claude Code is <code class="cmd">/goal</code>. <code class="cmd">/loop</code> is a
+scheduler, for polling a deployment or babysitting a PR on a time
+interval<sup>[5]</sup>.</p>
+<p>Claude Code and Codex both shipped a version of it as <code class="cmd">/goal</code>: the same idea
+of working on without another human prompt, with a definition of done attached,
+named after the definition rather than after the repetition. You state an
+acceptance criterion in plain language, and the agent keeps working until it is
+met.</p>
+<p>The execution models differ.</p>
+<ul>
+<li><strong>Ralph runs at the process level.</strong> The shell starts a fresh <code>claude-code</code>
+on every iteration, so the only thing crossing from one to the next is what
+the last one left on disk. The <code>PROMPT.md</code> in the one-liner above is exactly
+that: the file is what the loop has in place of a memory.</li>
+<li><strong><code class="cmd">/goal</code> runs at the turn level, inside one session.</strong> When the condition
+is not met it starts another turn instead of returning control to you, and
+the conversation so far is what both the next turn and the evaluator read.
+Resume a session with a goal still active and the condition carries over,
+while the turn count, timer, and token baseline all reset<sup>[6]</sup>.</li>
+</ul>
+<p>Claude Code and Codex differ on who gets to say the condition is met, and Claude
+Code’s docs state the design intent outright: completion is <strong>“decided by a
+fresh model rather than the one doing the work.”</strong></p>
+<blockquote>
+<p><code class="cmd">/goal</code> is a wrapper around a session-scoped prompt-based Stop hook. Each
+time Claude finishes a turn, <strong>Claude Code sends the condition and the
+conversation so far to your configured small fast model</strong>, which defaults to
+Haiku on the Claude API; on a third-party provider, check your provider page
+for the platform’s default. The model answers yes or no and gives a short
+reason.</p>
+<ul>
+<li><strong>No</strong>: Claude keeps working and takes the reason as guidance for the next turn.</li>
+<li><strong>Yes</strong>: Claude Code clears the goal and records an achieved entry in the transcript.</li>
+</ul>
+<p>Quoted from Claude Code’s documentation, <a href="https://code.claude.com/docs/en/goal#how-evaluation-works">How evaluation
+works</a><sup>[6]</sup>,
+emphasis mine.</p>
+</blockquote>
+<p>Codex’s page, read end to end, never says whether a different model does the
+evaluating<sup>[7]</sup>, which is the question independent verification turns
+on, and the <a href="../graph-engineering/">Graph Engineering</a> note takes that up.</p>
+<p>That evaluator does not call tools, so an acceptance criterion only works if
+the agent’s own output can demonstrate it. The same documentation gives the
+shape of one that holds up across many turns:</p>
+<blockquote>
+<ul>
+<li><strong>One measurable end state</strong>: a test result, a build exit code, a file count, an empty queue</li>
+<li><strong>A stated check</strong>: how Claude should prove it, such as “<code>npm test</code> exits 0” or “<code>git status</code> is clean”</li>
+<li><strong>Constraints that matter</strong>: anything that must not change on the way there, such as “no other test file is modified”</li>
+</ul>
+<p>Quoted from Claude Code’s documentation, <a href="https://code.claude.com/docs/en/goal#write-an-effective-condition">Write an effective
+condition</a><sup>[6]</sup>.</p>
+</blockquote>
+<p><code class="cmd">/goal</code> is loop engineering in one command. Something starts the work, the
+work happens, something checks it against a stated criterion, and something
+decides whether to go around again.</p>
+<h2 id="6-the-condition-that-never-gets-met">6. The condition that never gets met</h2>
+<p>Every stop rule above answers “when is it done.” A loop running unattended also
+needs an answer to “when do we admit it is stuck,” because the interesting
+failure here is a quiet one: the loop keeps taking turns, keeps spending, and
+gets no closer.</p>
+<p><code class="cmd">/goal</code> handles this by folding the bound into the condition itself:</p>
+<blockquote>
+<p>To bound how long a goal runs, include a turn or time clause in the condition,
+such as <code>or stop after 20 turns</code>. Claude reports progress against that clause
+each turn and the evaluator judges it from the conversation.</p>
+<p>Quoted from Claude Code’s documentation, <a href="https://code.claude.com/docs/en/goal#write-an-effective-condition">Write an effective
+condition</a><sup>[6]</sup>.</p>
+</blockquote>
+<p>That is one bound, on turns. A loop that touches anything outside itself wants
+two more, and both are cheap to write down:</p>
+<ul>
+<li><strong>A no-progress rule.</strong> Two rounds that change nothing count as stuck, even
+when neither of them failed.</li>
+<li><strong>An escalation path.</strong> When a bound trips, something other than silence has
+to happen: a message, a halted run, the item handed back to a person.</li>
+</ul>
+<p>The <code>fixing</code> bug above is what a missing no-progress rule costs on real work.
+The last three rounds ran, changed nothing, and no rule in the pipeline could
+notice. Caps on cost and agent count are the other half of this, and they sit
+in the <a href="../graph-engineering/">Graph Engineering</a> note under convergence.</p>
+<hr>
+<h3 id="references">References</h3>
+<ol>
+<li>Rahul (<a href="https://x.com/sairahul1/status/2064279904989147577">@sairahul1</a>), the X post that circulated the Cherny clip</li>
+<li>Claude Code Docs, <a href="https://code.claude.com/docs/en/slack">Claude Code in Slack</a></li>
+<li>Claude Code Docs, <a href="https://code.claude.com/docs/en/workflows">Orchestrate subagents at scale with dynamic workflows</a></li>
+<li>Geoffrey Huntley, <a href="https://ghuntley.com/ralph/">Ralph Wiggum as a “software engineer”</a>, 14 July 2025</li>
+<li>Claude Code Docs, <a href="https://code.claude.com/docs/en/scheduled-tasks">Run prompts on a schedule</a></li>
+<li>Claude Code Docs, <a href="https://code.claude.com/docs/en/goal"><code>/goal</code></a></li>
+<li>OpenAI Cookbook, <a href="https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex">Using Goals in Codex</a></li>
+</ol> </article>  </main> </div> </body></html>
