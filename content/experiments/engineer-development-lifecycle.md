@@ -48,7 +48,7 @@ use them.
   <a href="../../images/ai-engineering/edl-six-patterns-static.jpg" target="_blank" rel="noopener">
     <img src="../../images/ai-engineering/edl-six-patterns-static.jpg" alt="The Engineer Development Lifecycle diagram: six workflow patterns embedded in one end-to-end coding workflow. Stage 1, JIRA Intake (classify-and-act), routes an issue by work type into a bug, feature, refactor, or risk/ops path, producing an engineering work brief. Stage 2, Codebase Discovery (fanout-and-synthesize), fans out to four research angles (architecture, relevant code, tests and fixtures, git history and docs) that merge into a repository context. Stage 3, Planning (generate-and-filter, tournament), generates three candidate plans, filters to two finalists, and runs a pairwise comparison to produce a selected plan and ordered task pieces. Stage 4, Build Each Task Piece (loop-until-done), writes code, runs targeted unit tests, lint and type checks, and regression tests in parallel, loops back to fix on failure, and loops to the next piece on success, until a completed change set exists. Stage 5, Verify and Release (adversarial verification), runs a requirements reviewer, a tests and edge cases reviewer, and a security and performance reviewer in parallel, synthesizes findings, and either adds a fix task looping back to Stage 4 or proceeds through full CI, opens a PR, and merges, deploys, and closes the JIRA ticket." />
   </a>
-  <figcaption>Click to open the full-size version. The four research angles and three candidate plans shown here are the fixed baseline; the current version computes both counts from risk signals instead.</figcaption>
+  <figcaption>Click to open the full-size version. The four research angles and three candidate plans shown here are the fixed baseline; the current version computes both counts from risk signals instead. The last box overshoots too: runs stop at the open PR, and merge, deploy, and close never ran without a human saying so.</figcaption>
 </figure>
 
 The stage-to-pattern mapping:
@@ -73,7 +73,7 @@ agents at all:
   <a href="../../images/ai-engineering/edl-agent-graph/edl-agent-graph.png" target="_blank" rel="noopener">
     <img src="../../images/ai-engineering/edl-agent-graph/edl-agent-graph-inline.gif" alt="The ten agents of the Engineer Development Lifecycle, drawn as six stage panels in two columns. Agents are blue, orchestrating-script steps are orange, and every connection between two agents passes through an orange step. Down the left column: Intake runs ticket-classifier (sonnet) into risk-router (haiku, reporting blast radius and hazards as facts only), into computeRiskScore(), which produces a risk score from 0 to 11 that sets every fan-out width below. Discovery runs discoveryAngles(), which picks 2 to 5 angles, into code-investigator (haiku, one parallel call per angle), into report-synthesizer (sonnet), which merges the reports into a repository context. Planning runs planningStrategies(), which picks 2 to 3 strategies, into plan-strategist (sonnet, one parallel plan each), into hardEligibilityCheck(), which rejects plans on acceptance-criteria coverage, test commands and file scope, into plan-judge (opus, called twice: a rubric picks two finalists, then a pairwise comparison picks one winner). The selected plan crosses to the right column. Down the right column: Build runs code-implementer (sonnet, the only agent that can write a file) into evidence-runner (haiku, which runs one exact command and reports its raw exit code) into a script step computing passed = exitCode === 0, with a loop back to code-implementer on failure, capped at 3 attempts. Verify runs verifyLenses(), which picks 2 to 6 lenses, into adversarial-reviewer (sonnet, opus for security, one parallel call per lens), into a finding ledger holding one persistent state per finding across every round, with a loop back to code-implementer turning open findings into fix pieces, capped at 4 rounds. Release runs evidence-runner (haiku) on the required release checks, into a release gate computed from ledger state and exit codes with no agent deciding it, into release-manager (haiku), which executes only what the gate already decided." />
   </a>
-  <figcaption>Click to open the static version. The orange steps are plain functions in <code>workflow.v2.js</code>. No agent definition carries a tool that can call another agent, so every arrow here is the script passing a result along.</figcaption>
+  <figcaption>Click to open the static version. The orange steps are plain functions in <code>workflow.v2.js</code>. No agent definition carries a tool that can call another agent, so every arrow here is the script passing a result along. One label needs correcting: code-implementer holds the only Write tool, and problem 8 below watched an agent with only a shell write to disk anyway.</figcaption>
 </figure>
 
 ### Model tier per agent
@@ -115,10 +115,12 @@ Three questions tell one stage's structure from another's:
 | 4. Build Each Task Piece | Yes | Yes | Yes | State machine with retry | Read, **write**, shell |
 | 5. Verify + Release | Yes | Yes | Yes | State machine with retry | Read, shell |
 
-Stage 4 is the only row with three yeses, and the only stage where any agent can
-write a file. Exactly one of the ten can: <span class="agent">code-implementer</span>. A reviewer that
-tries to patch what it found gets a failed tool call, because `Write` is not in
-its tool list, whatever its prompt says.
+Stage 4 is the only row with three yeses, and the only stage where any agent
+carries a write tool. Exactly one of the ten does: <span class="agent">code-implementer</span>. A reviewer
+that reaches for `Write` gets a failed tool call, because the tool is not in its
+list, whatever its prompt says. The `shell` in three of those permission rows is
+the hole in that guarantee, and problem 8 below is what it cost to learn: any
+agent holding Bash can write to disk, and the tool list has no say in it.
 
 <figure>
   <a href="../../images/ai-engineering/lifecycle-stage4.png" target="_blank" rel="noopener">
@@ -149,7 +151,9 @@ Two tickets from the same batch:
   six review lenses.
 
 An agent can be wrong about a signal and still cannot widen or narrow its own
-coverage. Same ticket in, same scrutiny out, every run.
+coverage. Same signals in, same scrutiny out, every run; the extraction feeding
+them is still a model call, so the guarantee starts one step in, and the closed
+list narrows that step without closing it.
 
 The cost is the closed list. Anything outside the nine is filtered out before
 the score is computed, so a hazard I did not think of cannot be reported at
@@ -161,7 +165,9 @@ question at the end.
 only. A separate <span class="agent">evidence-runner</span> runs one exact command and returns the raw
 exit code. The script computes `passed = exitCode === 0` itself.
 <span class="agent">evidence-runner</span> has no field to put a verdict in, so it cannot turn a failure
-into a pass by reinterpreting it.
+into a pass by reinterpreting it. The exit code still reaches the script inside
+that agent's report, so a wrong command or a mistyped number stays possible;
+what is gone is the verdict.
 
 ### The finding ledger
 
@@ -386,7 +392,7 @@ be last.
 | --- | --- |
 | **The assumption** | Every metric above treats a reviewer's finding as work to be done. That is what made the release gate require an empty ledger, which made the fix loop chase every finding any reviewer raised. |
 | **Who found it** | No metric flagged this. I found it by questioning what the metrics themselves assumed. This is the finding I would keep if I had to throw out the rest. |
-| **What it produced** | Four of five tickets met every acceptance criterion in round one, then ran three more rounds and produced 123 findings between them, three of which were tied to a criterion. |
+| **What it produced** | Four of five tickets met every acceptance criterion in round one, then ran three more rounds anyway. Across all five runs the reviewers reported 123 findings, three of which were tied to a criterion. |
 | **The clearest case** | Of the 53 findings SYN-1002's reviewers reported, not one carried a `criterionId`. By lens: 24 from data integrity, 15 from security. The requirements lens, the one that actually checks the ticket, reported 2 and marked all four criteria met in every round. |
 | **The self-feeding part** | Most of those findings describe code that earlier fixes **in the same run** had introduced: a legacy-key backfill reopening a collision an earlier piece had closed, a deferred-persist change swallowing errors it previously propagated, a schema-version guard covering the read path but not the write path, an untested sanitizer added by round three's own fix. All three of that run's blocker-severity findings were about machinery the loop itself built. |
 | **The drift** | The ticket asked for per-key rate limiting at 120 per minute, a 429 with `Retry-After`, per-key config, and survival across restart. Rounds two through four worked on persistence error latching, orphaned temp files, schema version guards, a backfill walking sixty past windows, uid-scoped temp directories, and defending an in-memory Redis stand-in inside a test fixture against maliciously planted negative counters. |
@@ -493,8 +499,9 @@ wrong, report it. Fixing is not your job.
 
 - **real identities.** The orchestrator asks for `adversarial-reviewer` by name,
   Claude Code loads that file, and the agent gets the four tools the `tools:`
-  line grants. Write and Edit do not exist in its world, so the sentence in the
-  body has nothing left to do.
+  line grants. Write and Edit do not exist in its world, so a direct edit dies
+  as a failed tool call. The sentence in the body still has a job: the `tools:`
+  line grants Bash, and problem 8 above showed a shell writes to disk just fine.
 - **inlined.** After the git incident destroyed the registry, asking for that
   name returned `agent type 'adversarial-reviewer' not found`. The body text ran
   pasted into a `general-purpose` agent, which carries every tool. `model` and

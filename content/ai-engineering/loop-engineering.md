@@ -152,7 +152,11 @@ the script decides three things that the model does not:
 - **Constraints.** Which agent runs, in what order, with which tools, at which
   model tier, with how many retries. A read-only reviewer that tries to patch
   the bug it just found gets a failed tool call, because its tool list has no
-  `Write` in it, whatever its prompt says.
+  `Write` in it, whatever its prompt says. That holds exactly as far as the
+  tool list reaches: give the same reviewer a shell for running tests and it
+  can write through `git` or `sed`, which is how the [Engineer Development
+  Lifecycle](../../experiments/engineer-development-lifecycle/) watched an
+  agent holding only Read and Bash delete eleven files.
 - **Whether to execute at all.** A trigger firing does not mean work should
   happen. The script can look at the incoming **state** and decide this run
   has nothing to do, or that a precondition is unmet, and stop before
