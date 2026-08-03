@@ -1,7 +1,7 @@
 # Event-driven trigger
 
 An @mention-driven agent run, rendered by the `flowchart-gif-maker` skill.
-Used in `content/ai-engineering/loop-vs-graph-engineering.md`, Section 1, as the
+Used in `content/ai-engineering/loop-and-graph-engineering.md`, Section 1, as the
 companion to `../scheduled-trigger/`.
 
 | File | Purpose |

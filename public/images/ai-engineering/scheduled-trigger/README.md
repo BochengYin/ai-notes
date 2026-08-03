@@ -1,7 +1,7 @@
 # Scheduled trigger
 
 A cron-driven agent loop, rendered by the `flowchart-gif-maker` skill. Used in
-`content/ai-engineering/loop-vs-graph-engineering.md`, Section 1.
+`content/ai-engineering/loop-and-graph-engineering.md`, Section 1.
 
 | File | Purpose |
 | --- | --- |

@@ -7,7 +7,7 @@
 ## AI Engineering
 
 - RAG notes: planned.
-- [Loop Engineering vs. Graph Engineering](ai-engineering/loop-vs-graph-engineering.md): four agent orchestration topologies, sync semantics, verification, failure isolation, and the naming debate behind the terms.
+- [Loop Engineering and Graph Engineering](ai-engineering/loop-and-graph-engineering.md): four agent orchestration topologies, sync semantics, verification, failure isolation, and the naming debate behind the terms.
 
 ## Experiments
 
