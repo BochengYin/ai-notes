@@ -438,7 +438,7 @@ I believe that is where an engineer's value will sit. Checking whether the workf
 
 ## One caveat
 
-**None of the verification machinery above removes the need for a human at the gates that matter.** When people ask for an agentic workflow, what they usually want is full automation: the whole process running end to end with nobody in it. My read is that today's models aren't steady enough for that on a process a business depends on. So hand an agent autonomy at the low-risk execution layer, and decide every other step by asking three things.
+**None of the verification machinery above removes the need for a human at the gates that matter.** When people ask for an agentic workflow, what they usually want is full automation: the whole process running end to end with nobody in it. For most processes a business depends on, I don't think today's models are steady enough to run them that way. **So hand an agent autonomy at the low-risk execution layer, and decide every other step by asking three things below:**
 
 - **Quality.** Would you accept this result if a person handed it to you?
 - **Time.** Is it faster than a person, counting the time you spend reading the output and asking for another pass?
