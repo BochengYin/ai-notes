@@ -328,7 +328,12 @@ I plan to open-source the Engineer Development Lifecycle, along with the synthet
 
 The full account is in [Engineer Development Lifecycle](../../experiments/engineer-development-lifecycle/).
 
-A graph forces four decisions that a loop does not. The rest of this section is those four.
+A graph forces four decisions that a loop does not, and the rest of this section is those four:
+
+- **Sync.** Whether to wait for every branch before moving on.
+- **Verification.** Who decides a result is correct.
+- **Failure isolation.** What happens when one node dies.
+- **Convergence.** What stops a cycle from running forever.
 
 ### Sync semantics: barrier or pipeline
 
@@ -418,9 +423,9 @@ A graph contains a loop: a graph with a self-loop edge is a loop. Underneath the
 
 From Cherny's and Steinberger's original posts in early June to the "is dead" framing on July 18 to 19, the whole arc spans about six weeks. It's a live, unsettled discussion. As of writing, July 2026, the argument is still going.
 
-Building the Engineer Development Lifecycle changed what I thought the hard part was. Getting working code out of a model took almost no effort. Getting a system I could trust to run without me was the whole job.
+Building the Engineer Development Lifecycle changed what I thought the hard part was. Getting working code out of a model took almost no effort. Deciding which steps to hand to the model, and which ones still needed me, was the whole job.
 
-**Software is becoming a commodity. The real product is the workflow.**
+**I think software is becoming a commodity. The real product is the workflow.**
 
 Being able to write working code will stop being what makes one engineer better than another, because almost everyone directs a model to write it now. The output still differs: an experienced engineer gets better code out of the same model, because the person is the one accountable for what ships. That experience can go into the workflow itself.
 
