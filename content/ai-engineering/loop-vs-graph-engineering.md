@@ -434,7 +434,7 @@ Being able to write working code will stop being what makes one engineer better 
 - An understanding of what the business actually needs.
 - Guardrails around the mistakes models keep making.
 
-I think that is where an engineer's value will sit. Checking whether the workflow actually works, and improving it, will become a core part of the job, at least until AGI arrives and models can improve themselves.
+I believe that is where an engineer's value will sit. Checking whether the workflow actually works, and improving it, will become a core part of the job, at least until AGI arrives and models can improve themselves.
 
 ## One caveat
 
