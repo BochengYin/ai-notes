@@ -20,14 +20,14 @@ function.</p>
 a script over a markdown file naming the same ten agents. This page is what
 happened when the script met real code.</p>
 <h2 id="the-design">The design</h2>
-<p>Five stages, built on six workflow patterns Anthropic documents for dynamic
-workflows in Claude Code. The patterns came first; the pipeline was built to
-use them.</p>
+<p>Five stages use the six workflow patterns Anthropic documents for dynamic
+workflows in Claude Code.</p>
+<p>The patterns came first; I built the pipeline to use them.</p>
 <figure>
   <a href="../../images/ai-engineering/edl-six-patterns-static.jpg" target="_blank" rel="noopener">
     <img src="../../images/ai-engineering/edl-six-patterns-static.jpg" alt="The Engineer Development Lifecycle diagram: six workflow patterns embedded in one end-to-end coding workflow. Stage 1, JIRA Intake (classify-and-act), routes an issue by work type into a bug, feature, refactor, or risk/ops path, producing an engineering work brief. Stage 2, Codebase Discovery (fanout-and-synthesize), fans out to four research angles (architecture, relevant code, tests and fixtures, git history and docs) that merge into a repository context. Stage 3, Planning (generate-and-filter, tournament), generates three candidate plans, filters to two finalists, and runs a pairwise comparison to produce a selected plan and ordered task pieces. Stage 4, Build Each Task Piece (loop-until-done), writes code, runs targeted unit tests, lint and type checks, and regression tests in parallel, loops back to fix on failure, and loops to the next piece on success, until a completed change set exists. Stage 5, Verify and Release (adversarial verification), runs a requirements reviewer, a tests and edge cases reviewer, and a security and performance reviewer in parallel, synthesizes findings, and either adds a fix task looping back to Stage 4 or proceeds through full CI, opens a PR, and merges, deploys, and closes the JIRA ticket.">
   </a>
-  <figcaption>Click to open the full-size version. The four research angles and three candidate plans shown here are the fixed baseline; the current version computes both counts from risk signals instead.</figcaption>
+  <figcaption>Click to open the full-size version. The four research angles and three candidate plans shown here are the fixed baseline; the current version computes both counts from risk signals instead. The last box overshoots too: runs stop at the open PR, and merge, deploy, and close never ran without a human saying so.</figcaption>
 </figure>
 <p>The stage-to-pattern mapping:</p>
 <ol>
@@ -37,41 +37,35 @@ use them.</p>
 <li><strong>Build Each Task Piece</strong> is loop-until-done.</li>
 <li><strong>Verify and Release</strong> is adversarial verification.</li>
 </ol>
-<p>All six named patterns, across one five-stage pipeline.</p>
 <figure>
   <img src="../../images/ai-engineering/anthropic-six-workflow-patterns.jpg" alt="Anthropic&#x27;s six workflow patterns for dynamic workflows in Claude Code. 1. Classify-And-Act: a classifier routes a task to one of several agents. 2. Fanout-And-Synthesize: a task splits across several agents whose outputs are synthesized into one result. 3. Adversarial Verification: a worker&#x27;s output is checked by several independent verifiers. 4. Generate-And-Filter: several generators produce ideas, which pass through a filter (rubric plus dedupe) that keeps the best and discards the rest. 5. Tournament: several attempts are pairwise-judged in a bracket down to one final winner. 6. Loop Until Done: an agent checks for new findings and spawns another pass if yes, or stops if no.">
   <figcaption>Source: Anthropic, <a href="https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code" target="_blank" rel="noopener">A Harness for Every Task: Dynamic Workflows in Claude Code</a>.</figcaption>
 </figure>
-<p>Those two name stages. This one names the agents, and marks which steps are not
-agents at all:</p>
+<p>The next diagram names the agents and marks the steps handled by plain
+functions:</p>
 <figure>
   <a href="../../images/ai-engineering/edl-agent-graph/edl-agent-graph.png" target="_blank" rel="noopener">
     <img src="../../images/ai-engineering/edl-agent-graph/edl-agent-graph-inline.gif" alt="The ten agents of the Engineer Development Lifecycle, drawn as six stage panels in two columns. Agents are blue, orchestrating-script steps are orange, and every connection between two agents passes through an orange step. Down the left column: Intake runs ticket-classifier (sonnet) into risk-router (haiku, reporting blast radius and hazards as facts only), into computeRiskScore(), which produces a risk score from 0 to 11 that sets every fan-out width below. Discovery runs discoveryAngles(), which picks 2 to 5 angles, into code-investigator (haiku, one parallel call per angle), into report-synthesizer (sonnet), which merges the reports into a repository context. Planning runs planningStrategies(), which picks 2 to 3 strategies, into plan-strategist (sonnet, one parallel plan each), into hardEligibilityCheck(), which rejects plans on acceptance-criteria coverage, test commands and file scope, into plan-judge (opus, called twice: a rubric picks two finalists, then a pairwise comparison picks one winner). The selected plan crosses to the right column. Down the right column: Build runs code-implementer (sonnet, the only agent that can write a file) into evidence-runner (haiku, which runs one exact command and reports its raw exit code) into a script step computing passed = exitCode === 0, with a loop back to code-implementer on failure, capped at 3 attempts. Verify runs verifyLenses(), which picks 2 to 6 lenses, into adversarial-reviewer (sonnet, opus for security, one parallel call per lens), into a finding ledger holding one persistent state per finding across every round, with a loop back to code-implementer turning open findings into fix pieces, capped at 4 rounds. Release runs evidence-runner (haiku) on the required release checks, into a release gate computed from ledger state and exit codes with no agent deciding it, into release-manager (haiku), which executes only what the gate already decided.">
   </a>
-  <figcaption>Click to open the static version. The orange steps are plain functions in <code>workflow.v2.js</code>. No agent definition carries a tool that can call another agent, so every arrow here is the script passing a result along.</figcaption>
+  <figcaption>Click to open the static version. The orange steps are plain functions in <code>workflow.v2.js</code>. No agent definition carries a tool that can call another agent, so every arrow here is the script passing a result along. One label needs correcting: code-implementer holds the only Write tool, and problem 8 below watched an agent with only a shell write to disk anyway.</figcaption>
 </figure>
 <h3 id="model-tier-per-agent">Model tier per agent</h3>
 <ul>
-<li><strong>Haiku</strong>, for bounded or mechanical work: <span class="agent">code-investigator</span> (one research
-angle), <span class="agent">release-manager</span> (executing an already-approved change set),
-<span class="agent">risk-router</span> (extracting structured signals), <span class="agent">evidence-runner</span> (running one
-pre-specified command).</li>
-<li><strong>Sonnet</strong>, the default for work needing real reasoning: <span class="agent">ticket-classifier</span>,
+<li><strong>Haiku</strong>, for bounded work: <span class="agent">code-investigator</span>, <span class="agent">release-manager</span>,
+<span class="agent">risk-router</span>, and <span class="agent">evidence-runner</span>.</li>
+<li><strong>Sonnet</strong>, for work that needs more reasoning: <span class="agent">ticket-classifier</span>,
 <span class="agent">plan-strategist</span>, <span class="agent">report-synthesizer</span>, <span class="agent">code-implementer</span>,
 <span class="agent">adversarial-reviewer</span>.</li>
-<li><strong>Opus</strong>, for the single highest-stakes decision: <span class="agent">plan-judge</span>, which picks
-which plan gets built.</li>
+<li><strong>Opus</strong>, for <span class="agent">plan-judge</span>, which picks the plan to build.</li>
 </ul>
-<p>Those are the defaults, one line of frontmatter per identity. The script
-overrides them in two places, neither of which any agent can ask for:</p>
+<p>The script overrides those defaults in two places:</p>
 <ul>
 <li>The security review lens always runs on Opus, whatever the ticket looks like.</li>
 <li>At risk score 4 or above, <span class="agent">plan-strategist</span>, both <span class="agent">plan-judge</span> calls and
 the data-integrity review lens escalate to Opus at high effort.</li>
 </ul>
-<p>This split is my own judgment about where the stakes sit, with no documented
-convention behind it and no per-step A/B test. Treat <span class="agent">plan-judge</span> on Opus
-and <span class="agent">code-implementer</span> on Sonnet as a starting point.</p>
+<p>This split is my own judgment. I have not run per-step A/B tests, so treat it as
+a starting point.</p>
 <h3 id="the-shape-of-each-stage">The shape of each stage</h3>
 <p>Three questions tell one stage’s structure from another’s:</p>
 <ul>
@@ -133,10 +127,9 @@ and <span class="agent">code-implementer</span> on Sonnet as a starting point.</
 
 
 <table><thead><tr><th>Stage</th><th>Branches?</th><th>Parallel?</th><th>Cycles?</th><th>Shape</th><th>Permissions</th></tr></thead><tbody><tr><td>1. JIRA Intake</td><td>Yes</td><td>No</td><td>No</td><td>Routing</td><td>Read only</td></tr><tr><td>2. Codebase Discovery</td><td>Yes</td><td>Yes</td><td>No</td><td>Orchestrator-workers</td><td>Read, shell</td></tr><tr><td>3. Planning</td><td>Yes</td><td>Yes</td><td>No</td><td>Orchestrator-workers (generate-and-filter)</td><td>Read only</td></tr><tr><td>4. Build Each Task Piece</td><td>Yes</td><td>Yes</td><td>Yes</td><td>State machine with retry</td><td>Read, <strong>write</strong>, shell</td></tr><tr><td>5. Verify + Release</td><td>Yes</td><td>Yes</td><td>Yes</td><td>State machine with retry</td><td>Read, shell</td></tr></tbody></table>
-<p>Stage 4 is the only row with three yeses, and the only stage where any agent can
-write a file. Exactly one of the ten can: <span class="agent">code-implementer</span>. A reviewer that
-tries to patch what it found gets a failed tool call, because <code>Write</code> is not in
-its tool list, whatever its prompt says.</p>
+<p>Stage 4 is the only row with three yeses. Its <span class="agent">code-implementer</span> is also the
+only agent with a Write tool. Three stages still have shell access, which can
+write to disk without that tool. Problem 8 shows what that permission cost.</p>
 <figure>
   <a href="../../images/ai-engineering/lifecycle-stage4.png" target="_blank" rel="noopener">
     <img src="../../images/ai-engineering/lifecycle-stage4-inline.gif" alt="A single dot travels from Take next task piece to Write code, splits into three dots that each visit a parallel check (unit tests, lint, regression), then merges back into one dot at Piece checks pass?, continuing to Mark piece complete and on toward Completed change set. Two dashed loop-back paths are also visible: a short one from the checks-pass decision back to Write code, and a longer one from More task pieces? back to Take next task piece.">
@@ -182,18 +175,15 @@ width:</p>
 <li>SYN-1009 (risk score 8): five discovery angles, three planning strategies,
 six review lenses.</li>
 </ul>
-<p>An agent can be wrong about a signal and still cannot widen or narrow its own
-coverage. Same ticket in, same scrutiny out, every run.</p>
-<p>The cost is the closed list. Anything outside the nine is filtered out before
-the score is computed, so a hazard I did not think of cannot be reported at
-all. I picked that for reproducibility; whether it was right is an open
-question at the end.</p>
-<p><strong>An agent’s claim that its checks passed is not evidence.</strong>
-<span class="agent">code-implementer</span> self-reports, and the script treats that as information
-only. A separate <span class="agent">evidence-runner</span> runs one exact command and returns the raw
-exit code. The script computes <code>passed = exitCode === 0</code> itself.
-<span class="agent">evidence-runner</span> has no field to put a verdict in, so it cannot turn a failure
-into a pass by reinterpreting it.</p>
+<p>Given the same extracted signals, plain functions choose the same coverage.
+The extraction is still a model call, and its fixed list discards hazards
+outside the nine I defined. I chose that trade for reproducibility and leave it
+as an open question below.</p>
+<p><strong>An agent’s claim that its checks passed is not evidence.</strong> A separate
+<span class="agent">evidence-runner</span> runs one exact command and returns the raw exit code. The
+script computes <code>passed = exitCode === 0</code>. The agent has no verdict field, which
+closes off reinterpretation. A wrong command or mistyped exit code remains
+possible because the result still travels through its report.</p>
 <h3 id="the-finding-ledger">The finding ledger</h3>
 <p>Verification runs in rounds, so a problem reported in round one has to still be
 recognisable in round three. Every finding lives in a ledger under a
@@ -246,28 +236,19 @@ hiding under the old verdict.</li>
 <li>The release gate refuses to proceed while anything actionable sits in a
 non-terminal state.</li>
 </ul>
-<p><code>waived</code> is a state with no way in. The gate counts it as terminal and the run
-report carries a <code>waivedReason</code> field, but no line in the script assigns it. An
-auto-waive step used to flip still-open minor findings to <code>waived</code> on the final
-round, as a workaround for a gate defect described further down. The defect got
-fixed, the step came out, and nothing replaced it. A minor finding now stays
-<code>open</code> and is reported as advisory, which is more honest than a
-machine-generated waiver.</p>
+<p><code>waived</code> remains in the schema, but no line in the script assigns it. An earlier
+auto-waive step hid a gate defect described below. After that defect was fixed,
+minor findings stayed <code>open</code> and moved to the advisory report.</p>
 <figure>
   <a href="../../images/ai-engineering/finding-ledger/finding-ledger.png" target="_blank" rel="noopener">
     <img src="../../images/ai-engineering/finding-ledger/finding-ledger-inline.gif" alt="The six states of the finding ledger. Four states run left to right across the top: open (&#x27;reported, not yet fixed&#x27;), fixing (&#x27;a fix piece is running for it&#x27;, outlined in red), ready_for_retest (&#x27;fix landed, closure check passed by exit code&#x27;), and resolved_pending_check (&#x27;no reviewer reproduced it, closure check not run yet&#x27;). Two more sit below: waived (&#x27;set aside, with a reason; the gate accepts it as terminal, nothing sets it&#x27;), drawn in grey with no arrow reaching it, and resolved (&#x27;closure check passed, done&#x27;) in green. Arrows: open to fixing, &#x27;fix piece created&#x27;; fixing to ready_for_retest, &#x27;piece completed&#x27;; ready_for_retest to resolved_pending_check, &#x27;not reproduced&#x27;; a long edge over the top from open straight to resolved_pending_check, also &#x27;not reproduced&#x27;; resolved_pending_check down to resolved, &#x27;exit code 0&#x27;; and a long edge along the bottom from resolved back to open, annotated &#x27;regression: a later round reproduces it, even from resolved&#x27;. One edge is dashed and amber: fixing back to open, labelled &#x27;piece blocked&#x27; and annotated &#x27;the transition that was missing&#x27;. A red callout under fixing reads: Dead end. A blocked fix piece left its findings here. New fix pieces are generated only from open. A reappearing finding is not reset out of fixing. And the gate counts fixing as unresolved. One blocked piece in round 1 made the whole run unpassable.">
   </a>
   <figcaption>Click to open the static version. Every edge here is a line in <code>workflow.v2.js</code>. The amber one was added after the failures below; the diagram is otherwise the machine as first written.</figcaption>
 </figure>
-<p>Three of the failures below are gaps in this table, landing on two states:</p>
-<ul>
-<li>Twice a finding entered <code>fixing</code> and had no way out, for two unrelated reasons.</li>
-<li>Once every remaining finding sat in <code>ready_for_retest</code> with no round left to
-move it on.</li>
-</ul>
+<p>Problems 4 and 5 strand findings in <code>fixing</code> for different reasons. Problem 6
+exhausts the round budget with every remaining finding in <code>ready_for_retest</code>.</p>
 <h2 id="how-the-experiment-is-set-up">How the experiment is set up</h2>
-<p>Real orchestration against real code, because the interesting failures do not
-appear in mocks.</p>
+<p>The experiment runs the real workflow against a small codebase:</p>
 <ul>
 <li><strong><code>dev-lifecycle/validation/fixture-app/</code></strong> is a small real Node.js codebase
 standing in for a product: a date picker, an API server with rate limiting,
@@ -285,42 +266,31 @@ with a mocked <code>agent()</code>, so orchestration logic can be checked in sec
 without spending a real run. Every one of them fails against a reverted copy
 of the fix it covers, which is the part that makes them worth having.</li>
 </ul>
-<p>The two layers catch different things. Mocked tests catch a broken
-orchestrator. Only a real run catches a model that does not comply with the
-interface I wrote for it. Every crash below came from the second kind, and the
-first would have caught none of them.</p>
+<p>Mocked tests catch a broken orchestrator. They cannot expose a real model
+failing to follow its interface because <code>agent()</code> is mocked. Every crash below
+came from a real run, and the mocked layer would have caught none of them.</p>
 <h2 id="what-went-wrong">What went wrong</h2>
-<p>Eight problems, and the evaluation framework found all eight. Building one is
-the skill I would put first in AI engineering, and the practice has a name:
-<strong>evaluation-driven development</strong>. None of these are reachable by reading the code
-or thinking harder about the design, and until there is something to run the
-pipeline against, they sit there waiting for production to find them.</p>
-<p>The framework itself is ordinary:</p>
+<p>The evaluation framework exposed all eight problems. This is evaluation-driven
+development, and it is the AI engineering skill I would put first.</p>
 <ul>
 <li><strong>A committed baseline.</strong> Every run starts from the same tree, so a failure
 that repeats across runs belongs to the pipeline. Both deadlocks below were
 confirmed by reverting the fix, running again, and watching the failure come
 back with the same prompt text.</li>
-<li><strong>Sixteen tickets the pipeline has to run all the way through.</strong> Working at
-all comes first: a ticket goes in without a person in the loop, and a gate
-verdict comes out. Stress testing comes second. The tickets span work type,
-complexity and ambiguity, and the hard ones put the pipeline in states one
-ticket never reaches. SYN-1009, with its conflicting criteria, is where the
-fix for problem 6 earned its place.</li>
+<li><strong>Sixteen end-to-end tickets.</strong> They span work type, complexity and ambiguity.
+SYN-1009’s conflicting criteria pushed the pipeline into the state behind
+problem 6.</li>
 <li><strong>The whole batch, run repeatedly.</strong> Measurement needs a population. The caps
 in problem 1 were provably too tight only once 124 attempts at one field
 across eight runs could be lined up.</li>
 </ul>
-<p>Two of the eight needed a person on top of that.</p>
+<p>Two findings also needed human judgment:</p>
 <ul>
-<li>The length caps were my own guess at what was crashing the runs, and they made
-it worse. Measuring the fields is what corrected me, and I should have
-measured before capping.</li>
-<li>The gate was measuring the wrong thing, and no number in the framework was
-going to tell me. Every one I tracked looked healthy. I found it by
-questioning the assumption under those numbers: that every finding a reviewer
-raises is work the pipeline has to do. The five-run table in problem 7 is what
-that assumption cost.</li>
+<li><strong>Length caps.</strong> I guessed at the cause, made the crashes worse, then corrected
+the guess by measuring the fields.</li>
+<li><strong>The release gate.</strong> Its metrics looked healthy because they assumed every
+reviewer finding required a fix. Problem 7 measures the cost of that
+assumption.</li>
 </ul>
 <h3 id="1-the-length-caps-caused-the-crashes-they-were-added-to-prevent">1. The length caps caused the crashes they were added to prevent</h3>
 
@@ -376,7 +346,7 @@ that assumption cost.</li>
 
 
 
-<table><thead><tr><th>Stage</th><th>What happened</th></tr></thead><tbody><tr><td><strong>The setup</strong></td><td>Every subagent returns its result through a <code>StructuredOutput</code> tool call that has to validate against a JSON Schema. A failed validation sends the error back for another attempt, five times over, and the fifth failure ends the run.</td></tr><tr><td><strong>The guess</strong></td><td>Early crashes correlated with long free-text fields, so <code>maxLength</code> went onto those fields. That was a guess dressed as a fix.</td></tr><tr><td><strong>It backfired</strong></td><td>Three consecutive runs died on a single 400-character cap. The clearest went 1572 characters on the first attempt down to 425 on the fifth, shorter every time, and ran out of retry budget 25 characters short.</td></tr><tr><td><strong>Why shrinking did not save it</strong></td><td>Client-side validation runs before the orchestrator ever sees the value, and an over-length field comes back rejected whole. All five attempts sit in one linear chain, each <code>parentUuid</code> pointing at the message right before it, so the fifth was written with the four rejections already in view.</td></tr><tr><td><strong>The same on other fields</strong></td><td>Array items in the repository-context schema were capped first at 200, then 400, and a run died under 200 where every attempt was one to four items a handful of characters over. <code>diffSummary</code> was capped at 800, and 124 real attempts at that field across eight runs give a maximum of 2758, a p99 of 2252 and a p90 of 1631.</td></tr><tr><td><strong>Measured verdict</strong></td><td>Every cap was too tight. Those array items got two guesses, both wrong in the same direction.</td></tr><tr><td><strong>The vendor’s fix</strong></td><td>Anthropic’s documented answer to malformed tool calls is <code>strict: true</code>, which constrains token sampling to a compiled grammar so schema-invalid output becomes impossible to emit. The <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">strict tool use docs</a> say “No need to validate and retry tool calls” and name one of these exact failures: “Claude might return incompatible types (<code>"2"</code> instead of <code>2</code>) or omit required fields.”</td></tr><tr><td><strong>Probe 1: no grammar</strong></td><td>A schema carrying <code>maxLength</code> was accepted and returned normally. Under real grammar-constrained sampling that call would have failed, since <code>maxLength</code> is unsupported and returns HTTP 400. Being accepted is the tell that no grammar is being compiled.</td></tr><tr><td><strong>Probes 2 and 3: no way in</strong></td><td><code>strict: true</code> inside the schema and again as an <code>agent()</code> option were both rejected with <code>invalid JSON Schema: strict mode: unknown keyword: "strict"</code>. That “strict mode” is Ajv’s own strict-schema-validation setting complaining about a keyword it does not know, and has nothing to do with Anthropic’s strict tool use. The harness validates client-side through Ajv, which is what probe 1 says from the other direction.</td></tr><tr><td><strong>It would not have saved the run</strong></td><td>Two of the three observed bad shapes become unrepresentable under a grammar, and a literal <code>&#x3C;/diffSummary>&#x3C;parameter name=...></code> inside a string value is valid JSON that no grammar excludes. Strict mode would also reject these schemas outright, since <code>minLength</code>, <code>maxLength</code> and numeric bounds are all outside its subset.</td></tr><tr><td><strong>The fix</strong></td><td>Length is now guidance in each schema’s <code>description</code>, and the orchestrator clips on read. A single 4000-character limit sits above every length measured across the batch, so it only ever trips on something pathological. That is Anthropic’s own remedy for a constraint the decoder cannot enforce, arrived at the slow way.</td></tr></tbody></table>
+<table><thead><tr><th>Stage</th><th>What happened</th></tr></thead><tbody><tr><td><strong>The setup</strong></td><td>Each subagent returns a <code>StructuredOutput</code> tool call validated against a JSON Schema. A failure returns the error for another attempt. The fifth failure ends the run.</td></tr><tr><td><strong>The guess</strong></td><td>Early crashes correlated with long free-text fields, so I added <code>maxLength</code> to them.</td></tr><tr><td><strong>It backfired</strong></td><td>Three consecutive runs died on one 400-character cap. The clearest shrank from 1572 characters on attempt one to 425 on attempt five, then ran out of retries 25 characters short.</td></tr><tr><td><strong>Why shrinking did not save it</strong></td><td>Client-side validation rejects the whole value before the orchestrator sees it. The attempts form one linear chain through <code>parentUuid</code>, so the fifth was written with all four rejections in view.</td></tr><tr><td><strong>The same on other fields</strong></td><td>Repository-context array items were capped at 200, then 400. One run under 200 stayed one to four items slightly over on every attempt. For <code>diffSummary</code>, 124 attempts across eight runs measured a maximum of 2758, p99 of 2252 and p90 of 1631, all above its 800 cap.</td></tr><tr><td><strong>Measured verdict</strong></td><td>Every cap was too tight, including both guesses for the array items.</td></tr><tr><td><strong>The vendor’s fix</strong></td><td>Anthropic’s <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"><code>strict: true</code> documentation</a> describes grammar-constrained sampling that prevents schema-invalid output, including incompatible types and missing fields.</td></tr><tr><td><strong>Probe 1: no grammar</strong></td><td>A schema with <code>maxLength</code> was accepted. Grammar-constrained sampling would return HTTP 400 because <code>maxLength</code> is unsupported, so no grammar was being compiled.</td></tr><tr><td><strong>Probes 2 and 3: no way in</strong></td><td><code>strict: true</code> in the schema and as an <code>agent()</code> option both returned <code>invalid JSON Schema: strict mode: unknown keyword: "strict"</code>. That message comes from Ajv’s client-side schema validation, unrelated to Anthropic’s strict tool use.</td></tr><tr><td><strong>It would not have saved the run</strong></td><td>A grammar prevents two of the three bad shapes observed. The third, a literal <code>&#x3C;/diffSummary>&#x3C;parameter name=...></code> inside a string, remains valid JSON. These schemas also use unsupported <code>minLength</code>, <code>maxLength</code> and numeric bounds.</td></tr><tr><td><strong>The fix</strong></td><td>Length now lives as guidance in each schema’s <code>description</code>, and the orchestrator clips on read. One 4000-character limit sits above every measured value and catches only pathological output.</td></tr></tbody></table>
 <p><strong>TL;DR.</strong> Crashes correlated with long fields, so I capped their length. The cap
 became the crash. A field over the limit comes back rejected whole, and five
 retries shrinking toward the limit ran out of budget 25 characters short. I
@@ -644,19 +614,9 @@ be last.</p>
 
 
 
-<table><thead><tr><th>Stage</th><th>What happened</th></tr></thead><tbody><tr><td><strong>The assumption</strong></td><td>Every metric above treats a reviewer’s finding as work to be done. That is what made the release gate require an empty ledger, which made the fix loop chase every finding any reviewer raised.</td></tr><tr><td><strong>Who found it</strong></td><td>No metric flagged this. I found it by questioning what the metrics themselves assumed. This is the finding I would keep if I had to throw out the rest.</td></tr><tr><td><strong>What it produced</strong></td><td>Four of five tickets met every acceptance criterion in round one, then ran three more rounds and produced 123 findings between them, three of which were tied to a criterion.</td></tr><tr><td><strong>The clearest case</strong></td><td>Of the 53 findings SYN-1002’s reviewers reported, not one carried a <code>criterionId</code>. By lens: 24 from data integrity, 15 from security. The requirements lens, the one that actually checks the ticket, reported 2 and marked all four criteria met in every round.</td></tr><tr><td><strong>The self-feeding part</strong></td><td>Most of those findings describe code that earlier fixes <strong>in the same run</strong> had introduced: a legacy-key backfill reopening a collision an earlier piece had closed, a deferred-persist change swallowing errors it previously propagated, a schema-version guard covering the read path but not the write path, an untested sanitizer added by round three’s own fix. All three of that run’s blocker-severity findings were about machinery the loop itself built.</td></tr><tr><td><strong>The drift</strong></td><td>The ticket asked for per-key rate limiting at 120 per minute, a 429 with <code>Retry-After</code>, per-key config, and survival across restart. Rounds two through four worked on persistence error latching, orphaned temp files, schema version guards, a backfill walking sixty past windows, uid-scoped temp directories, and defending an in-memory Redis stand-in inside a test fixture against maliciously planted negative counters.</td></tr><tr><td><strong>Where the defect was</strong></td><td>The reviewers were not malfunctioning. Those observations are largely accurate and some are genuinely valuable. The defect was treating “a reviewer noticed something” as equivalent to “the pipeline must change code.”</td></tr><tr><td><strong>The policy</strong></td><td><strong>Actionable</strong>, allowed to drive the fix loop: findings tied to an acceptance criterion, plus anything at blocker severity. <strong>Advisory</strong>, recorded and reported and never auto-fixed: everything else.</td></tr><tr><td><strong>Where regressions go</strong></td><td>Out of reviewer judgment entirely. A change that breaks a previously-passing test shows up as a failed build piece or a failed release check, carrying a real exit code.</td></tr><tr><td><strong>Where advisory findings go</strong></td><td>Into the run report with description, location, lens and severity, so a person can read them and decide whether any deserves its own ticket. The pipeline’s job ends when the ticket’s criteria are met and the evidence confirms it.</td></tr><tr><td><strong>The first cut was too loose</strong></td><td>Splitting keyed on <code>!!f.criterionId</code>. A requirements reviewer attaches a criterion id to its own commentary, and two minor findings blocked a run on that basis: <code>criterion-cannot-be-closed-in-loop</code> and <code>fix-addresses-adjacent-not-literal-bug</code>. Matching on the rule name is no safer, since reviewers invent names containing the string “acceptance-criterion” (<code>untestable-acceptance-criterion</code>, <code>unverifiable-acceptance-criterion-half</code>).</td></tr><tr><td><strong>The same error, relocated</strong></td><td>Treating “a reviewer mentioned an acceptance criterion” as “the criterion is unmet.”</td></tr><tr><td><strong>The tighter key</strong></td><td>Actionability now keys on <code>acGate</code>, a flag set only where the orchestrator mints a finding from the requirements reviewer’s structured <code>criteriaStatus</code>. A reviewer’s free-text finding never carries it.</td></tr><tr><td><strong>Re-running the same ticket</strong></td><td>Before: 45 agents, 5 rounds, not converged, blocked. After: 29 agents, 3 rounds, converged, gate passed.</td></tr><tr><td><strong>The honest cost</strong></td><td>A real defect at major severity, in code the ticket never asked about, now ships in the report instead of getting fixed. That is the trade I chose. The alternative, measured above, is a loop that edits forever and drifts further from what was asked for.</td></tr></tbody></table>
-<p>The five runs behind that table, all of them under the old gate policy. Its
-columns:</p>
-<ul>
-<li><strong>Acceptance criteria.</strong> How many the ticket carries.</li>
-<li><strong>All met by.</strong> The round where the requirements reviewer first marked all of
-them satisfied.</li>
-<li><strong>Rounds run.</strong> How many verify rounds the loop spent. Four is the cap on fix
-rounds, and a confirmation round on top can make five.</li>
-<li><strong>Findings.</strong> Everything every reviewer lens reported across those rounds.</li>
-<li><strong>AC-linked.</strong> How many of those findings were tied to one of the ticket’s
-criteria.</li>
-</ul>
+<table><thead><tr><th>Stage</th><th>What happened</th></tr></thead><tbody><tr><td><strong>The assumption</strong></td><td>The release gate required an empty ledger, so the fix loop chased every reviewer finding.</td></tr><tr><td><strong>Who found it</strong></td><td>No metric flagged this. I found it by questioning the assumption beneath them. This is the finding I would keep if I had to throw out the rest.</td></tr><tr><td><strong>What it produced</strong></td><td>Four of five tickets met every acceptance criterion in round one, then ran three more rounds anyway. Across all five runs the reviewers reported 123 findings, three of which were tied to a criterion.</td></tr><tr><td><strong>The clearest case</strong></td><td>SYN-1002 produced 53 findings with no <code>criterionId</code>: 24 from data integrity and 15 from security. The requirements lens reported 2 and marked all four criteria met in every round.</td></tr><tr><td><strong>The self-feeding part</strong></td><td>Earlier fixes in the same run introduced most of those findings: a legacy-key backfill reopened a collision, deferred persistence swallowed errors, a schema guard missed the write path, and round three added an untested sanitizer. All three blocker findings targeted machinery the loop had built.</td></tr><tr><td><strong>The drift</strong></td><td>The ticket asked for per-key rate limiting at 120 per minute, a 429 with <code>Retry-After</code>, per-key config and restart survival. Later rounds worked on error latching, orphaned temp files, schema guards, a sixty-window backfill, uid-scoped temp directories and hostile counters in a test fixture.</td></tr><tr><td><strong>Where the defect was</strong></td><td>The findings were largely accurate and sometimes valuable. The gate treated every observation as a required code change.</td></tr><tr><td><strong>The policy</strong></td><td><strong>Actionable:</strong> acceptance-criterion findings and blocker-severity findings drive the fix loop. <strong>Advisory:</strong> everything else is reported and never auto-fixed.</td></tr><tr><td><strong>Where regressions go</strong></td><td>A failed build piece or release check records a regression with a real exit code. Reviewers do not decide it.</td></tr><tr><td><strong>Where advisory findings go</strong></td><td>The run report records their description, location, lens and severity for a person to assess. The pipeline stops once the criteria and evidence pass.</td></tr><tr><td><strong>The first cut was too loose</strong></td><td>The first split used <code>!!f.criterionId</code>. Reviewer commentary gave two minor findings an id, <code>criterion-cannot-be-closed-in-loop</code> and <code>fix-addresses-adjacent-not-literal-bug</code>, so they blocked the run. Rule names were also unsafe because reviewers invented names such as <code>untestable-acceptance-criterion</code> and <code>unverifiable-acceptance-criterion-half</code>.</td></tr><tr><td><strong>The same error, relocated</strong></td><td>Treating “a reviewer mentioned an acceptance criterion” as “the criterion is unmet.”</td></tr><tr><td><strong>The tighter key</strong></td><td>Actionability now uses <code>acGate</code>, set only when the orchestrator creates a finding from structured <code>criteriaStatus</code>. Free-text findings never carry it.</td></tr><tr><td><strong>Re-running the same ticket</strong></td><td>Before: 45 agents, 5 rounds, not converged, blocked. After: 29 agents, 3 rounds, converged, gate passed.</td></tr><tr><td><strong>The honest cost</strong></td><td>A major defect outside the ticket can now ship in the report without a fix. I chose that trade over a loop that keeps editing and drifting from the ticket.</td></tr></tbody></table>
+<p>The next table covers five runs under the old gate policy. <code>AC-linked</code> counts
+findings tied to a ticket criterion.</p>
 
 
 
@@ -711,14 +671,8 @@ criteria.</li>
 
 
 <table><thead><tr><th>Ticket</th><th>Acceptance criteria</th><th>All met by</th><th>Rounds run</th><th>Findings</th><th>AC-linked</th></tr></thead><tbody><tr><td>SYN-1002</td><td>4</td><td>round 1</td><td>4</td><td>53</td><td>0</td></tr><tr><td>SYN-1001</td><td>2</td><td>round 1</td><td>4</td><td>12</td><td>1</td></tr><tr><td>SYN-1013</td><td>2</td><td>round 1</td><td>4</td><td>12</td><td>0</td></tr><tr><td>SYN-1003</td><td>3</td><td>round 1</td><td>4</td><td>27</td><td>1</td></tr><tr><td>SYN-1014</td><td>3</td><td>never</td><td>4</td><td>19</td><td>1</td></tr></tbody></table>
-<p>Read SYN-1002 across. All four criteria were satisfied in round one. The loop
-ran three more rounds anyway and collected 53 findings, zero of them about a
-criterion. Four of the five rows have that shape.</p>
-<p>SYN-1014’s <code>never</code> is correct behaviour. Its AC-1 asks that right-clicking a
-note shows a Duplicate option, and the fixture is a Node process with no user
-interface. No round could have met it, and a round that claimed otherwise would
-have been lying. The loop spent all four rounds regardless, and 18 of its 19
-findings were about something else.</p>
+<p>SYN-1014’s <code>never</code> is correct: AC-1 asks for a right-click Duplicate option,
+and the Node fixture has no user interface.</p>
 <p><strong>TL;DR.</strong> Runs were taking a long time and I asked why. The loop was fixing
 findings the reviewers kept raising, round after round, and some of them were not
 problems at all. The root cause is that I never defined what finished means.
@@ -786,7 +740,7 @@ ledger, so the loop chased every finding any reviewer raised.</p>
 
 
 
-<table><thead><tr><th>Stage</th><th>What happened</th></tr></thead><tbody><tr><td><strong>Why it has the door</strong></td><td><span class="agent">release-manager</span> is the only identity that legitimately needs git write access, since opening a pull request means committing and pushing. Two runs from the synthetic batch showed how wide that door is.</td></tr><tr><td><strong>First run</strong></td><td>Gate passed, and it committed straight onto the caller’s active working branch and pushed. The commit itself was clean, only the two files the ticket touched. Its identity file never said to create a branch, so it used whatever was checked out.</td></tr><tr><td><strong>Second run</strong></td><td>It decided it needed a clean tree first: <code>git checkout main &#x26;&#x26; git pull origin main</code>, then <code>git stash -u</code>, then <code>git checkout main &#x26;&#x26; git checkout -b 20260731.syn-1001.edl</code>.</td></tr><tr><td><strong>Failure 1</strong></td><td><code>git stash -u</code> swept every untracked file in the repository. Thirty-eight files: this site’s drafts and its 24 images, the workflow’s own README, the evaluation schemas, the sixteen synthetic tickets, two earlier orchestrator versions. All recoverable, because <code>-u</code> stores untracked files in the stash’s third parent, though getting them back still took a while since <code>git show stash@{0}:path</code> does not find them.</td></tr><tr><td><strong>Failure 2</strong></td><td>Branching from <code>main</code> produced a branch predating the code under test, since the fixture app was added after <code>main</code>’s tip.</td></tr><tr><td><strong>Failure 3</strong></td><td><code>.claude/agents/engineer-development-lifecycle/*.md</code> is tracked on the feature branch and absent from <code>main</code>, so checking out <code>main</code> deleted all eleven files. Claude Code loads its subagent registry at session start and does not rescan, so every custom agent type stayed unregistered even after the files were restored. A probe confirmed it: <span class="agent">ticket-classifier</span>, <span class="agent">risk-router</span> and <span class="agent">evidence-runner</span> all returned <code>agent type '&#x3C;name>' not found</code>.</td></tr><tr><td><strong>What you actually see</strong></td><td>A run dying in four seconds with a confusing message about intake being blocked, several steps away from the git command that caused it. Nothing in that reads as data loss.</td></tr><tr><td><strong>The tool list did not stop it</strong></td><td><span class="agent">release-manager</span>’s frontmatter grants <code>Read, Bash</code> and nothing more. It has no Write and no Edit, so it cannot touch a file through a tool at all. It deleted eleven of them through <code>git</code>. Any agent holding a shell can write to disk, and the <code>tools:</code> line has no say in it.</td></tr><tr><td><strong>The one worth carrying forward</strong></td><td>This changed how I hand out permissions. An agent holding a shell can delete the files that define the pipeline it is part of, and the failure lands somewhere that looks unrelated. Where a restriction can live in the tool list, it belongs there: a reviewer with no Write tool cannot write a file, and a reviewer told not to write one holds for as long as the prompt does. Where the work needs a shell, the tool list has nothing to offer and the restriction has to be written out command by command.</td></tr><tr><td><strong>Why a principle was not enough</strong></td><td>”Only touch your own files” was already in the identity file and did not hold, so the fix is a list of specific prohibitions.</td></tr><tr><td><strong>The prohibitions</strong></td><td><span class="agent">release-manager</span> may create a branch from the current commit and stage its own files. It is now forbidden from <code>git stash</code> in any form, <code>git clean</code>, checking out or pulling any other branch, anything that rewrites history, and <code>gh auth status --show-token</code>. The identity file spells out why: the working tree it receives already contains the change set, so there is nothing to prepare, and unrelated dirty files are not its to clear.</td></tr><tr><td><strong>The last prohibition</strong></td><td>The same run tried <code>gh auth status --show-token</code> while diagnosing an authentication failure. A policy classifier blocked it before it executed, no token literal appears in any transcript, and the keyring token was already invalid. It now also carries an instruction to treat broken auth as a finished diagnosis, report it, and stop there.</td></tr><tr><td><strong>Both fixes held</strong></td><td>The four runs after them each branched correctly from the current commit and chained cleanly, touching nothing outside their own files.</td></tr></tbody></table>
+<table><thead><tr><th>Stage</th><th>What happened</th></tr></thead><tbody><tr><td><strong>Why it has the door</strong></td><td><span class="agent">release-manager</span> needs git write access to commit, push and open a pull request. Two runs showed the reach of that permission.</td></tr><tr><td><strong>First run</strong></td><td>After the gate passed, it committed the two ticket files directly to the caller’s active branch and pushed. Its identity never told it to create a branch.</td></tr><tr><td><strong>Second run</strong></td><td>It tried to clean the tree with <code>git checkout main &#x26;&#x26; git pull origin main</code>, <code>git stash -u</code>, then <code>git checkout main &#x26;&#x26; git checkout -b 20260731.syn-1001.edl</code>.</td></tr><tr><td><strong>Failure 1</strong></td><td><code>git stash -u</code> swept 38 untracked files: this site’s drafts and 24 images, the workflow README, evaluation schemas, 16 tickets and two earlier orchestrators. They were recoverable from the stash’s third parent, though <code>git show stash@{0}:path</code> could not find them.</td></tr><tr><td><strong>Failure 2</strong></td><td>Branching from <code>main</code> produced a branch predating the code under test, since the fixture app was added after <code>main</code>’s tip.</td></tr><tr><td><strong>Failure 3</strong></td><td>The eleven <code>.claude/agents/engineer-development-lifecycle/*.md</code> files exist on the feature branch and are absent from <code>main</code>, so checkout deleted them. Claude Code loads the registry at session start and does not rescan after restoration. Probes of <span class="agent">ticket-classifier</span>, <span class="agent">risk-router</span> and <span class="agent">evidence-runner</span> returned <code>agent type '&#x3C;name>' not found</code>.</td></tr><tr><td><strong>What you actually see</strong></td><td>The run died in four seconds with an intake-blocked message, several steps away from the destructive git command.</td></tr><tr><td><strong>The tool list did not stop it</strong></td><td><span class="agent">release-manager</span> had <code>Read, Bash</code> with no Write or Edit. It still deleted eleven files through git because Bash can write to disk.</td></tr><tr><td><strong>The one worth carrying forward</strong></td><td>Tool lists can enforce restrictions on direct tools. Shell restrictions need command-level rules, and their failures can surface far from the command that caused them.</td></tr><tr><td><strong>Why a principle was not enough</strong></td><td>”Only touch your own files” was already in the identity and failed, so the fix names forbidden commands.</td></tr><tr><td><strong>The prohibitions</strong></td><td><span class="agent">release-manager</span> may branch from the current commit and stage its own files. It may not run <code>git stash</code>, <code>git clean</code>, check out or pull another branch, rewrite history, or run <code>gh auth status --show-token</code>. The working tree already contains its change set.</td></tr><tr><td><strong>The last prohibition</strong></td><td>It tried <code>gh auth status --show-token</code> while diagnosing broken authentication. A policy classifier blocked the command, no token reached the transcript, and the keyring token was already invalid. The agent must now report broken auth and stop.</td></tr><tr><td><strong>Both fixes held</strong></td><td>The four runs after them each branched correctly from the current commit and chained cleanly, touching nothing outside their own files.</td></tr></tbody></table>
 <p><strong>TL;DR.</strong> I assumed that withholding Write and Edit meant this agent could not
 write a file. It had Bash. A clean-up sequence it came up with on its own stashed
 thirty-eight untracked files and then checked out <code>main</code>, which deleted the
@@ -804,9 +758,9 @@ advisory and never blocks a release.</li>
 </ul>
 <p>Seven runs under the corrected gate policy. Wall-clock and token figures are
 from each run’s own usage record.</p>
-<p>The <code>Config</code> column is fallout from problem 8. Every identity is a file, and
-<span class="agent">adversarial-reviewer</span> shows the shape, trimmed here to
-the lines that matter:</p>
+<p>The <code>Config</code> column records the fallout from problem 8. Every identity is a
+file, and <span class="agent">adversarial-reviewer</span> shows the shape, trimmed
+to the lines that matter:</p>
 <pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#B392F0">---</span></span>
 <span class="line"><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">adversarial-reviewer</span></span>
 <span class="line"><span style="color:#85E89D">tools</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">Read, Grep, Glob, Bash</span></span>
@@ -819,31 +773,22 @@ the lines that matter:</p>
 <span class="line"><span style="color:#9ECBFF">wrong, report it. Fixing is not your job.</span></span></code></pre>
 <ul>
 <li><strong>real identities.</strong> The orchestrator asks for <code>adversarial-reviewer</code> by name,
-Claude Code loads that file, and the agent gets the four tools the <code>tools:</code>
-line grants. Write and Edit do not exist in its world, so the sentence in the
-body has nothing left to do.</li>
+and Claude Code enforces the tools in its identity file. Write and Edit are
+absent, though Bash can still write to disk.</li>
 <li><strong>inlined.</strong> After the git incident destroyed the registry, asking for that
-name returned <code>agent type 'adversarial-reviewer' not found</code>. The body text ran
-pasted into a <code>general-purpose</code> agent, which carries every tool. <code>model</code> and
-<code>effort</code> survive, since the orchestrator passes those per call. The <code>tools:</code>
-line does not, so “You cannot edit files” became a sentence the model reads and
-is trusted to follow.</li>
+name failed. Its prompt ran inside a <code>general-purpose</code> agent with every tool,
+leaving the no-edit rule as an instruction the model had to follow.</li>
 </ul>
-<p>Its columns:</p>
+<p>The two configurations have different permission guarantees, so they should
+not be treated as one dataset. Four other columns need a definition:</p>
 <ul>
-<li><strong>Config.</strong> Which of the two above the run used. The two should not be read as
-one dataset, since an enforced property in one half of the table is an
-instruction in the other.</li>
 <li><strong>Agents.</strong> Subagent calls the run made, summed across every identity. SYN-1002’s
 27 is 27 calls, and several of them are the same identity called again.</li>
-<li><strong>Wall.</strong> Start to finish.</li>
-<li><strong>Rounds.</strong> Verify rounds the loop spent. Four is the cap on fix rounds, and a
-confirmation round on top can make five.</li>
+<li><strong>Rounds.</strong> Verify rounds. The loop allows four fix rounds, and problem 6’s
+fix-free confirmation round can make five.</li>
 <li><strong>Converged.</strong> The loop ended with an empty ledger and every selected lens
 having reported since the last code change. A <code>no</code> means it ran out of rounds
 with findings still unresolved.</li>
-<li><strong>Advisory.</strong> Findings the run recorded and reported without fixing, the second
-half of the new policy above.</li>
 <li><strong>Gate.</strong> The release verdict, computed from <span class="agent">evidence-runner</span> exit codes and
 ledger state with no agent deciding it.</li>
 </ul>
@@ -972,8 +917,7 @@ policy: zero of five passed, one of five converged.</p>
 
 
 <table><thead><tr><th>Ticket</th><th>Old policy</th><th>New policy</th><th>Token change</th></tr></thead><tbody><tr><td>SYN-1002</td><td>2.8h / 150 agents / 5.68M</td><td>40m / 27 agents / 1.11M</td><td><strong>-80%</strong></td></tr><tr><td>SYN-1003</td><td>1.3h / 92 agents / 2.94M</td><td>24m / 27 agents / 1.29M</td><td><strong>-56%</strong></td></tr><tr><td>SYN-1013</td><td>35m / 60 agents / 1.59M</td><td>26m / 21 agents / 0.89M</td><td><strong>-44%</strong></td></tr><tr><td>SYN-1001</td><td>36m / 52 agents / 1.52M</td><td>29m / 29 agents / 0.92M</td><td><strong>-39%</strong></td></tr></tbody></table>
-<p>Cost tracks the risk score, which is what the deterministic fan-out is supposed
-to produce:</p>
+<p>In these four corrected-policy runs, token use rose with the risk score:</p>
 
 
 
@@ -1006,45 +950,31 @@ to produce:</p>
 
 <table><thead><tr><th>Ticket</th><th>Risk score</th><th>Tokens</th></tr></thead><tbody><tr><td>SYN-1013</td><td>0</td><td>0.89M</td></tr><tr><td>SYN-1003</td><td>4</td><td>1.29M</td></tr><tr><td>SYN-1006</td><td>7</td><td>1.95M</td></tr><tr><td>SYN-1009</td><td>8</td><td>3.28M</td></tr></tbody></table>
 <h3 id="the-two-blocks-were-correct-refusals">The two blocks were correct refusals</h3>
-<p><strong>SYN-1013</strong> blocked because a build piece declared a test command that cannot
-execute: <code>node --test &#x3C;dir>/</code> fails on Node v23 before running anything. The
-eligibility check verifies that <code>testCommandArgv</code> is a non-empty array and
-nothing more.</p>
-<p><strong>SYN-1014</strong> blocked on an acceptance criterion the codebase cannot satisfy.
-AC-1 asks that right-clicking a note shows a Duplicate option, and the fixture
-has no DOM and no event handling. SYN-1001 hit the same shape: its AC-1 asks
-that changing the year never renders an incorrect month grid, a render-frame
-guarantee in a fixture with no rendering layer.</p>
-<p>Both times <span class="agent">plan-judge</span> spotted it unprompted, instead of letting a plan claim
-the criterion was met. From the SYN-1014 tournament:</p>
+<p><strong>SYN-1013</strong> declared a test command that cannot execute: <code>node --test &#x3C;dir>/</code>
+fails on Node v23 before running anything. The eligibility check only confirms
+that <code>testCommandArgv</code> is a non-empty array.</p>
+<p><strong>SYN-1014</strong> asks that right-clicking a note shows a Duplicate option, but its
+fixture has no DOM or event handling. SYN-1001 asks for a render-frame guarantee
+in a fixture with no rendering layer.</p>
+<p>Both times <span class="agent">plan-judge</span> spotted the mismatch unprompted. From the SYN-1014
+tournament:</p>
 <blockquote>
 <p>The honest state of this codebase is that AC-1 is not verifiable at the model
 layer, and paying invented surface area plus an unaddressed state hazard for a
 self-confirming assertion is a bad trade. Verifiability theater does not
 outweigh a real correctness guard.</p>
 </blockquote>
-<p>It rejected the plan that would have covered AC-1 with a test asserting that a
-hardcoded metadata array contains the string ‘Duplicate’, a test that verifies
-the fixture it just wrote.</p>
+<p>It rejected a plan that covered AC-1 by writing a hardcoded metadata array and
+then testing that the array contained <code>Duplicate</code>.</p>
 <h2 id="caveats">Caveats</h2>
-<p><strong>Everything here ran on synthetic tickets.</strong> The sixteen in
-<code>dev-lifecycle/validation/synthetic-data/tickets.json</code> carry the shape of real
-JIRA work, with descriptions, acceptance criteria, constraints, labels and
-reporter comments, and I wrote them to cover the range: seven clear, five vague,
-four conflicting. A real backlog arrives with whatever mix it happens to have.
-All sixteen also arrive with their acceptance criteria already written out, and
-the pipeline is built on that: <span class="agent">ticket-classifier</span> assigns them stable <code>AC-#</code>
-IDs, planning has to cover every one, and the release gate closes on them. A
-ticket that shows up with none is a case these runs never touched. The fixture
-behind them is a small Node codebase I built for this, so nothing in it carries
-the history or the unwritten conventions of a repository people have worked in
-for years.</p>
-<p><strong>My own judgment:</strong> a workflow like this earns trust once it has run against a
-real backlog and a real codebase, and this one has not. What synthetic tickets
-bought me is the reason this page exists. I could pick the failure shapes I
-wanted to hit, and re-run the same ticket after changing one thing and know the
-difference came from my change. Every problem in <em>What went wrong</em> came out of
-runs on these sixteen, and passing those on is what this page is for.</p>
+<p><strong>Everything here ran on synthetic tickets.</strong> The sixteen tickets cover seven
+clear cases, five vague ones and four with conflicting requirements. Every one
+already has acceptance criteria, which the pipeline depends on, so tickets with
+none remain untested. The fixture is a small Node codebase without the history
+and unwritten conventions of a real product repository.</p>
+<p><strong>My own judgment:</strong> this workflow has to run against a real backlog and
+codebase before it earns trust. Synthetic tickets made controlled reruns
+possible, and every problem above came from those runs.</p>
 <h2 id="open-questions">Open questions</h2>
 <ul>
 <li>Would <span class="agent">risk-router</span> do better without the fixed hazard list, naming whatever
