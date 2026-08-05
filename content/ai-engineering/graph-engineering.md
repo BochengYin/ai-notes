@@ -84,9 +84,9 @@ Anthropic documented this distinction in 2024<sup>[4]</sup>.
 
 Claude Code's docs compare several ways to run multi-step tasks and summarize the difference as "who holds the plan"<sup>[5]</sup>.
 
-**The problem.** In a model-directed loop, the instructions can describe what should happen after success, failure, a validation error, or an edge case, but they cannot enforce those paths. The model decides what runs next on every turn, so the same outcome can take different routes across runs, and a retry, gate, or required check can be skipped.
+**Why a graph instead of a loop.** A single-agent loop is enough when the control rule is simply "run the same worker again until a stop condition is met." It becomes incomplete when different outcomes need structurally different next steps: send a failed check back to implementation, route a validation error to a reviewer, fan out edge cases to specialists, or gate release on several results. Those branches, joins, and changes of role are graph structure, even when some edges form loops.
 
-**What a codified graph changes.** A codified graph turns those outcomes into explicit edges. The script maps each condition to a branch, retry, stop, or escalation, so the same condition follows the same control rule on every run. Because the script holds the plan, it can also bind each step to:
+**Why codify the graph.** A specified graph can describe those routes, but the model still decides what runs next on every turn. A codified graph moves the routes into explicit edges enforced by the script. The same condition follows the same control rule on every run, so the model cannot skip a retry, gate, or required check. Because the script holds the plan, it can also bind each step to:
 
 - **Control flow.** The script enforces the execution path, including retries and gates.
 - **Multiple models.** Each agent can get the model suited to its job.
