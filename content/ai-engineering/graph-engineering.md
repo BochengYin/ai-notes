@@ -82,7 +82,11 @@ Anthropic documented this distinction in 2024<sup>[4]</sup>.
 
 ## 2. What a codified graph buys you
 
-Claude Code's docs compare several ways to run multi-step tasks and summarize the difference as "who holds the plan"<sup>[5]</sup>. Without an external control layer, even a workflow that describes a loop still depends on the model to decide what runs next. Success, failure, a validation error, and an edge case all return to the same decision-maker. A codified graph turns those outcomes into explicit edges, so the workflow can branch, retry, stop, or escalate consistently. The script holds the plan and can also bind each step to:
+Claude Code's docs compare several ways to run multi-step tasks and summarize the difference as "who holds the plan"<sup>[5]</sup>.
+
+**The problem.** In a model-directed loop, the instructions can describe what should happen after success, failure, a validation error, or an edge case, but they cannot enforce those paths. The model decides what runs next on every turn, so the same outcome can take different routes across runs, and a retry, gate, or required check can be skipped.
+
+**What a codified graph changes.** A codified graph turns those outcomes into explicit edges. The script maps each condition to a branch, retry, stop, or escalation, so the same condition follows the same control rule on every run. Because the script holds the plan, it can also bind each step to:
 
 - **Control flow.** The script enforces the execution path, including retries and gates.
 - **Multiple models.** Each agent can get the model suited to its job.
