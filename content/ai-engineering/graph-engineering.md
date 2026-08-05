@@ -82,12 +82,12 @@ Anthropic documented this distinction in 2024<sup>[4]</sup>.
 
 ## 2. What a codified graph buys you
 
-Claude Code's docs compare several ways to run multi-step tasks and summarize the difference as "who holds the plan"<sup>[5]</sup>. With a skill, Claude still decides what runs next, so every check depends on the model following the instructions on that run. In a codified graph, the script holds the plan and can bind each step to:
+Claude Code's docs compare several ways to run multi-step tasks and summarize the difference as "who holds the plan"<sup>[5]</sup>. Without an external control layer, even a workflow that describes a loop still depends on the model to decide what runs next. Success, failure, a validation error, and an edge case all return to the same decision-maker. A codified graph turns those outcomes into explicit edges, so the workflow can branch, retry, stop, or escalate consistently. The script holds the plan and can also bind each step to:
 
 - **Control flow.** The script enforces the execution path, including retries and gates.
-- **A model.** Each agent can get the model suited to its job.
-- **A context.** Each agent receives only the information needed for its job.
-- **A tool set.** Reviewers can have narrower permissions.
+- **Multiple models.** Each agent can get the model suited to its job.
+- **Shared or isolated contexts.** Each agent receives only the information needed for its job.
+- **Various tool sets.** Reviewers can have narrower permissions.
 
 Shell access still permits writes through commands such as `git` or `sed`. In the Engineer Development Lifecycle, a shell-only release agent without write access once deleted eleven agent-definition files. Command-level restrictions are still required. The incident is documented in the [experiment writeup](../../experiments/engineer-development-lifecycle/).
 
