@@ -53,12 +53,27 @@
 </ul>
 <p>Anthropic documented this distinction in 2024<sup>[4]</sup>.</p>
 <h2 id="2-what-a-codified-graph-buys-you">2. What a codified graph buys you</h2>
-<p>Claude Code’s docs compare several ways to run multi-step tasks and summarize the difference as “who holds the plan”<sup>[5]</sup>. With a skill, Claude still decides what runs next, so every check depends on the model following the instructions on that run. In a codified graph, the script holds the plan and can bind each step to:</p>
+<p>Claude Code’s docs compare several ways to run multi-step tasks and summarize the difference as “who holds the plan”<sup>[5]</sup>.</p>
+<p><strong>When should we use a graph rather than a loop?</strong> A single-agent loop is enough when the control rule is simply “run the same worker again until a stop condition is met.” Use a graph when different outcomes need structurally different next steps:</p>
+<ul>
+<li>Send a failed check back to implementation.</li>
+<li>Route a validation error to a reviewer.</li>
+<li>Fan out edge cases to specialists.</li>
+<li>Gate release on several results.</li>
+</ul>
+<p>Those branches, joins, and changes of role are graph structure, even when some edges form loops.</p>
+<p><strong>Why codify the graph?</strong> A specified graph can describe those routes, but every transition still depends on the agent following the instructions. The agent must reliably:</p>
+<ul>
+<li>Take the required branch.</li>
+<li>Run every check.</li>
+<li>Retry, stop, or escalate when a condition requires it.</li>
+</ul>
+<p>In workflows where one missed step can bypass a required check or gate, following the instructions in 49 out of 50 runs is not enough. A codified graph moves the routes into explicit edges enforced by the script, so the model no longer controls whether those steps happen. Because the script holds the plan, it can also bind each step to:</p>
 <ul>
 <li><strong>Control flow.</strong> The script enforces the execution path, including retries and gates.</li>
-<li><strong>A model.</strong> Each agent can get the model suited to its job.</li>
-<li><strong>A context.</strong> Each agent receives only the information needed for its job.</li>
-<li><strong>A tool set.</strong> Reviewers can have narrower permissions.</li>
+<li><strong>Multiple models.</strong> Each agent can get the model suited to its job.</li>
+<li><strong>Shared or isolated contexts.</strong> Each agent receives only the information needed for its job.</li>
+<li><strong>Various tool sets.</strong> Reviewers can have narrower permissions.</li>
 </ul>
 <p>Shell access still permits writes through commands such as <code>git</code> or <code>sed</code>. In the Engineer Development Lifecycle, a shell-only release agent without write access once deleted eleven agent-definition files. Command-level restrictions are still required. The incident is documented in the <a href="../../experiments/engineer-development-lifecycle/">experiment writeup</a>.</p>
 <h2 id="3-the-engineer-development-lifecycle-a-worked-codified-orchestration">3. The Engineer Development Lifecycle: a worked codified orchestration</h2>
